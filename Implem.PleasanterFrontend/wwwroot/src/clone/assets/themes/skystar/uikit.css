@@ -1,0 +1,799 @@
+/* Skystar UiKit layer: mirrors @nwrks/uikit (Web.AppKit) DefaultLight tokens over Pleasanter HtmlParts. Loaded after custom.css. */
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap');
+
+:root {
+    /* UiKit tokens ---------------------------------------------------------- */
+    --uk-font: 'Outfit', 'Hiragino Sans', 'Yu Gothic UI', YuGothic, 'Meiryo', sans-serif;
+    --uk-radius: 5px;
+    --uk-radius-lg: 8px;
+    --uk-transition: all 0.1s ease-in-out;
+    --uk-bg: #fffefe;
+    --uk-page-bg: #f4f4f5;
+    --uk-text: #000000;
+    --uk-text-muted: #666666;
+    --uk-text-disabled: #bababa;
+    --uk-track: rgba(0, 0, 0, 0.1);
+    --uk-tint: rgba(0, 0, 0, 0.05);
+    --uk-tint-strong: rgba(0, 0, 0, 0.1);
+    --uk-link: #0097ec;
+    --uk-link-hover: #008ee3;
+    --uk-link-active: #0485d2;
+    --uk-link-bg: rgba(234, 234, 234, 0.4);
+    --uk-link-bg-active: rgba(234, 234, 234, 0.5);
+    --uk-app-shadow: -3px -3px 15px 0 rgba(181, 181, 181, 0.5);
+    --uk-bubble-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    --uk-field-border: rgba(70, 70, 70, 0.5);
+    --uk-field-outline: rgba(154, 152, 152, 0.5);
+    --uk-field-invalid: rgba(255, 129, 129, 0.8);
+    --uk-field-invalid-outline: rgba(248, 85, 85, 0.5);
+
+    --uk-btn-default-bg: #a2a2a2;
+    --uk-btn-default-border: #7a7a7a;
+    --uk-btn-default-hover: #868686;
+    --uk-btn-default-active: #7a7a7a;
+    --uk-btn-default-shadow: rgba(122, 122, 122, 0.5);
+    --uk-btn-primary-bg: #1ea7fd;
+    --uk-btn-primary-border: #198ffc;
+    --uk-btn-primary-hover: #1c9ae8;
+    --uk-btn-primary-active: #1b91da;
+    --uk-btn-primary-shadow: rgba(30, 167, 253, 0.5);
+    --uk-btn-success-bg: #12c421;
+    --uk-btn-warning-bg: #eab403;
+    --uk-btn-alert-bg: #ff5724;
+    --uk-btn-alert-border: #cc4319;
+    --uk-btn-alert-hover: #d0491c;
+    --uk-btn-alert-active: #b63b17;
+    --uk-btn-alert-shadow: rgba(255, 120, 79, 0.5);
+    --uk-btn-neutral-bg: #ffffff;
+    --uk-btn-neutral-border: #d4d4d4;
+
+    /* Remap skystar variables onto UiKit tokens ----------------------------- */
+    --primaryColor: var(--uk-btn-primary-bg);
+    --primaryDark: var(--uk-btn-primary-active);
+    --primarySub01: #8fd3fe;
+    --primarySub02: #c4e8ff;
+    --primarySub03: #e6f5ff;
+    --primarySub04: #f3faff;
+    --page-bg: var(--uk-page-bg);
+    --base-text: var(--uk-text);
+    --base-bg: var(--uk-bg);
+    --base-bg-light: var(--uk-bg);
+    --base-border: rgba(0, 0, 0, 0.08);
+    --base-shadow: rgba(0, 0, 0, 0.1);
+    --link-text: var(--uk-link);
+    --control-border: var(--uk-field-border);
+    --control-border-focus: var(--uk-field-border);
+    --control-bg-focus: var(--uk-bg);
+    --control-error: var(--uk-field-invalid);
+    --breadcrumb-bg: transparent;
+    --tooltip-bg: var(--uk-bg);
+    --tooltip-text: var(--uk-text);
+    --ui-tabs-bg: transparent;
+    --fieldset-group-header-bg: transparent;
+    --footer-command-bg: rgba(255, 254, 254, 0.85);
+}
+
+/* Base ---------------------------------------------------------------- */
+body,
+pre,
+input,
+select,
+textarea,
+button,
+.ui-widget,
+.ui-widget input,
+.ui-widget select,
+.ui-widget button,
+.ui-widget textarea,
+.fieldset > .legend {
+    font-family: var(--uk-font) !important;
+}
+
+body {
+    color: var(--uk-text);
+    background-color: var(--uk-page-bg);
+    -webkit-font-smoothing: antialiased;
+}
+
+a,
+a:link,
+a:visited {
+    color: var(--uk-link);
+    text-decoration: none;
+    transition: var(--uk-transition);
+}
+
+a:hover {
+    color: var(--uk-link-hover);
+}
+
+a:active {
+    color: var(--uk-link-active);
+}
+
+::selection {
+    background-color: var(--primarySub02);
+}
+
+:focus-visible {
+    outline: none;
+    box-shadow: var(--uk-btn-primary-shadow) 0 0 0 0.2em;
+}
+
+* {
+    scrollbar-width: thin;
+    scrollbar-color: var(--uk-track) transparent;
+}
+
+/* Breadcrumb (UiKit Link style, chevron separators) ------------------- */
+nav #Breadcrumb.uk-breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px;
+    width: 100%;
+    min-height: 40px;
+    padding: 6px 270px 6px 44px;
+    margin: 0;
+    list-style: none;
+    background: transparent;
+    border-bottom: 1px solid var(--uk-tint);
+
+    .uk-breadcrumb-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        height: auto;
+        max-width: 240px;
+        padding: 0;
+        margin: 0;
+        font-size: 10pt;
+        line-height: 1.4;
+        background: none;
+
+        &:nth-last-child(n + 5):not(:first-child) {
+            max-width: 240px;
+            padding: 0;
+
+            .uk-breadcrumb-link {
+                display: inline-flex;
+                width: auto;
+                margin: 0;
+                text-indent: 0;
+
+                .label {
+                    max-width: 1.4em;
+                    overflow: hidden;
+                    color: transparent;
+
+                    &::after {
+                        content: none;
+                    }
+                }
+
+                &::before {
+                    content: '\2026';
+                    position: static;
+                    width: auto;
+                    height: auto;
+                    margin: 0;
+                    color: var(--uk-text-muted);
+                    background: none;
+                    clip-path: none;
+                    opacity: 1;
+                    transform: none;
+                }
+
+                &::after {
+                    content: none;
+                }
+
+                &:hover .label {
+                    max-width: 200px;
+                    color: inherit;
+                }
+
+                &:hover::before {
+                    content: none;
+                }
+            }
+        }
+
+        &:first-child a,
+        &:last-child,
+        &:last-child a {
+            padding-left: 0;
+            margin: 0;
+            background: none;
+        }
+    }
+
+    .uk-breadcrumb-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        width: auto;
+        height: auto;
+        min-width: 0;
+        padding: 3px 7px;
+        font-weight: 500;
+        color: var(--uk-text-muted);
+        text-decoration: none;
+        border-radius: var(--uk-radius);
+        transition: var(--uk-transition);
+
+        .label {
+            display: block;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            -webkit-line-clamp: unset;
+            line-clamp: unset;
+        }
+
+        &:hover {
+            color: var(--uk-link-hover);
+            text-decoration: none;
+            background-color: var(--uk-link-bg);
+        }
+
+        &:active {
+            color: var(--uk-link-active);
+            background-color: var(--uk-link-bg-active);
+        }
+    }
+
+    .uk-breadcrumb-icon {
+        font-size: 17px;
+        line-height: 1;
+    }
+
+    .uk-breadcrumb-current .uk-breadcrumb-link {
+        color: var(--uk-text);
+        font-weight: 600;
+        background-color: var(--uk-tint);
+    }
+
+    .uk-breadcrumb-separator {
+        position: static;
+        display: inline-block;
+        width: auto;
+        height: auto;
+        overflow: visible;
+        font-size: 16px;
+        line-height: 1;
+        color: var(--uk-text-disabled);
+        text-indent: 0;
+        user-select: none;
+
+        &::before,
+        &::after {
+            content: none;
+        }
+    }
+}
+
+#CopyToClipboards {
+    top: 9px;
+    left: 10px;
+
+    #CopyDirectUrlToClipboard {
+        display: inline-flex;
+        align-items: center;
+        padding: 3px;
+        background-color: transparent;
+        border: none;
+        border-radius: var(--uk-radius);
+        transition: var(--uk-transition);
+
+        &:hover {
+            background-color: var(--uk-tint);
+        }
+    }
+
+    &:not(:has(+ #Breadcrumb > li:nth-child(2))) .ui-icon {
+        background-image: var(--defaultIconUrl);
+    }
+}
+
+/* Buttons (UiKit Button: flat fill, 3px bottom border, ring on press) -- */
+.ui-button,
+.ui-material-button,
+button.button-icon {
+    font-size: 9pt;
+    font-weight: 500;
+    color: var(--uk-text);
+    background: var(--uk-btn-neutral-bg);
+    border: none;
+    border-bottom: 3px solid var(--uk-btn-neutral-border);
+    border-radius: var(--uk-radius);
+    box-shadow: inset 0 0 0 1px var(--uk-tint);
+    text-shadow: none;
+    transition: var(--uk-transition);
+
+    &:hover,
+    &:focus {
+        color: var(--uk-text);
+        background: #f2f2f2;
+        border: none;
+        border-bottom: 3px solid var(--uk-btn-neutral-border);
+        box-shadow: inset 0 0 0 1px var(--uk-tint);
+    }
+
+    &:active,
+    &:focus-visible {
+        color: var(--uk-text);
+        background: #ebebeb;
+        border: none;
+        border-bottom: 3px solid #ebebeb;
+        box-shadow: var(--uk-btn-default-shadow) 0 0 0 0.3em;
+    }
+
+    &.ui-state-disabled,
+    &:disabled {
+        opacity: 0.4 !important;
+        pointer-events: none;
+    }
+}
+
+.button-positive {
+    &,
+    &:hover,
+    &:focus {
+        color: var(--uk-text);
+        background: var(--uk-btn-primary-bg);
+        border: none;
+        border-bottom: 3px solid var(--uk-btn-primary-border);
+        box-shadow: none;
+    }
+
+    &:hover {
+        background: var(--uk-btn-primary-hover);
+    }
+
+    &:active,
+    &:focus-visible {
+        background: var(--uk-btn-primary-active);
+        border: none;
+        border-bottom: 3px solid var(--uk-btn-primary-active);
+        box-shadow: var(--uk-btn-primary-shadow) 0 0 0 0.3em;
+    }
+
+    .ui-icon {
+        background-image: var(--defaultIconUrl);
+    }
+}
+
+.button-negative {
+    &,
+    &:hover,
+    &:focus {
+        color: var(--uk-text);
+        background: var(--uk-btn-alert-bg);
+        border: none;
+        border-bottom: 3px solid var(--uk-btn-alert-border);
+        box-shadow: none;
+    }
+
+    &:hover {
+        background: var(--uk-btn-alert-hover);
+    }
+
+    &:active,
+    &:focus-visible {
+        background: var(--uk-btn-alert-active);
+        border: none;
+        border-bottom: 3px solid var(--uk-btn-alert-active);
+        box-shadow: var(--uk-btn-alert-shadow) 0 0 0 0.3em;
+    }
+
+    .ui-icon {
+        background-image: var(--defaultIconUrl);
+    }
+}
+
+.button-neutral {
+    &,
+    &:hover,
+    &:focus {
+        color: var(--uk-text);
+        background: var(--uk-btn-default-bg);
+        border: none;
+        border-bottom: 3px solid var(--uk-btn-default-border);
+        box-shadow: none;
+    }
+
+    &:hover {
+        background: var(--uk-btn-default-hover);
+    }
+
+    &:active,
+    &:focus-visible {
+        background: var(--uk-btn-default-active);
+        border: none;
+        border-bottom: 3px solid var(--uk-btn-default-active);
+        box-shadow: var(--uk-btn-default-shadow) 0 0 0 0.3em;
+    }
+
+    .ui-icon {
+        background-image: var(--defaultIconUrl);
+    }
+}
+
+/* Form controls (UiKit TextField) ------------------------------------- */
+.control-textbox,
+.control-textarea,
+.control-dropdown,
+.control-spinner,
+.control-markdown,
+.ui-widget.ui-state-default.ui-multiselect,
+input[type='text'],
+input[type='password'],
+input[type='email'],
+input[type='number'],
+input[type='tel'],
+input[type='url'],
+input[type='search'],
+select,
+textarea {
+    font-size: 9pt;
+    color: var(--uk-text);
+    background-color: #ffffff;
+    border: 1px solid var(--uk-field-border);
+    border-radius: var(--uk-radius);
+    outline: none;
+    transition: var(--uk-transition);
+
+    &:focus,
+    &:focus-within {
+        background-color: #ffffff;
+        border: 1px solid var(--uk-field-border);
+        box-shadow: var(--uk-field-outline) 0 0 0 0.3em;
+    }
+
+    &.error {
+        border: 1px solid var(--uk-field-invalid);
+
+        &:focus {
+            box-shadow: var(--uk-field-invalid-outline) 0 0 0 0.3em;
+        }
+    }
+
+    &:disabled,
+    &[readonly] {
+        opacity: 0.6;
+    }
+}
+
+.control-text,
+.control-markdown.not-send {
+    border-radius: var(--uk-radius);
+}
+
+input[type='checkbox'],
+input[type='radio'] {
+    accent-color: var(--uk-btn-primary-bg);
+    width: 15px;
+    height: 15px;
+    cursor: pointer;
+}
+
+label,
+.field-label {
+    font-weight: 500;
+}
+
+/* Fieldsets & sections (UiKit bubble surfaces) ------------------------ */
+.fieldset {
+    &.enclosed,
+    &.enclosed-half,
+    &.enclosed-thin {
+        background: var(--uk-bg);
+        border: 1px solid var(--uk-tint);
+        border-radius: var(--uk-radius-lg);
+        box-shadow: var(--uk-bubble-shadow);
+
+        &:has(.legend) {
+            border: 1px solid var(--uk-tint);
+            box-shadow: var(--uk-bubble-shadow);
+        }
+    }
+
+    > .legend {
+        justify-content: flex-start;
+        font-size: 11pt;
+        font-weight: 600;
+        letter-spacing: 0;
+        text-align: left;
+        background: transparent;
+        border: none;
+        border-bottom: 1px solid var(--uk-tint);
+        border-radius: var(--uk-radius-lg) var(--uk-radius-lg) 0 0;
+    }
+}
+
+.field-section {
+    font-weight: 600;
+    border-radius: var(--uk-radius);
+}
+
+/* Tabs (UiKit TabButton / TabButtonActive) ---------------------------- */
+.ui-tabs {
+    background: transparent;
+    border: none;
+
+    .ui-tabs-nav {
+        gap: 2px;
+        padding: 6px 8px;
+        background: transparent;
+        border: none;
+        border-bottom: 1px solid var(--uk-tint);
+
+        li {
+            &.ui-tab {
+                background: transparent;
+                border: 1px solid transparent;
+                border-radius: var(--uk-radius);
+                transition: var(--uk-transition);
+            }
+
+            .ui-tabs-anchor {
+                padding: 5px 12px;
+                font-size: 10pt;
+                font-weight: 500;
+                color: var(--uk-text-muted);
+            }
+
+            &.ui-state-hover:not(.ui-tabs-active) {
+                background: var(--uk-tint);
+
+                a {
+                    color: var(--uk-text);
+                }
+            }
+
+            &.ui-tabs-active {
+                background: var(--uk-tint);
+                border-color: var(--uk-tint);
+
+                .ui-tabs-anchor {
+                    font-weight: 600;
+                    color: var(--uk-text);
+                }
+            }
+        }
+    }
+}
+
+/* Dialogs (UiKit Dialog / UiApp surface) ------------------------------ */
+.ui-widget-overlay {
+    background: rgba(0, 0, 0, 0.35);
+    opacity: 1;
+    backdrop-filter: blur(2px);
+}
+
+.ui-dialog {
+    overflow: hidden;
+    background: var(--uk-bg);
+    border-radius: var(--uk-radius-lg);
+    box-shadow: var(--uk-app-shadow), var(--uk-bubble-shadow);
+
+    .ui-dialog-titlebar {
+        margin: 0;
+        padding: 12px 16px;
+        font-size: 12pt;
+        font-weight: 600;
+        background: transparent;
+        border: none;
+        border-bottom: 1px solid var(--uk-tint);
+        border-radius: 0;
+    }
+
+    .ui-dialog-titlebar-close {
+        border-radius: var(--uk-radius);
+        transition: var(--uk-transition);
+
+        &:hover {
+            background-color: var(--uk-tint);
+            opacity: 1;
+        }
+    }
+
+    .ui-dialog-content {
+        margin: 0;
+        background: var(--uk-bg);
+        border: none;
+    }
+
+    .ui-dialog-buttonpane {
+        background: transparent;
+        border-top: 1px solid var(--uk-tint);
+    }
+}
+
+/* Menus (UiKit Menu / MenuItem) --------------------------------------- */
+.ui-menu,
+.ui-autocomplete,
+.ui-multiselect-menu,
+#Header #MenuBar #NavigationMenu .menu {
+    padding: 4px;
+    background: var(--uk-bg);
+    border: 1px solid var(--uk-tint) !important;
+    border-radius: var(--uk-radius-lg);
+    box-shadow: var(--uk-bubble-shadow);
+
+    .ui-menu-item,
+    .ui-menu-item-wrapper {
+        border-radius: var(--uk-radius) !important;
+    }
+
+    .ui-menu-item-wrapper,
+    .ui-menu-item > a {
+        padding: 0.35em 0.6em;
+        white-space: nowrap;
+        border: none !important;
+        transition: var(--uk-transition);
+    }
+
+    .ui-menu-item-wrapper.ui-state-active,
+    .ui-menu-item:hover > a,
+    .ui-menu-item:hover a * {
+        margin: 0;
+        color: #ffffff !important;
+        background: var(--uk-btn-primary-bg) !important;
+        border: none !important;
+    }
+}
+
+.ui-multiselect-header {
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid var(--uk-tint);
+    border-radius: 0;
+}
+
+/* Header -------------------------------------------------------------- */
+#Header {
+    background-color: var(--uk-bg);
+    border-bottom: 1px solid var(--uk-tint);
+    box-shadow: none;
+
+    #MenuBar #NavigationMenu > li > div,
+    #MenuBar #NavigationMenu > li > a {
+        padding: 0.4em 0.5em;
+        font-size: 10pt;
+        border-radius: var(--uk-radius);
+        transition: var(--uk-transition);
+
+        &:hover {
+            background-color: var(--uk-link-bg);
+        }
+    }
+
+    #SearchField input {
+        border-radius: 999px;
+        padding-inline: 14px;
+    }
+}
+
+/* Title / guides ------------------------------------------------------ */
+#TitleContainer {
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+#Guide,
+#RecommendGuide {
+    border: 1px solid var(--uk-tint);
+    border-radius: var(--uk-radius-lg);
+    box-shadow: var(--uk-bubble-shadow);
+}
+
+/* Sites panel --------------------------------------------------------- */
+.nav-site {
+    border-radius: var(--uk-radius-lg);
+    border: 1px solid var(--uk-tint);
+    box-shadow: var(--uk-bubble-shadow);
+    transition: var(--uk-transition);
+
+    &:hover {
+        box-shadow: 0 8px 16px -4px rgba(0, 0, 0, 0.12), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        transform: translateY(-1px);
+    }
+}
+
+.ui-sortable-handle {
+    border: 1px solid var(--uk-tint) !important;
+}
+
+/* Grid (UiKit ListView) ----------------------------------------------- */
+.grid {
+    overflow: hidden;
+    background: var(--uk-bg);
+    border: 1px solid var(--uk-tint);
+    border-radius: var(--uk-radius-lg);
+
+    > thead > tr > th {
+        font-weight: 600;
+        color: var(--uk-text-muted);
+        background-color: #fafafa;
+        border-right: none;
+        border-bottom: 1px solid var(--uk-tint);
+        box-shadow: none;
+    }
+
+    > tbody > tr > td {
+        border-bottom: 1px solid var(--uk-tint);
+    }
+
+    > tbody > tr:hover > td {
+        background-color: var(--uk-link-bg);
+    }
+
+    > tbody > tr.ui-selected > td,
+    > tbody > tr.selected > td {
+        background-color: var(--primarySub03);
+    }
+}
+
+/* Commands bar (floating UiKit surface) ------------------------------- */
+#MainCommandsContainer {
+    background-color: var(--footer-command-bg);
+    border-top: 1px solid var(--uk-tint);
+    box-shadow: 0 -4px 12px -6px rgba(0, 0, 0, 0.12);
+    backdrop-filter: saturate(1.4) blur(12px);
+}
+
+/* Messages ------------------------------------------------------------ */
+#Message .body {
+    margin: 8px;
+    border-radius: var(--uk-radius-lg);
+    box-shadow: var(--uk-bubble-shadow);
+}
+
+/* Tooltip (UiKit Tooltip bubble) -------------------------------------- */
+.ui-tooltip {
+    padding: 8px 12px;
+    font-size: 10pt;
+    color: var(--uk-text);
+    background: var(--uk-bg);
+    border: none;
+    border-radius: var(--uk-radius-lg);
+    box-shadow: var(--uk-bubble-shadow);
+}
+
+/* Progress & loader --------------------------------------------------- */
+.progress-bar,
+.ui-progressbar {
+    overflow: hidden;
+    background: var(--uk-track);
+    border: none;
+    border-radius: 999px;
+
+    .ui-progressbar-value {
+        background: var(--uk-btn-primary-bg);
+        border-radius: 999px;
+    }
+}
+
+/* Datepicker ---------------------------------------------------------- */
+.flatpickr-calendar,
+.ui-datepicker {
+    border: 1px solid var(--uk-tint);
+    border-radius: var(--uk-radius-lg);
+    box-shadow: var(--uk-bubble-shadow);
+}
+
+.flatpickr-day.selected,
+.flatpickr-day.selected:hover {
+    background: var(--uk-btn-primary-bg);
+    border-color: var(--uk-btn-primary-bg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    .nav-site:hover {
+        transition: none !important;
+        transform: none !important;
+    }
+}

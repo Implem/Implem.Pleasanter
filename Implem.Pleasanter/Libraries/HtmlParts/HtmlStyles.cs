@@ -150,7 +150,13 @@ namespace Implem.Pleasanter.Libraries.HtmlParts
                     href: Responses.Locations.Get(
                         context: context,
                         parts: $"assets/themes/{context.Theme()}/custom.css?v={cacheBustingCode}"),
-                    rel: "stylesheet");
+                    rel: "stylesheet")
+                .Link(
+                    href: Responses.Locations.Get(
+                        context: context,
+                        parts: $"assets/themes/skystar/uikit.css?v={cacheBustingCode}"),
+                    rel: "stylesheet",
+                    _using: context.Theme() == "skystar");
         }
     }
 }
