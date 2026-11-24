@@ -1611,5 +1611,19 @@ namespace Implem.Pleasanter.Libraries.Requests
         {
             return ThemeVersion() >= 3.0M;
         }
+
+        public const string SkystarColorSchemeCookieName = "Pleasanter_SkystarColorScheme";
+
+        public string SkystarColorScheme()
+        {
+            if (Theme() != "skystar")
+            {
+                return null;
+            }
+            var value = AspNetCoreHttpContext.Current?.Request?.Cookies?[SkystarColorSchemeCookieName];
+            return value == "light" || value == "dark"
+                ? value
+                : null;
+        }
     }
 }

@@ -40,6 +40,9 @@ const isVisible = (target: Element | null): target is HTMLElement => {
     return width > 0 && height > 0;
 };
 
+const resolveTarget = (selector: string): HTMLElement | null =>
+    Array.from(document.querySelectorAll<HTMLElement>(selector)).find(isVisible) ?? null;
+
 const parseSteps = (root: HTMLElement): Step[] => {
     try {
         return JSON.parse(root.dataset.steps ?? '[]') as Step[];
@@ -134,7 +137,7 @@ class StartGuideTour {
         this.index = index;
 
         const step = this.steps[index];
-        const target = document.querySelector<HTMLElement>(step.Target);
+        const target = resolveTarget(step.Target);
 
         if (!target) {
             this.go(index + 1);
@@ -200,17 +203,15 @@ class StartGuideTour {
 
 let activeTour: StartGuideTour | null = null;
 
-const startSkystarStartGuide = () => {
-    const root = document.getElementById('SkystarStartGuide');
-
+const runTour = (root: HTMLElement | null, onFinish: () => void): boolean => {
     if (!root || activeTour) {
-        return;
+        return false;
     }
 
-    const steps = parseSteps(root).filter(step => isVisible(document.querySelector(step.Target)));
+    const steps = parseSteps(root).filter(step => resolveTarget(step.Target));
 
     if (steps.length === 0) {
-        return;
+        return false;
     }
 
     const labels = {
@@ -221,16 +222,63 @@ const startSkystarStartGuide = () => {
 
     activeTour = new StartGuideTour(steps, labels, () => {
         activeTour = null;
-        $p.setStartGuide(1);
+        onFinish();
     });
 
     activeTour.start();
+
+    return true;
+};
+
+const startSkystarStartGuide = () => {
+    runTour(document.getElementById('SkystarStartGuide'), () => $p.setStartGuide(1));
+};
+
+const featureGuideKey = (root: HTMLElement): string => {
+    const userId = (document.getElementById('UserId') as HTMLInputElement | null)?.value ?? '';
+    return `skystar-guide:${root.dataset.feature ?? ''}:${userId}`;
+};
+
+const readSeen = (key: string): boolean => {
+    try {
+        return localStorage.getItem(key) === '1';
+    } catch {
+        return false;
+    }
+};
+
+const writeSeen = (key: string): void => {
+    try {
+        localStorage.setItem(key, '1');
+    } catch {
+        return;
+    }
+};
+
+const startSkystarFeatureGuide = (force = false) => {
+    const root = document.getElementById('SkystarFeatureGuide');
+
+    if (!root) {
+        return;
+    }
+
+    const key = featureGuideKey(root);
+
+    if (!force && readSeen(key)) {
+        return;
+    }
+
+    runTour(root, () => writeSeen(key));
 };
 
 export const SkystarStartGuide = {
-    startSkystarStartGuide
+    startSkystarStartGuide,
+    startSkystarFeatureGuide
 };
 
 Object.assign($p, SkystarStartGuide);
 
-$(startSkystarStartGuide);
+$(() => {
+    startSkystarStartGuide();
+    window.setTimeout(() => startSkystarFeatureGuide(), 400);
+});

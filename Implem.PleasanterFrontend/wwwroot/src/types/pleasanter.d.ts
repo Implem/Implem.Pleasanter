@@ -17,6 +17,9 @@ declare global {
             // 入力欄を持つ画面か (forms.js)
             isForm: () => boolean;
 
+            formChanged?: boolean;
+            setFormChanged: ($control: JQuery<HTMLElement>) => void;
+
             // 通信 (_ajax.js)
             multiUpload: (
                 url: string,

@@ -53,6 +53,7 @@ $p.send = function ($control, formId, _async, clearMessage) {
     if ($p.outsideDialog($control)) return false;
     if ($control.hasClass('no-send')) return false;
     $p.store.$form = formId !== undefined ? $('#' + formId) : $control.closest('form');
+    if (!$p.store.$form.length && $control[0] && $control[0].form) $p.store.$form = $($control[0].form);
     var action = $control.attr('data-action');
     var methodType = $control.attr('data-method');
     if ($p.before_setData($p.eventArgs(null, methodType, null, $control, _async)) === false) {

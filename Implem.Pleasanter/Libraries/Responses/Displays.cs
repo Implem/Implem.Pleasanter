@@ -6299,6 +6299,66 @@ namespace Implem.Pleasanter.Libraries.Responses
                 data: data);
         }
 
+        public static string SkystarUnsavedChanges(
+            Context context,
+            params string[] data)
+        {
+            return Get(
+                context: context,
+                id: "SkystarUnsavedChanges",
+                data: data);
+        }
+
+        public static string SkystarDiscard(
+            Context context,
+            params string[] data)
+        {
+            return Get(
+                context: context,
+                id: "SkystarDiscard",
+                data: data);
+        }
+
+        public static string SkystarMoreActions(
+            Context context,
+            params string[] data)
+        {
+            return Get(
+                context: context,
+                id: "SkystarMoreActions",
+                data: data);
+        }
+
+        public static string SkystarHelp(
+            Context context,
+            params string[] data)
+        {
+            return Get(
+                context: context,
+                id: "SkystarHelp",
+                data: data);
+        }
+
+        public static string SkystarDarkMode(
+            Context context,
+            params string[] data)
+        {
+            return Get(
+                context: context,
+                id: "SkystarDarkMode",
+                data: data);
+        }
+
+        public static string SkystarLightMode(
+            Context context,
+            params string[] data)
+        {
+            return Get(
+                context: context,
+                id: "SkystarLightMode",
+                data: data);
+        }
+
         public static string SkystarGuideNext(
             Context context,
             params string[] data)
@@ -6326,6 +6386,166 @@ namespace Implem.Pleasanter.Libraries.Responses
             return Get(
                 context: context,
                 id: "SkystarGuideSkip",
+                data: data);
+        }
+
+        public static string SkystarGuideViewModesTitle(
+            Context context,
+            params string[] data)
+        {
+            return Get(
+                context: context,
+                id: "SkystarGuideViewModesTitle",
+                data: data);
+        }
+
+        public static string SkystarGuideViewModesBody(
+            Context context,
+            params string[] data)
+        {
+            return Get(
+                context: context,
+                id: "SkystarGuideViewModesBody",
+                data: data);
+        }
+
+        public static string SkystarGuideViewSelectorTitle(
+            Context context,
+            params string[] data)
+        {
+            return Get(
+                context: context,
+                id: "SkystarGuideViewSelectorTitle",
+                data: data);
+        }
+
+        public static string SkystarGuideViewSelectorBody(
+            Context context,
+            params string[] data)
+        {
+            return Get(
+                context: context,
+                id: "SkystarGuideViewSelectorBody",
+                data: data);
+        }
+
+        public static string SkystarGuideFiltersTitle(
+            Context context,
+            params string[] data)
+        {
+            return Get(
+                context: context,
+                id: "SkystarGuideFiltersTitle",
+                data: data);
+        }
+
+        public static string SkystarGuideFiltersBody(
+            Context context,
+            params string[] data)
+        {
+            return Get(
+                context: context,
+                id: "SkystarGuideFiltersBody",
+                data: data);
+        }
+
+        public static string SkystarGuideAggregationsTitle(
+            Context context,
+            params string[] data)
+        {
+            return Get(
+                context: context,
+                id: "SkystarGuideAggregationsTitle",
+                data: data);
+        }
+
+        public static string SkystarGuideAggregationsBody(
+            Context context,
+            params string[] data)
+        {
+            return Get(
+                context: context,
+                id: "SkystarGuideAggregationsBody",
+                data: data);
+        }
+
+        public static string SkystarGuideNewRecordTitle(
+            Context context,
+            params string[] data)
+        {
+            return Get(
+                context: context,
+                id: "SkystarGuideNewRecordTitle",
+                data: data);
+        }
+
+        public static string SkystarGuideNewRecordBody(
+            Context context,
+            params string[] data)
+        {
+            return Get(
+                context: context,
+                id: "SkystarGuideNewRecordBody",
+                data: data);
+        }
+
+        public static string SkystarGuideTabsTitle(
+            Context context,
+            params string[] data)
+        {
+            return Get(
+                context: context,
+                id: "SkystarGuideTabsTitle",
+                data: data);
+        }
+
+        public static string SkystarGuideTabsBody(
+            Context context,
+            params string[] data)
+        {
+            return Get(
+                context: context,
+                id: "SkystarGuideTabsBody",
+                data: data);
+        }
+
+        public static string SkystarGuideCommentsTitle(
+            Context context,
+            params string[] data)
+        {
+            return Get(
+                context: context,
+                id: "SkystarGuideCommentsTitle",
+                data: data);
+        }
+
+        public static string SkystarGuideCommentsBody(
+            Context context,
+            params string[] data)
+        {
+            return Get(
+                context: context,
+                id: "SkystarGuideCommentsBody",
+                data: data);
+        }
+
+        public static string SkystarGuideActionsTitle(
+            Context context,
+            params string[] data)
+        {
+            return Get(
+                context: context,
+                id: "SkystarGuideActionsTitle",
+                data: data);
+        }
+
+        public static string SkystarGuideActionsBody(
+            Context context,
+            params string[] data)
+        {
+            return Get(
+                context: context,
+                id: "SkystarGuideActionsBody",
                 data: data);
         }
 

@@ -86,6 +86,9 @@ namespace Implem.Pleasanter.Libraries.HtmlParts
                         context: context,
                         ss: ss,
                         serverScriptModelRow: serverScriptModelRow)
+                    .SkystarFeatureGuide(
+                        context: context,
+                        ss: ss)
                     .LoaderContainer(
                         context: context,
                         ss: ss)
@@ -126,8 +129,11 @@ namespace Implem.Pleasanter.Libraries.HtmlParts
         {
             if (!context.Ajax)
             {
+                var colorScheme = context.SkystarColorScheme();
                 return hb.Html(
                     lang: context.Language,
+                    attributes: new HtmlAttributes()
+                        .Add("data-color-scheme", colorScheme, _using: colorScheme != null),
                     action: () => hb.Head(action: () => hb
                         .Raw(HtmlHtmls.ExtendedHtmls(
                             context: context,
