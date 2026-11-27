@@ -100,6 +100,8 @@ import './splittotpform.js';
 import './skystarstartguide';
 import './uikitmenubar';
 import './skystarcommandbar';
+import './skystarheader';
+import './skystarloading';
 import './skystarmobile';
 import './startguide.js';
 import './statuscontrol.js';
