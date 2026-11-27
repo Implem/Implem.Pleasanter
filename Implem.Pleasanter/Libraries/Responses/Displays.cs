@@ -6329,6 +6329,16 @@ namespace Implem.Pleasanter.Libraries.Responses
                 data: data);
         }
 
+        public static string SkystarSelectedItems(
+            Context context,
+            params string[] data)
+        {
+            return Get(
+                context: context,
+                id: "SkystarSelectedItems",
+                data: data);
+        }
+
         public static string SkystarHelp(
             Context context,
             params string[] data)

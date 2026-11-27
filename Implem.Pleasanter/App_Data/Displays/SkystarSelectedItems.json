@@ -1,0 +1,33 @@
+{
+    "Id": "SkystarSelectedItems",
+    "Type": 110,
+    "Languages": [
+        {
+            "Body": "{0} selected"
+        },
+        {
+            "Language": "zh",
+            "Body": "已选择 {0} 项"
+        },
+        {
+            "Language": "ja",
+            "Body": "{0} 件選択中"
+        },
+        {
+            "Language": "de",
+            "Body": "{0} ausgewählt"
+        },
+        {
+            "Language": "ko",
+            "Body": "{0}개 선택됨"
+        },
+        {
+            "Language": "es",
+            "Body": "{0} seleccionados"
+        },
+        {
+            "Language": "vn",
+            "Body": "Đã chọn {0}"
+        }
+    ]
+}

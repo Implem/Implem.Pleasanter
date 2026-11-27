@@ -1772,15 +1772,15 @@ body.uk-commandbar {
     }
 }
 
-#SkystarSaveBar {
+#SkystarActionBar {
     position: fixed;
     bottom: 16px;
     left: 50%;
     z-index: 96;
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 6px 6px 6px 16px;
+    gap: 4px;
+    padding: 6px;
     font-family: var(--uk-font);
     font-size: 10pt;
     color: var(--uk-text);
@@ -1803,20 +1803,24 @@ body.uk-commandbar {
         transform: translate(-50%, 0);
     }
 
-    &.is-cta {
-        padding: 6px;
-
-        .uk-savebar-text,
-        .uk-savebar-discard,
-        .uk-savebar-save kbd {
-            display: none;
-        }
-    }
-
-    .uk-savebar-text {
-        margin-right: 8px;
+    .uk-actionbar-text {
+        padding-inline: 10px 6px;
         font-weight: 500;
         white-space: nowrap;
+    }
+
+    .uk-actionbar-dismiss + .uk-actionbar-text {
+        padding-left: 2px;
+    }
+
+    .uk-actionbar-actions {
+        display: flex;
+        gap: 4px;
+    }
+
+    .uk-actionbar-text + .uk-actionbar-actions {
+        padding-left: 8px;
+        border-left: 1px solid var(--uk-menu-border);
     }
 
     button {
@@ -1834,7 +1838,16 @@ body.uk-commandbar {
         transition: var(--uk-transition);
     }
 
-    .uk-savebar-discard {
+    .uk-actionbar-dismiss {
+        padding: 4px;
+        color: var(--uk-text-muted);
+
+        .material-symbols-outlined {
+            font-size: 18px;
+        }
+    }
+
+    .is-default {
         color: var(--uk-text);
         background: transparent;
 
@@ -1843,7 +1856,18 @@ body.uk-commandbar {
         }
     }
 
-    .uk-savebar-save {
+    .is-danger {
+        color: var(--uk-btn-alert-bg);
+        background: transparent;
+
+        &:hover,
+        &:focus-visible {
+            color: #ffffff;
+            background-color: var(--uk-btn-alert-bg);
+        }
+    }
+
+    .is-primary {
         color: #000000;
         background: var(--uk-btn-primary-bg);
         border-bottom: 3px solid var(--uk-btn-primary-border);
@@ -1856,19 +1880,18 @@ body.uk-commandbar {
         &:focus-visible {
             box-shadow: var(--uk-btn-primary-shadow) 0 0 0 0.3em;
         }
+    }
 
-        kbd {
-            padding: 0 4px;
-            font-family: inherit;
-            font-size: 8pt;
-            border: 1px solid rgba(0, 0, 0, 0.25);
-            border-radius: 3px;
-            opacity: 0.7;
-        }
+    kbd {
+        padding: 0 4px;
+        font-family: inherit;
+        font-size: 8pt;
+        border: 1px solid rgba(0, 0, 0, 0.25);
+        border-radius: 3px;
+        opacity: 0.7;
     }
 }
 
-/* Blur on ::before: on the element it would become the containing block of its fixed children. */
 @media (width > 768px) {
     #Header {
         position: relative;
@@ -1899,6 +1922,7 @@ body.uk-commandbar {
     body.uk-fixed-header {
         --skystar-sticky-top: calc(var(--skystar-header-h, 40px) + var(--skystar-nav-h, 0px));
 
+        /* blur on ::before: on the element it would become the containing block of its fixed children */
         #Header,
         &.uk-commandbar #Application > nav.both {
             background-color: transparent;
@@ -2558,7 +2582,7 @@ body.uk-commandbar {
             transform: rotate(90deg);
         }
 
-        body.uk-savebar-open & {
+        body.uk-actionbar-open & {
             bottom: 84px;
         }
     }
@@ -2592,7 +2616,7 @@ body.uk-commandbar {
         overflow-y: auto;
         pointer-events: none;
 
-        body.uk-savebar-open & {
+        body.uk-actionbar-open & {
             bottom: 152px;
         }
 
@@ -2662,7 +2686,7 @@ body.uk-commandbar {
         }
     }
 
-    #SkystarSaveBar {
+    #SkystarActionBar {
         right: 12px;
         bottom: 12px;
         left: 12px;
@@ -2672,14 +2696,13 @@ body.uk-commandbar {
             transform: none;
         }
 
-        .uk-savebar-text {
+        .uk-actionbar-text {
             flex: 1;
-            margin-right: 0;
             overflow: hidden;
             text-overflow: ellipsis;
         }
 
-        .uk-savebar-save kbd {
+        kbd {
             display: none;
         }
     }
@@ -2733,7 +2756,7 @@ body.uk-commandbar {
         animation-duration: 2s;
     }
 
-    #SkystarSaveBar,
+    #SkystarActionBar,
     #Header #MenuBar,
     #SkystarNavBackdrop,
     #SkystarFab,

@@ -1,7 +1,7 @@
 const CONTAINER_ID = 'MainCommandsContainer';
 const COMMANDS_ID = 'MainCommands';
 const SLOT_ID = 'SkystarCommandBar';
-const SAVE_BAR_ID = 'SkystarSaveBar';
+const ACTION_BAR_ID = 'SkystarActionBar';
 const BACK_ID = 'GoBack';
 const PRIMARY_IDS = [
     'UpdateCommand',
@@ -11,14 +11,22 @@ const PRIMARY_IDS = [
     'BulkProcessCommand'
 ];
 const SAVE_IDS = ['UpdateCommand', 'CreateCommand'];
-// Shown in the save bar even without unsaved changes.
+// Shown in the action bar even without unsaved changes.
 const CTA_IDS = ['OpenSiteTitleDialog'];
+const SELECTION_IDS = [
+    'BulkMoveTargetsCommand',
+    'OpenBulkUpdateSelectorDialogCommand',
+    'OpenExportSelectorDialogCommand',
+    'BulkDeleteCommand'
+];
 
 let dirty = false;
 
+const isSkystar = (): boolean => (document.getElementById('Theme') as HTMLInputElement | null)?.value === 'skystar';
+
 const container = (): HTMLElement | null => {
     const el = document.getElementById(CONTAINER_ID);
-    return el?.dataset.unsaved !== undefined ? el : null;
+    return isSkystar() && el?.dataset.unsaved !== undefined ? el : null;
 };
 
 const isShown = (button: HTMLElement): boolean => button.style.display !== 'none';
@@ -140,43 +148,146 @@ const buildOverflow = (root: HTMLElement, commands: HTMLElement): void => {
     commands.appendChild(bar);
 };
 
-const ensureSaveBar = (root: HTMLElement): HTMLElement => {
-    let bar = document.getElementById(SAVE_BAR_ID);
+type Variant = 'default' | 'primary' | 'danger';
+
+interface BarAction {
+    label: string;
+    variant: Variant;
+    shortcut?: string;
+    run: () => void;
+}
+
+interface BarState {
+    text?: string;
+    dismiss?: { label: string; run: () => void };
+    actions: BarAction[];
+}
+
+const SAVE_SHORTCUT = /Mac|iP(hone|ad)/.test(navigator.userAgent) ? '⌘S' : 'Ctrl+S';
+
+let current: BarState | null = null;
+let renderedKey = '';
+
+const runCommand = (id: string): void => {
+    const button = document.getElementById(id) as HTMLButtonElement | null;
+    if (isUsable(button)) button.click();
+};
+
+const commandAction = (button: HTMLButtonElement, variant?: Variant): BarAction => ({
+    label: labelOf(button),
+    variant: variant ?? (button.classList.contains('button-negative') ? 'danger' : 'default'),
+    run: () => runCommand(button.id)
+});
+
+const save = (): void => {
+    const target = saveButton();
+    if (!target) return;
+    commitActiveField();
+    target.click();
+};
+
+const discard = (): void => {
+    dirty = false;
+    if (window.$p) window.$p.formChanged = false;
+    location.reload();
+};
+
+const clearSelection = (): void => {
+    window.$p?.clearGridCheckState?.();
+    syncActionBar();
+};
+
+const selection = (): { count: number; more: boolean } => {
+    const ids = new Set<string>();
+    document.querySelectorAll<HTMLInputElement>('#Grid .grid-check:checked').forEach(check => {
+        if (check.dataset.id) ids.add(check.dataset.id);
+    });
+    const checkAll = (document.getElementById('GridCheckAll') as HTMLInputElement | null)?.checked ?? false;
+    const offset = (document.getElementById('GridOffset') as HTMLInputElement | null)?.value;
+    return { count: ids.size, more: checkAll && offset !== undefined && offset !== '-1' };
+};
+
+const barState = (root: HTMLElement): BarState | null => {
+    const target = saveButton();
+    if (target && (dirty || window.$p?.formChanged)) {
+        return {
+            text: root.dataset.unsaved,
+            actions: [
+                { label: root.dataset.discard ?? '', variant: 'default', run: discard },
+                { label: labelOf(target), variant: 'primary', shortcut: SAVE_SHORTCUT, run: save }
+            ]
+        };
+    }
+    const cta = target ? null : ctaButton();
+    if (cta) return { actions: [commandAction(cta, 'primary')] };
+    const { count, more } = selection();
+    const buttons = SELECTION_IDS.map(id => document.getElementById(id)).filter(
+        (button): button is HTMLButtonElement => button instanceof HTMLButtonElement && isShown(button)
+    );
+    if (count === 0 || buttons.length === 0) return null;
+    return {
+        text: (root.dataset.selected ?? '{0}').replace('{0}', `${count}${more ? '+' : ''}`),
+        dismiss: { label: root.dataset.clear ?? '', run: clearSelection },
+        actions: buttons.map(button => commandAction(button))
+    };
+};
+
+const element = <K extends keyof HTMLElementTagNameMap>(tag: K, className: string, text?: string) => {
+    const el = document.createElement(tag);
+    el.className = className;
+    if (text !== undefined) el.textContent = text;
+    return el;
+};
+
+const render = (bar: HTMLElement, state: BarState): void => {
+    const key = JSON.stringify([state.text, state.dismiss?.label, state.actions.map(a => [a.label, a.variant])]);
+    if (key === renderedKey) return;
+    renderedKey = key;
+    const children: HTMLElement[] = [];
+    if (state.dismiss) {
+        const dismiss = element('button', 'uk-actionbar-dismiss is-default');
+        dismiss.type = 'button';
+        dismiss.title = state.dismiss.label;
+        dismiss.setAttribute('aria-label', state.dismiss.label);
+        dismiss.appendChild(element('span', 'material-symbols-outlined', 'close'));
+        children.push(dismiss);
+    }
+    if (state.text) children.push(element('span', 'uk-actionbar-text', state.text));
+    const actions = element('div', 'uk-actionbar-actions');
+    state.actions.forEach((action, index) => {
+        const button = element('button', `is-${action.variant}`);
+        button.type = 'button';
+        button.dataset.actionIndex = String(index);
+        button.appendChild(element('span', '', action.label));
+        if (action.shortcut) button.appendChild(element('kbd', '', action.shortcut));
+        actions.appendChild(button);
+    });
+    children.push(actions);
+    bar.replaceChildren(...children);
+};
+
+const ensureActionBar = (): HTMLElement => {
+    let bar = document.getElementById(ACTION_BAR_ID);
     if (bar) return bar;
     bar = document.createElement('div');
-    bar.id = SAVE_BAR_ID;
-    bar.setAttribute('role', 'status');
+    bar.id = ACTION_BAR_ID;
+    bar.setAttribute('role', 'toolbar');
     bar.setAttribute('aria-live', 'polite');
-    const text = document.createElement('span');
-    text.className = 'uk-savebar-text';
-    text.textContent = root.dataset.unsaved ?? '';
-    const discard = document.createElement('button');
-    discard.type = 'button';
-    discard.className = 'uk-savebar-discard';
-    discard.textContent = root.dataset.discard ?? '';
-    const save = document.createElement('button');
-    save.type = 'button';
-    save.className = 'uk-savebar-save';
-    const shortcut = document.createElement('kbd');
-    shortcut.textContent = /Mac|iP(hone|ad)/.test(navigator.userAgent) ? '⌘S' : 'Ctrl+S';
-    save.append(document.createElement('span'), shortcut);
-    bar.append(text, discard, save);
+    bar.inert = true;
     document.body.appendChild(bar);
     return bar;
 };
 
-const syncSaveBar = (): void => {
+const syncActionBar = (): void => {
     const root = container();
     if (!root) return;
-    const bar = ensureSaveBar(root);
-    const cta = saveButton() ? null : ctaButton();
-    const target = saveButton() ?? cta;
-    const show = !!cta || (!!target && (dirty || !!window.$p?.formChanged));
-    bar.classList.toggle('is-cta', !!cta);
-    const label = bar.querySelector<HTMLElement>('.uk-savebar-save > span');
-    if (label && target) label.textContent = labelOf(target);
-    bar.classList.toggle('is-visible', show);
-    document.body.classList.toggle('uk-savebar-open', show);
+    const bar = ensureActionBar();
+    const state = barState(root);
+    current = state ?? current;
+    if (state) render(bar, state);
+    bar.classList.toggle('is-visible', !!state);
+    bar.inert = !state;
+    document.body.classList.toggle('uk-actionbar-open', !!state);
 };
 
 const enhance = (): void => {
@@ -186,14 +297,7 @@ const enhance = (): void => {
     commands.dataset.ukEnhanced = '1';
     mount(root);
     buildOverflow(root, commands);
-    syncSaveBar();
-};
-
-const save = (): void => {
-    const target = saveButton();
-    if (!target) return;
-    commitActiveField();
-    target.click();
+    syncActionBar();
 };
 
 document.addEventListener('click', e => {
@@ -202,24 +306,19 @@ document.addEventListener('click', e => {
     const proxy = target.closest<HTMLElement>('.uk-cmd-overflow [data-command-id]');
     if (proxy) {
         e.preventDefault();
-        if (proxy.getAttribute('aria-disabled') === 'true') return;
-        const button = document.getElementById(proxy.dataset.commandId ?? '') as HTMLButtonElement | null;
-        if (isUsable(button)) button.click();
+        if (proxy.getAttribute('aria-disabled') !== 'true') runCommand(proxy.dataset.commandId ?? '');
         return;
     }
-    if (target.closest(`#${SAVE_BAR_ID} .uk-savebar-save`)) {
-        if (!saveButton()) {
-            ctaButton()?.click();
-            return;
-        }
-        save();
+    const action = target.closest<HTMLElement>(`#${ACTION_BAR_ID} [data-action-index]`);
+    if (action) {
+        current?.actions[Number(action.dataset.actionIndex)]?.run();
         return;
     }
-    if (target.closest(`#${SAVE_BAR_ID} .uk-savebar-discard`)) {
-        dirty = false;
-        if (window.$p) window.$p.formChanged = false;
-        location.reload();
+    if (target.closest(`#${ACTION_BAR_ID} .uk-actionbar-dismiss`)) {
+        current?.dismiss?.run();
+        return;
     }
+    if (target.closest('#GridCheckAll')) requestAnimationFrame(syncActionBar);
 });
 
 document.addEventListener('keydown', e => {
@@ -229,12 +328,16 @@ document.addEventListener('keydown', e => {
     save();
 });
 
+document.addEventListener('change', e => {
+    if (container() && (e.target as Element | null)?.closest?.('.grid-check')) syncActionBar();
+});
+
 document.addEventListener('input', e => {
     const target = e.target as Element | null;
     if (!container() || !target?.closest('#MainForm') || target.closest('.not-set-form-changed')) return;
     if (!dirty) {
         dirty = true;
-        syncSaveBar();
+        syncActionBar();
     }
 });
 
@@ -244,13 +347,13 @@ const hookFormState = (): void => {
     const original = p.setFormChanged;
     const hooked = function (this: unknown, ...args: Parameters<typeof original>) {
         original.apply(this, args);
-        syncSaveBar();
+        syncActionBar();
     };
     (hooked as { ukHooked?: boolean }).ukHooked = true;
     p.setFormChanged = hooked;
     $(document).on('ajaxComplete', () => {
         if (!p.formChanged) dirty = false;
-        syncSaveBar();
+        syncActionBar();
     });
 };
 

@@ -20,6 +20,8 @@ declare global {
             formChanged?: boolean;
             setFormChanged: ($control: JQuery<HTMLElement>) => void;
 
+            clearGridCheckState?: () => void;
+
             // 通信 (_ajax.js)
             multiUpload: (
                 url: string,
