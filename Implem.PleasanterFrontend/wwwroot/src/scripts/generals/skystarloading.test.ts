@@ -11,7 +11,6 @@ type LoadingStub = {
 const rect = (height: number) => () =>
     ({ top: 0, left: 0, width: 100, height, right: 100, bottom: height, x: 0, y: 0, toJSON: () => ({}) }) as DOMRect;
 
-/** #Theme / toolbar / header を用意し、$p.loading/loaded をスタブしてからモジュールを読み込む */
 const setup = async (theme: string, { navVisible = true } = {}) => {
     document.body.innerHTML = `
         <input type="hidden" id="Theme" value="${theme}">
@@ -62,7 +61,7 @@ describe('skystarloading', () => {
         expect(element.parentElement).toBe(nav);
         expect(element.nextElementSibling?.id).toBe('SkystarCommandBar');
         expect(element.classList.contains('uk-spinner-header')).toBe(false);
-        expect(element.querySelector('svg')).not.toBeNull();
+        expect(element.classList.contains('uk-spinner')).toBe(true);
 
         p.loaded();
 
