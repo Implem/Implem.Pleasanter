@@ -11,6 +11,8 @@ const PRIMARY_IDS = [
     'BulkProcessCommand'
 ];
 const SAVE_IDS = ['UpdateCommand', 'CreateCommand'];
+// Shown in the save bar even without unsaved changes.
+const CTA_IDS = ['OpenSiteTitleDialog'];
 
 let dirty = false;
 
@@ -30,6 +32,14 @@ const saveButton = (): HTMLButtonElement | null => {
     for (const id of SAVE_IDS) {
         const button = document.getElementById(id) as HTMLButtonElement | null;
         if (isUsable(button)) return button;
+    }
+    return null;
+};
+
+const ctaButton = (): HTMLButtonElement | null => {
+    for (const id of CTA_IDS) {
+        const button = document.getElementById(id) as HTMLButtonElement | null;
+        if (isUsable(button) && !button.classList.contains('hidden')) return button;
     }
     return null;
 };
@@ -159,8 +169,10 @@ const syncSaveBar = (): void => {
     const root = container();
     if (!root) return;
     const bar = ensureSaveBar(root);
-    const target = saveButton();
-    const show = !!target && (dirty || !!window.$p?.formChanged);
+    const cta = saveButton() ? null : ctaButton();
+    const target = saveButton() ?? cta;
+    const show = !!cta || (!!target && (dirty || !!window.$p?.formChanged));
+    bar.classList.toggle('is-cta', !!cta);
     const label = bar.querySelector<HTMLElement>('.uk-savebar-save > span');
     if (label && target) label.textContent = labelOf(target);
     bar.classList.toggle('is-visible', show);
@@ -196,6 +208,10 @@ document.addEventListener('click', e => {
         return;
     }
     if (target.closest(`#${SAVE_BAR_ID} .uk-savebar-save`)) {
+        if (!saveButton()) {
+            ctaButton()?.click();
+            return;
+        }
         save();
         return;
     }
