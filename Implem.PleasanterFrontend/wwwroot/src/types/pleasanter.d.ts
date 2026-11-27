@@ -101,7 +101,6 @@ declare global {
 
             validateImageUploadFileSize: (blob: File | Blob | null) => boolean;
 
-            // スタートガイドの表示切り替え (startguide.js)
             setStartGuide: (disable: number | boolean, redirect?: number) => void;
         } & typeof Passkey &
             typeof Display &
