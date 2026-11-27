@@ -5602,6 +5602,7 @@ namespace Implem.Pleasanter.Models
             return hb.Div(attributes: new HtmlAttributes()
                 .Id("SkystarStartGuide")
                 .Add("data-steps", steps.ToJson())
+                .Add("data-previous", Displays.Previous(context: context))
                 .Add("data-next", Displays.SkystarGuideNext(context: context))
                 .Add("data-done", Displays.SkystarGuideDone(context: context))
                 .Add("data-skip", Displays.SkystarGuideSkip(context: context)));
@@ -5830,7 +5831,8 @@ namespace Implem.Pleasanter.Models
                             .Id("SiteTitleForm")
                             .Action(Locations.ItemAction(
                                 context: context,
-                                id: ss.SiteId)),
+                                id: ss.SiteId))
+                            .DataEnter("#CreateByTemplate"),
                         action: () => hb
                             .FieldTextBox(
                                 controlId: "SiteTitle",
