@@ -28,7 +28,6 @@ const visibleRect =
 
 let p: GuideApi;
 
-/** 対象要素 (表示扱い) と #SkystarStartGuide を用意する */
 const renderGuide = (targets: { id: string; top?: number }[]) => {
     const steps = targets.map(({ id }) => ({ Target: `#${id}`, Placement: 'Bottom', Title: id, Body: `${id} body` }));
     document.body.innerHTML = `<div id="SkystarStartGuide" data-steps='${JSON.stringify(steps)}'></div>`;
@@ -70,7 +69,6 @@ describe('skystarstartguide scroll lock', () => {
     });
 
     afterEach(() => {
-        // 進行中のツアーを確実に終わらせて次のテストへ持ち越さない
         if (tooltip()) keydown('Escape');
         document.body.innerHTML = '';
         root.className = '';
@@ -92,7 +90,6 @@ describe('skystarstartguide scroll lock', () => {
         expect(root.style.getPropertyValue('--sg-tour-scrollbar-width')).toBe('');
         expect(tooltip()).toBeNull();
         expect(p.setStartGuide).toHaveBeenCalledWith(1);
-        // capture 付きリスナーが外れていること
         expect(wheel().defaultPrevented).toBe(false);
         expect(keydown('PageDown').defaultPrevented).toBe(false);
     });
