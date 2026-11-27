@@ -52,6 +52,7 @@ namespace Implem.Pleasanter.Libraries.HtmlParts
                 .Id("SkystarFeatureGuide")
                 .Add("data-feature", feature)
                 .Add("data-steps", steps.ToJson())
+                .Add("data-previous", Displays.Previous(context: context))
                 .Add("data-next", Displays.SkystarGuideNext(context: context))
                 .Add("data-done", Displays.SkystarGuideDone(context: context))
                 .Add("data-skip", Displays.SkystarGuideSkip(context: context)));
