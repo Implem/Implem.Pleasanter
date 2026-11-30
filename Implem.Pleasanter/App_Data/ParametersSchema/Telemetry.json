@@ -1,0 +1,83 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "Telemetry.json",
+    "description": "OpenTelemetryを使用したテレメトリの設定です。",
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+        "Enabled": {
+            "type": "boolean",
+            "description": "テレメトリを有効化します。",
+            "default": false
+        },
+        "MetricsEnabled": {
+            "type": "boolean",
+            "description": "メトリクスを有効化します。",
+            "default": false
+        },
+        "LogsEnabled": {
+            "type": "boolean",
+            "description": "ログを有効化します。",
+            "default": false
+        },
+        "TracesEnabled": {
+            "type": "boolean",
+            "description": "トレースを有効化します。",
+            "default": false
+        },
+        "ServiceName": {
+            "type": ["string", "null"],
+            "description": "サービス名です。リソース属性の `service.name` に適用されます。",
+            "default": null,
+            "examples": ["myservice"]
+        },
+        "ResourceAttributes": {
+            "type": ["string", "null"],
+            "description": "リソース属性です。記述は `key=value` 形式で、カンマ区切で列挙可能です。",
+            "default": null,
+            "examples": ["service.namespace=my-system,environment.target=production"]
+        },
+        "UseGrpc": {
+            "type": "boolean",
+            "description": "テレメトリをHTTP/ProtobufではなくgRPCで送信します。",
+            "default": false
+        },
+        "Endpoint": {
+            "type": "string",
+            "description": "テレメトリの送信先です。HTTPまたはHTTPSに対応しています。末尾に `/` を付与しないでください。",
+            "default": "",
+            "examples": ["https://example.com:4317", "https://example.com:4318/otlp"]
+        },
+        "MetricsPath": {
+            "type": ["string", "null"],
+            "description": "メトリクスを送信するパスです。HTTP/Protobufを使用する場合はデフォルトで `/v1/metrics` に送信します。gRPCを使用する場合は無視されます。先頭は `/` から開始してください。パスは `Endpoint` の末尾に結合されます。",
+            "default": null,
+            "examples": ["/custom/metrics"]
+        },
+        "LogsPath": {
+            "type": ["string", "null"],
+            "description": "ログを送信するパスです。HTTP/Protobufを使用する場合はデフォルトで `/v1/logs` に送信します。gRPCを使用する場合は無視されます。先頭は `/` から開始してください。パスは `Endpoint` の末尾に結合されます。",
+            "default": null,
+            "examples": ["/custom/logs"]
+        },
+        "TracesPath": {
+            "type": ["string", "null"],
+            "description": "トレースを送信するパスです。HTTP/Protobufを使用する場合はデフォルトで `/v1/traces` に送信します。gRPCを使用する場合は無視されます。先頭は `/` から開始してください。パスは `Endpoint` の末尾に結合されます。",
+            "default": null,
+            "examples": ["/custom/traces"]
+        }
+    },
+    "required": [
+        "Enabled",
+        "MetricsEnabled",
+        "LogsEnabled",
+        "TracesEnabled",
+        "ServiceName",
+        "ResourceAttributes",
+        "UseGrpc",
+        "Endpoint",
+        "MetricsPath",
+        "LogsPath",
+        "TracesPath"
+    ]
+}

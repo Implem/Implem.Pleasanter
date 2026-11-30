@@ -1,0 +1,13 @@
+{
+    "Enabled": false,
+    "MetricsEnabled": false,
+    "LogsEnabled": false,
+    "TracesEnabled": false,
+    "ServiceName": null,
+    "ResourceAttributes": null,
+    "UseGrpc": false,
+    "Endpoint": "",
+    "MetricsPath": null,
+    "LogsPath": null,
+    "TracesPath": null
+}

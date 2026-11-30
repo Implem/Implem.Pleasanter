@@ -52,6 +52,11 @@ using Implem.Pleasanter.Libraries.RateLimit;
 using Implem.Pleasanter.MCP.Infrastructure;
 using Implem.Pleasanter.MCP.Utilities;
 using Implem.Pleasanter.Middlewares;
+using OpenTelemetry.Exporter;
+using OpenTelemetry.Logs;
+using OpenTelemetry.Metrics;
+using OpenTelemetry.Resources;
+using OpenTelemetry.Trace;
 
 namespace Implem.Pleasanter.NetCore
 {
@@ -223,6 +228,7 @@ namespace Implem.Pleasanter.NetCore
             }
             ConfigureMcpServer(services);
             ConfigureRateLimiters(services);
+            ConfigureTelemetry(services);
             services.Configure<KestrelServerOptions>(options =>
             {
                 options.AllowSynchronousIO = true;
@@ -430,6 +436,105 @@ namespace Implem.Pleasanter.NetCore
                 && (bodyRateLimit?.AnyActive == true || bodyRateLimit?.AnyLogOnly == true))
             {
                 services.AddHostedService<Libraries.RateLimit.BodyRateLimitMetricsSnapshotService>();
+            }
+        }
+
+        private static void ConfigureTelemetry(IServiceCollection services)
+        {
+            void SetEndpoint(OtlpExporterOptions exporter, string path) {
+                if (Parameters.Telemetry.UseGrpc)
+                {
+                    exporter.Protocol = OtlpExportProtocol.Grpc;
+                    exporter.Endpoint = new Uri(Parameters.Telemetry.Endpoint, UriKind.Absolute);
+                }
+                else
+                {
+                    if (!path.StartsWith('/'))
+                    {
+                        throw new InvalidOperationException("Parameters.Telemetry.*Path: Please start with a slash.");
+                    }
+
+                    exporter.Protocol = OtlpExportProtocol.HttpProtobuf;
+                    exporter.Endpoint = new Uri(string.Concat(Parameters.Telemetry.Endpoint, path), UriKind.Absolute);
+                }
+            }
+
+            if (Parameters.Telemetry.Enabled)
+            {
+                if (!Parameters.Telemetry.Endpoint.StartsWith("http:", StringComparison.OrdinalIgnoreCase) && !Parameters.Telemetry.Endpoint.StartsWith("https:", StringComparison.OrdinalIgnoreCase))
+                {
+                    throw new InvalidOperationException("Parameters.Telemetry.Endpoint: Only HTTP and HTTPS are supported.");
+                }
+                else if (Parameters.Telemetry.Endpoint.Contains('?') || Parameters.Telemetry.Endpoint.Contains('#'))
+                {
+                    throw new InvalidOperationException("Parameters.Telemetry.Endpoint: Please not include queries or fragments.");
+                }
+                else if (Parameters.Telemetry.Endpoint.EndsWith('/'))
+                {
+                    throw new InvalidOperationException("Parameters.Telemetry.Endpoint: Please not include a slash at the end.");
+                }
+
+                var telemetry = services.AddOpenTelemetry();
+
+                telemetry.ConfigureResource((resource) => {
+                    if (Parameters.Telemetry.ServiceName != null)
+                    {
+                        resource.AddService(Parameters.Telemetry.ServiceName);
+                    }
+
+                    if (Parameters.Telemetry.ResourceAttributes != null)
+                    {
+                        var attributes = new Dictionary<string, object>();
+
+                        foreach (var item in Parameters.Telemetry.ResourceAttributes.Split(',', StringSplitOptions.RemoveEmptyEntries))
+                        {
+                            var parts = item.Split('=', 2);
+
+                            if (parts.Length != 2 || parts[0].Length == 0)
+                            {
+                                throw new InvalidOperationException("Parameters.Telemetry.ResourceAttributes: The key has a length of 0 or input contains item other than key and value.");
+                            }
+
+                            attributes[parts[0]] = parts[1];
+                        }
+
+                        resource.AddAttributes(attributes);
+                    }
+                });
+
+                if (Parameters.Telemetry.MetricsEnabled)
+                {
+                    telemetry.WithMetrics((metrics) => {
+                        metrics.AddMeter("*");
+                        metrics.AddOtlpExporter((exporter) => {
+                            SetEndpoint(exporter, Parameters.Telemetry.MetricsPath ?? "/v1/metrics");
+                        });
+                    });
+                }
+
+                if (Parameters.Telemetry.LogsEnabled)
+                {
+                    telemetry.WithLogging((logging) => {
+                        logging.AddOtlpExporter((exporter) => {
+                            SetEndpoint(exporter, Parameters.Telemetry.LogsPath ?? "/v1/logs");
+                        });
+                    }, (options) => {
+                        options.IncludeFormattedMessage = true;
+                        options.IncludeScopes = true;
+                        options.ParseStateValues = true;
+                    });
+                }
+
+                if (Parameters.Telemetry.TracesEnabled)
+                {
+                    telemetry.WithTracing((tracing) => {
+                        tracing.SetSampler(new AlwaysOnSampler());
+                        tracing.AddSource("*");
+                        tracing.AddOtlpExporter((exporter) => {
+                            SetEndpoint(exporter, Parameters.Telemetry.TracesPath ?? "/v1/traces");
+                        });
+                    });
+                }
             }
         }
 
