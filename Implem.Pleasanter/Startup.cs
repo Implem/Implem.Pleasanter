@@ -449,11 +449,6 @@ namespace Implem.Pleasanter.NetCore
                 }
                 else
                 {
-                    if (!path.StartsWith('/'))
-                    {
-                        throw new InvalidOperationException("Parameters.Telemetry.*Path: Please start with a slash.");
-                    }
-
                     exporter.Protocol = OtlpExportProtocol.HttpProtobuf;
                     exporter.Endpoint = new Uri(string.Concat(Parameters.Telemetry.Endpoint, path), UriKind.Absolute);
                 }
@@ -461,19 +456,6 @@ namespace Implem.Pleasanter.NetCore
 
             if (Parameters.Telemetry.Enabled)
             {
-                if (!Parameters.Telemetry.Endpoint.StartsWith("http:", StringComparison.OrdinalIgnoreCase) && !Parameters.Telemetry.Endpoint.StartsWith("https:", StringComparison.OrdinalIgnoreCase))
-                {
-                    throw new InvalidOperationException("Parameters.Telemetry.Endpoint: Only HTTP and HTTPS are supported.");
-                }
-                else if (Parameters.Telemetry.Endpoint.Contains('?') || Parameters.Telemetry.Endpoint.Contains('#'))
-                {
-                    throw new InvalidOperationException("Parameters.Telemetry.Endpoint: Please not include queries or fragments.");
-                }
-                else if (Parameters.Telemetry.Endpoint.EndsWith('/'))
-                {
-                    throw new InvalidOperationException("Parameters.Telemetry.Endpoint: Please not include a slash at the end.");
-                }
-
                 var telemetry = services.AddOpenTelemetry();
 
                 telemetry.ConfigureResource((resource) => {

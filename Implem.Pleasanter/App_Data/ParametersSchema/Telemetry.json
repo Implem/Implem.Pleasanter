@@ -44,25 +44,25 @@
         },
         "Endpoint": {
             "type": "string",
-            "description": "テレメトリの送信先です。HTTPまたはHTTPSに対応しています。末尾に `/` を付与しないでください。",
+            "description": "テレメトリの送信先です。",
             "default": "",
-            "examples": ["https://example.com:4317", "https://example.com:4318/otlp"]
+            "examples": ["http://127.0.0.1:9000", "https://example.com:4317", "https://my-username:my-password@example.com:4318/otlp"]
         },
         "MetricsPath": {
             "type": ["string", "null"],
-            "description": "メトリクスを送信するパスです。HTTP/Protobufを使用する場合はデフォルトで `/v1/metrics` に送信します。gRPCを使用する場合は無視されます。先頭は `/` から開始してください。パスは `Endpoint` の末尾に結合されます。",
+            "description": "メトリクスを送信するパスです。HTTP/Protobufの場合はデフォルトで `/v1/metrics` に送信します。gRPCの場合は無視されます。パスは `Endpoint` の末尾に結合されます。",
             "default": null,
             "examples": ["/custom/metrics"]
         },
         "LogsPath": {
             "type": ["string", "null"],
-            "description": "ログを送信するパスです。HTTP/Protobufを使用する場合はデフォルトで `/v1/logs` に送信します。gRPCを使用する場合は無視されます。先頭は `/` から開始してください。パスは `Endpoint` の末尾に結合されます。",
+            "description": "ログを送信するパスです。HTTP/Protobufの場合はデフォルトで `/v1/logs` に送信します。gRPCの場合は無視されます。パスは `Endpoint` の末尾に結合されます。",
             "default": null,
             "examples": ["/custom/logs"]
         },
         "TracesPath": {
             "type": ["string", "null"],
-            "description": "トレースを送信するパスです。HTTP/Protobufを使用する場合はデフォルトで `/v1/traces` に送信します。gRPCを使用する場合は無視されます。先頭は `/` から開始してください。パスは `Endpoint` の末尾に結合されます。",
+            "description": "トレースを送信するパスです。HTTP/Protobufの場合はデフォルトで `/v1/traces` に送信します。gRPCの場合は無視されます。パスは `Endpoint` の末尾に結合されます。",
             "default": null,
             "examples": ["/custom/traces"]
         }
