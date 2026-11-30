@@ -1,0 +1,33 @@
+{
+    "Id": "SkystarGuideTabsTitle",
+    "Type": 110,
+    "Languages": [
+        {
+            "Body": "Tabs"
+        },
+        {
+            "Language": "zh",
+            "Body": "选项卡"
+        },
+        {
+            "Language": "ja",
+            "Body": "タブ"
+        },
+        {
+            "Language": "de",
+            "Body": "Registerkarten"
+        },
+        {
+            "Language": "ko",
+            "Body": "탭"
+        },
+        {
+            "Language": "es",
+            "Body": "Pestañas"
+        },
+        {
+            "Language": "vn",
+            "Body": "Thẻ"
+        }
+    ]
+}

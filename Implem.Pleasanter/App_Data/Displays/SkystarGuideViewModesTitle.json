@@ -1,0 +1,33 @@
+{
+    "Id": "SkystarGuideViewModesTitle",
+    "Type": 110,
+    "Languages": [
+        {
+            "Body": "Switch views"
+        },
+        {
+            "Language": "zh",
+            "Body": "切换视图"
+        },
+        {
+            "Language": "ja",
+            "Body": "表示を切り替え"
+        },
+        {
+            "Language": "de",
+            "Body": "Ansicht wechseln"
+        },
+        {
+            "Language": "ko",
+            "Body": "보기 전환"
+        },
+        {
+            "Language": "es",
+            "Body": "Cambiar vista"
+        },
+        {
+            "Language": "vn",
+            "Body": "Chuyển chế độ xem"
+        }
+    ]
+}

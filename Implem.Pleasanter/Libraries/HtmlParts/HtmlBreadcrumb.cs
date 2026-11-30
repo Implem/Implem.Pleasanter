@@ -314,6 +314,13 @@ namespace Implem.Pleasanter.Libraries.HtmlParts
             SiteSettings ss,
             Dictionary<string, string> data = null)
         {
+            if (context.Theme() == "skystar")
+            {
+                return hb.SkystarBreadcrumb(
+                    context: context,
+                    ss: ss,
+                    data: data);
+            }
             return hb.Ul(id: "Breadcrumb", action: () =>
             {
                 if (!context.Publish)
@@ -346,6 +353,91 @@ namespace Implem.Pleasanter.Libraries.HtmlParts
                     .Span(
                         css: "separator",
                         action: () => hb.Text(text: ">")));
+        }
+
+        private static HtmlBuilder SkystarBreadcrumb(
+            this HtmlBuilder hb,
+            Context context,
+            SiteSettings ss,
+            Dictionary<string, string> data)
+        {
+            var items = new List<KeyValuePair<string, string>>();
+            if (!context.Publish)
+            {
+                items.Add(new KeyValuePair<string, string>(
+                    Locations.Top(context: context),
+                    Displays.Top(context: context)));
+            }
+            if (data != null)
+            {
+                items.AddRange(data);
+            }
+            var trashBox = context.Action == "trashbox";
+            return hb.Ol(
+                id: "Breadcrumb",
+                css: "uk-breadcrumb",
+                attributes: new HtmlAttributes().Add("aria-label", "Breadcrumb"),
+                action: () =>
+                {
+                    for (var i = 0; i < items.Count; i++)
+                    {
+                        var item = items[i];
+                        var isHome = i == 0 && !context.Publish;
+                        var isCurrent = i == items.Count - 1 && !trashBox;
+                        hb.Li(
+                            css: "item uk-breadcrumb-item"
+                                + (isHome ? " uk-breadcrumb-home" : string.Empty)
+                                + (isCurrent ? " uk-breadcrumb-current" : string.Empty),
+                            action: () =>
+                            {
+                                hb.A(
+                                    css: "uk-breadcrumb-link",
+                                    href: item.Key,
+                                    attributes: new HtmlAttributes()
+                                        .Title(item.Value)
+                                        .Add("aria-current", "page", _using: isCurrent),
+                                    action: () =>
+                                    {
+                                        hb.Span(
+                                            css: "uk-breadcrumb-icon material-symbols-outlined",
+                                            attributes: new HtmlAttributes().Add("aria-hidden", "true"),
+                                            _using: isHome,
+                                            action: () => hb.Text(text: "home"));
+                                        hb.Span(
+                                            css: "label",
+                                            action: () => hb.Text(text: item.Value));
+                                    });
+                                if (i < items.Count - 1 || trashBox)
+                                {
+                                    hb.SkystarBreadcrumbSeparator();
+                                }
+                            });
+                    }
+                    if (trashBox)
+                    {
+                        hb.Li(
+                            css: "item trashbox uk-breadcrumb-item uk-breadcrumb-current",
+                            attributes: new HtmlAttributes().Add("aria-current", "page"),
+                            action: () => hb.Span(
+                                css: "uk-breadcrumb-link",
+                                action: () => hb
+                                    .Span(
+                                        css: "uk-breadcrumb-icon material-symbols-outlined",
+                                        attributes: new HtmlAttributes().Add("aria-hidden", "true"),
+                                        action: () => hb.Text(text: "delete"))
+                                    .Span(
+                                        css: "label",
+                                        action: () => hb.Text(text: Displays.TrashBox(context: context)))));
+                    }
+                });
+        }
+
+        private static HtmlBuilder SkystarBreadcrumbSeparator(this HtmlBuilder hb)
+        {
+            return hb.Span(
+                css: "separator uk-breadcrumb-separator material-symbols-outlined",
+                attributes: new HtmlAttributes().Add("aria-hidden", "true"),
+                action: () => hb.Text(text: "chevron_right"));
         }
 
         public static HtmlBuilder TrashBox(this HtmlBuilder hb, Context context, SiteSettings ss)

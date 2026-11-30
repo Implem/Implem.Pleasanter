@@ -1,0 +1,33 @@
+{
+    "Id": "SkystarGuideNewRecordBody",
+    "Type": 110,
+    "Languages": [
+        {
+            "Body": "Create a new record in this table."
+        },
+        {
+            "Language": "zh",
+            "Body": "在此表中创建新记录。"
+        },
+        {
+            "Language": "ja",
+            "Body": "このテーブルに新しいレコードを作成します。"
+        },
+        {
+            "Language": "de",
+            "Body": "Erstellen Sie einen neuen Datensatz in dieser Tabelle."
+        },
+        {
+            "Language": "ko",
+            "Body": "이 테이블에 새 레코드를 만듭니다."
+        },
+        {
+            "Language": "es",
+            "Body": "Cree un registro nuevo en esta tabla."
+        },
+        {
+            "Language": "vn",
+            "Body": "Tạo bản ghi mới trong bảng này."
+        }
+    ]
+}

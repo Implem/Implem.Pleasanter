@@ -1,0 +1,33 @@
+{
+    "Id": "SkystarGuideActionsBody",
+    "Type": 110,
+    "Languages": [
+        {
+            "Body": "Save, copy, delete and more. When you change something, a save bar appears; press Ctrl+S or ⌘S to save."
+        },
+        {
+            "Language": "zh",
+            "Body": "保存、复制、删除等。修改内容后会出现保存栏；按 Ctrl+S 或 ⌘S 保存。"
+        },
+        {
+            "Language": "ja",
+            "Body": "保存、コピー、削除など。変更すると保存バーが表示され、Ctrl+S または ⌘S で保存できます。"
+        },
+        {
+            "Language": "de",
+            "Body": "Speichern, kopieren, löschen und mehr. Nach einer Änderung erscheint eine Speicherleiste; mit Strg+S oder ⌘S speichern."
+        },
+        {
+            "Language": "ko",
+            "Body": "저장, 복사, 삭제 등. 내용을 바꾸면 저장 바가 나타나며 Ctrl+S 또는 ⌘S로 저장할 수 있습니다."
+        },
+        {
+            "Language": "es",
+            "Body": "Guardar, copiar, eliminar y más. Al hacer un cambio aparece una barra de guardado; pulse Ctrl+S o ⌘S para guardar."
+        },
+        {
+            "Language": "vn",
+            "Body": "Lưu, sao chép, xóa và hơn thế nữa. Khi bạn thay đổi, thanh lưu sẽ xuất hiện; nhấn Ctrl+S hoặc ⌘S để lưu."
+        }
+    ]
+}

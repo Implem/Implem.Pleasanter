@@ -1,0 +1,33 @@
+{
+    "Id": "SkystarMoreActions",
+    "Type": 110,
+    "Languages": [
+        {
+            "Body": "More actions"
+        },
+        {
+            "Language": "zh",
+            "Body": "更多操作"
+        },
+        {
+            "Language": "ja",
+            "Body": "その他の操作"
+        },
+        {
+            "Language": "de",
+            "Body": "Weitere Aktionen"
+        },
+        {
+            "Language": "ko",
+            "Body": "추가 작업"
+        },
+        {
+            "Language": "es",
+            "Body": "Más acciones"
+        },
+        {
+            "Language": "vn",
+            "Body": "Thao tác khác"
+        }
+    ]
+}

@@ -4,6 +4,7 @@ import type { Calendar } from '@fullcalendar/core';
 import { type Display } from '../scripts/generals/display';
 import { type HistoryDiff } from '../scripts/generals/historydiff';
 import { type Passkey } from '../scripts/generals/passkey';
+import { type SkystarStartGuide } from '../scripts/generals/skystarstartguide';
 
 // グローバルの $p の型定義。
 //
@@ -15,6 +16,11 @@ declare global {
         $p: {
             // 入力欄を持つ画面か (forms.js)
             isForm: () => boolean;
+
+            formChanged?: boolean;
+            setFormChanged: ($control: JQuery<HTMLElement>) => void;
+
+            clearGridCheckState?: () => void;
 
             // 通信 (_ajax.js)
             multiUpload: (
@@ -96,9 +102,12 @@ declare global {
             handleMessageFromJson: (jsonData: unknown[]) => boolean;
 
             validateImageUploadFileSize: (blob: File | Blob | null) => boolean;
+
+            setStartGuide: (disable: number | boolean, redirect?: number) => void;
         } & typeof Passkey &
             typeof Display &
-            typeof HistoryDiff;
+            typeof HistoryDiff &
+            typeof SkystarStartGuide;
     }
 
     // スクリプトからは window を挟まず $p / FullCalendar として直に参照する

@@ -1,0 +1,33 @@
+{
+    "Id": "SkystarGuideCommentsBody",
+    "Type": 110,
+    "Languages": [
+        {
+            "Body": "Discuss the record with your team. Comments are saved with it."
+        },
+        {
+            "Language": "zh",
+            "Body": "与团队讨论此记录。评论会随记录一起保存。"
+        },
+        {
+            "Language": "ja",
+            "Body": "チームとレコードについて話し合えます。コメントはレコードと一緒に保存されます。"
+        },
+        {
+            "Language": "de",
+            "Body": "Besprechen Sie den Datensatz mit Ihrem Team. Kommentare werden mit ihm gespeichert."
+        },
+        {
+            "Language": "ko",
+            "Body": "팀과 레코드에 대해 이야기하세요. 댓글은 레코드와 함께 저장됩니다."
+        },
+        {
+            "Language": "es",
+            "Body": "Comente el registro con su equipo. Los comentarios se guardan con él."
+        },
+        {
+            "Language": "vn",
+            "Body": "Thảo luận bản ghi với nhóm. Bình luận được lưu cùng bản ghi."
+        }
+    ]
+}
