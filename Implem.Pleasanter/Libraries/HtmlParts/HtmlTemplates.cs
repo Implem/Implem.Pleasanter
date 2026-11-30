@@ -131,7 +131,7 @@ namespace Implem.Pleasanter.Libraries.HtmlParts
             {
                 var colorScheme = context.SkystarColorScheme();
                 return hb.Html(
-                    lang: context.Language,
+                    lang: context.LanguageTag(),
                     attributes: new HtmlAttributes()
                         .Add("data-color-scheme", colorScheme, _using: colorScheme != null),
                     action: () => hb.Head(action: () => hb
