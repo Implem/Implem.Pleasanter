@@ -1,8 +1,8 @@
 {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "title": "Telemetry.json",
-    "description": "OpenTelemetryを使用したテレメトリの設定です。",
     "type": "object",
+    "description": "OpenTelemetryを使用したテレメトリの設定です。",
     "additionalProperties": false,
     "properties": {
         "Enabled": {
@@ -29,13 +29,13 @@
             "type": ["string", "null"],
             "description": "サービス名です。リソース属性の `service.name` に適用されます。",
             "default": null,
-            "examples": ["myservice"]
+            "examples": ["my-service"]
         },
         "ResourceAttributes": {
             "type": ["string", "null"],
             "description": "リソース属性です。記述は `key=value` 形式で、カンマ区切で列挙可能です。",
             "default": null,
-            "examples": ["service.namespace=my-system,environment.target=production"]
+            "examples": ["service.namespace=my-project,environment.target=production"]
         },
         "UseGrpc": {
             "type": "boolean",
@@ -44,25 +44,25 @@
         },
         "Endpoint": {
             "type": "string",
-            "description": "テレメトリの送信先です。",
+            "description": "テレメトリの送信先です。HTTP/Protobuf使用時は `(MEtrics|Logs|Traces)Path` が末尾に結合されます。gRPC使用時は結合されません。",
             "default": "",
             "examples": ["http://127.0.0.1:9000", "https://example.com:4317", "https://my-username:my-password@example.com:4318/otlp"]
         },
         "MetricsPath": {
             "type": ["string", "null"],
-            "description": "メトリクスを送信するパスです。HTTP/Protobufの場合はデフォルトで `/v1/metrics` に送信します。gRPCの場合は無視されます。パスは `Endpoint` の末尾に結合されます。",
+            "description": "HTTP/Protobuf使用時にメトリクスを送信するパスです。gRPC使用時は無視されます。パスは `Endpoint` の末尾に結合されます。デフォルトは `/v1/metrics` に送信します。",
             "default": null,
             "examples": ["/custom/metrics"]
         },
         "LogsPath": {
             "type": ["string", "null"],
-            "description": "ログを送信するパスです。HTTP/Protobufの場合はデフォルトで `/v1/logs` に送信します。gRPCの場合は無視されます。パスは `Endpoint` の末尾に結合されます。",
+            "description": "HTTP/Protobuf使用時にログを送信するパスです。gRPC使用時は無視されます。パスは `Endpoint` の末尾に結合されます。デフォルトは `/v1/logs` に送信します。",
             "default": null,
             "examples": ["/custom/logs"]
         },
         "TracesPath": {
             "type": ["string", "null"],
-            "description": "トレースを送信するパスです。HTTP/Protobufの場合はデフォルトで `/v1/traces` に送信します。gRPCの場合は無視されます。パスは `Endpoint` の末尾に結合されます。",
+            "description": "HTTP/Protobuf使用時にトレースを送信するパスです。gRPC使用時は無視されます。パスは `Endpoint` の末尾に結合されます。デフォルトは `/v1/traces` に送信します。",
             "default": null,
             "examples": ["/custom/traces"]
         }

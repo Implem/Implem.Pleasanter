@@ -441,7 +441,8 @@ namespace Implem.Pleasanter.NetCore
 
         private static void ConfigureTelemetry(IServiceCollection services)
         {
-            void SetEndpoint(OtlpExporterOptions exporter, string path) {
+            void SetEndpoint(OtlpExporterOptions exporter, string path)
+            {
                 if (Parameters.Telemetry.UseGrpc)
                 {
                     exporter.Protocol = OtlpExportProtocol.Grpc;
