@@ -378,6 +378,7 @@ namespace Implem.Pleasanter.Models
             Column column,
             long referenceId,
             string searchText,
+            IEnumerable<string> selectedValues,
             int offset,
             bool search,
             bool searchFormat)
@@ -426,6 +427,7 @@ namespace Implem.Pleasanter.Models
                                 methodType: BaseModel.MethodTypes.Edit,
                                 formData: formData),
                         searchText: searchText,
+                        selectedValues: selectedValues,
                         offset: offset,
                         search: search,
                         searchFormat: searchFormat);
@@ -450,6 +452,7 @@ namespace Implem.Pleasanter.Models
                                 methodType: BaseModel.MethodTypes.Edit,
                                 formData: formData),
                         searchText: searchText,
+                        selectedValues: selectedValues,
                         offset: offset,
                         search: search,
                         searchFormat: searchFormat);

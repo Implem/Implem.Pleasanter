@@ -4,6 +4,7 @@ using Implem.Pleasanter.Libraries.Requests;
 using Implem.Pleasanter.Libraries.Responses;
 using Implem.Pleasanter.Libraries.Settings;
 using Implem.Pleasanter.Libraries.SitePackages;
+using Implem.Pleasanter.Models;
 using System.Collections.Generic;
 using static Implem.ParameterAccessor.Parts.Types;
 namespace Implem.Pleasanter.Libraries.HtmlParts
@@ -96,6 +97,12 @@ namespace Implem.Pleasanter.Libraries.HtmlParts
                         context: context,
                         id: ss.SiteId)),
                 action: () => hb
+                    .Hidden(
+                        controlId: "SitePackageExportQueueEnabled",
+                        value: "1",
+                        _using: BackgroundJobQueue.ShouldQueueSitePackageExport(
+                            context: context,
+                            ss: ss))
                     .FieldSet(
                         css: " enclosed-thin",
                         legendText: Displays.ExportSettings(context: context),
@@ -200,7 +207,7 @@ namespace Implem.Pleasanter.Libraries.HtmlParts
                             .Button(
                                 text: Displays.Export(context: context),
                                 controlCss: "button-icon button-positive",
-                                onClick: "$p.exportSitePackage();",
+                                onClick: "$p.exportSitePackage($(this));",
                                 icon: "ui-icon-arrowreturnthick-1-w")
                             .Button(
                                 text: Displays.Cancel(context: context),

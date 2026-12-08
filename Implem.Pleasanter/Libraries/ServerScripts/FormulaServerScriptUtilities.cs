@@ -1181,7 +1181,9 @@ namespace Implem.Pleasanter.Libraries.ServerScripts
                     let sum = 0, averageCount = 0;
                     for (let i = 0; i < arguments.length; i++)
                     {
-                        if (arguments[i] !== '' && arguments[i] !== undefined)
+                        if (arguments[i] !== ''
+                            && arguments[i] !== undefined
+                            && arguments[i] !== null)
                         {
                             if(!isNaN(Number(arguments[i])) && typeof arguments[i] !== 'boolean') {
                                 sum += Number(arguments[i]);
@@ -1274,7 +1276,10 @@ namespace Implem.Pleasanter.Libraries.ServerScripts
                     let minValue = Number.POSITIVE_INFINITY;
                     for (let i = 0; i < arguments.length; i++)
                     {
-                        if (arguments[i] !== '' && !isNaN(arguments[i]) && Number(arguments[i]) < minValue)
+                        if (arguments[i] !== ''
+                            && arguments[i] !== null
+                            && !isNaN(arguments[i])
+                            && Number(arguments[i]) < minValue)
                         {
                             minValue = Number(arguments[i]);
                         }
@@ -1295,7 +1300,10 @@ namespace Implem.Pleasanter.Libraries.ServerScripts
                     let maxValue = Number.NEGATIVE_INFINITY;
                     for (let i = 0; i < arguments.length; i++)
                     {
-                        if (arguments[i] !== '' && !isNaN(arguments[i]) && Number(arguments[i]) > maxValue)
+                        if (arguments[i] !== ''
+                            && arguments[i] !== null
+                            && !isNaN(arguments[i])
+                            && Number(arguments[i]) > maxValue)
                         {
                             maxValue = Number(arguments[i]);
                         }
@@ -1841,7 +1849,7 @@ namespace Implem.Pleasanter.Libraries.ServerScripts
                     {
                         return 'Invalid Parameter';
                     }
-                    return value === undefined || value === '';
+                    return value === undefined || value === '' || value === null;
                 }";
         }
 

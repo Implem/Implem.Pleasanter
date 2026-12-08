@@ -49,6 +49,13 @@ namespace Implem.Pleasanter.Libraries.Settings
             User = 2
         }
 
+        public enum ProcessNotificationModes : int
+        {
+            Production = 0,
+            Disabled = 1,
+            Alternative = 2
+        }
+
         public enum RoundingTypes : int
         {
             AwayFromZero = 10,
@@ -308,6 +315,11 @@ namespace Implem.Pleasanter.Libraries.Settings
         public bool? EditInDialog;
         public List<string> EditorColumns;
         public bool? ProcessOutputFormulaLogs;
+        public ProcessNotificationModes? ProcessNotificationMode;
+        public Notification.Types? ProcessNotificationAlternativeType;
+        public string ProcessNotificationAlternativeAddress;
+        public string ProcessNotificationAlternativeToken;
+        public string ProcessNotificationAlternativePrefix;
 
         public DateTime? FormStartDateTime;
         public DateTime? FormEndDateTime;
@@ -324,6 +336,15 @@ namespace Implem.Pleasanter.Libraries.Settings
         {
             ReferenceType = referenceType;
             Init(context: context);
+        }
+
+        public void ClearProcessNotificationMode()
+        {
+            ProcessNotificationMode = null;
+            ProcessNotificationAlternativeType = null;
+            ProcessNotificationAlternativeAddress = null;
+            ProcessNotificationAlternativeToken = null;
+            ProcessNotificationAlternativePrefix = null;
         }
 
         public SiteSettings SiteSettingsOnUpdate(Context context)
@@ -445,6 +466,8 @@ namespace Implem.Pleasanter.Libraries.Settings
             FullTextNumberOfMails = FullTextNumberOfMails ?? Parameters.Search.FullTextNumberOfMails;
             SaveViewType = SaveViewType ?? SaveViewTypes.Session;
             ProcessOutputFormulaLogs = ProcessOutputFormulaLogs ?? false;
+            ProcessNotificationMode = ProcessNotificationMode
+                ?? ProcessNotificationModes.Production;
             ServerScriptsAllDisabled = ServerScriptsAllDisabled ?? false;
             ScriptsAllDisabled = ScriptsAllDisabled ?? false;
             StylesAllDisabled = StylesAllDisabled ?? false;
@@ -626,7 +649,7 @@ namespace Implem.Pleasanter.Libraries.Settings
                 site: sites.Get(siteId));
         }
 
-        private static bool CanUseFormLinkTarget(Context context, DataRow site)
+        internal static bool CanUseFormLinkTarget(Context context, DataRow site)
         {
             if (!context.IsForm)
             {
@@ -1156,6 +1179,27 @@ namespace Implem.Pleasanter.Libraries.Settings
             if (ProcessOutputFormulaLogs == true)
             {
                 ss.ProcessOutputFormulaLogs = ProcessOutputFormulaLogs;
+            }
+            if (ProcessNotificationMode != null
+                && ProcessNotificationMode != ProcessNotificationModes.Production)
+            {
+                ss.ProcessNotificationMode = ProcessNotificationMode;
+            }
+            if (ProcessNotificationAlternativeType != null)
+            {
+                ss.ProcessNotificationAlternativeType = ProcessNotificationAlternativeType;
+            }
+            if (!ProcessNotificationAlternativeAddress.IsNullOrEmpty())
+            {
+                ss.ProcessNotificationAlternativeAddress = ProcessNotificationAlternativeAddress;
+            }
+            if (!ProcessNotificationAlternativeToken.IsNullOrEmpty())
+            {
+                ss.ProcessNotificationAlternativeToken = ProcessNotificationAlternativeToken;
+            }
+            if (!ProcessNotificationAlternativePrefix.IsNullOrEmpty())
+            {
+                ss.ProcessNotificationAlternativePrefix = ProcessNotificationAlternativePrefix;
             }
             if (ServerScriptsAllDisabled == true)
             {
@@ -4519,6 +4563,29 @@ namespace Implem.Pleasanter.Libraries.Settings
                         .ToList();
                     break;
                 case "ProcessOutputFormulaLogs": ProcessOutputFormulaLogs = value.ToBool(); break;
+                case "ProcessNotificationMode":
+                    ProcessNotificationMode = (ProcessNotificationModes)value.ToInt();
+                    if (ProcessNotificationMode == ProcessNotificationModes.Alternative
+                        && ProcessNotificationAlternativeType == null)
+                    {
+                        ProcessNotificationAlternativeType = NotificationUtilities
+                            .ProcessNotificationAlternativeType(
+                                context: context,
+                                ss: this);
+                    }
+                    break;
+                case "ProcessNotificationAlternativeType":
+                    ProcessNotificationAlternativeType = (Notification.Types)value.ToInt();
+                    break;
+                case "ProcessNotificationAlternativeAddress":
+                    ProcessNotificationAlternativeAddress = value;
+                    break;
+                case "ProcessNotificationAlternativeToken":
+                    ProcessNotificationAlternativeToken = value;
+                    break;
+                case "ProcessNotificationAlternativePrefix":
+                    ProcessNotificationAlternativePrefix = value;
+                    break;
                 case "ServerScriptsAllDisabled": ServerScriptsAllDisabled = value.ToBool(); break;
                 case "ScriptsAllDisabled": ScriptsAllDisabled = value.ToBool(); break;
                 case "StylesAllDisabled": StylesAllDisabled = value.ToBool(); break;
@@ -4995,9 +5062,22 @@ namespace Implem.Pleasanter.Libraries.Settings
                     ? LinkHash(
                         context: context,
                         siteIdList: siteIdList,
+                        notUseSearchSiteIdList: NotUseSearchSiteIdList(
+                            ssList: JoinedSsHash.Values
+                                .Concat(Destinations.Values)
+                                .Where(static o => o.Destinations != null),
+                            siteIdList: siteIdList),
                         all: all,
                         searchIndexes: null)
                     : null;
+                var baseLinkHash = BaseLinkHash(
+                    sites: sites,
+                    linkHash: linkHash,
+                    siteIdList: siteIdList,
+                    notUseSearchSiteIdList: NotUseSearchSiteIdList(
+                        ssList: new List<SiteSettings> { this },
+                        siteIdList: siteIdList),
+                    all: all);
                 if (Destinations.ContainsKey(SiteId))
                 {
                     SetChoiceHash(
@@ -5005,7 +5085,8 @@ namespace Implem.Pleasanter.Libraries.Settings
                         columnName: null,
                         searchIndexes: null,
                         selectedValues: null,
-                        linkHash: linkHash);
+                        linkHash: linkHash,
+                        useSearchLinkHash: baseLinkHash);
                 }
                 Destinations.ForEach(data =>
                     JoinedSsHash[data.Key] = data.Value);
@@ -5014,8 +5095,49 @@ namespace Implem.Pleasanter.Libraries.Settings
                     columnName: null,
                     searchIndexes: null,
                     selectedValues: null,
-                    linkHash: linkHash));
+                    linkHash: data.Value.Destinations != null
+                        ? linkHash
+                        : baseLinkHash,
+                    useSearchLinkHash: baseLinkHash));
             }
+        }
+
+        private static List<long> NotUseSearchSiteIdList(
+            IEnumerable<SiteSettings> ssList,
+            List<long> siteIdList)
+        {
+            return ssList
+                .SelectMany(ss => ss.Links
+                    ?.Where(static o => o.JsonFormat != true)
+                    .Where(static o => o.SiteId > 0)
+                    .Where(o => siteIdList.Contains(o.SiteId))
+                    .Where(o => ss.Columns?.Any(p =>
+                        p.ColumnName == o.ColumnName
+                        && p.UseSearch != true) == true)
+                    .Select(static o => o.SiteId)
+                        ?? Enumerable.Empty<long>())
+                .Distinct()
+                .ToList();
+        }
+
+        private static Dictionary<string, List<string>> BaseLinkHash(
+            Dictionary<long, DataRow> sites,
+            Dictionary<string, List<string>> linkHash,
+            List<long> siteIdList,
+            List<long> notUseSearchSiteIdList,
+            bool all)
+        {
+            if (linkHash == null || all)
+            {
+                return linkHash;
+            }
+            return siteIdList
+                .Where(siteId => notUseSearchSiteIdList.Contains(siteId)
+                    || sites.Get(siteId)?.String("ReferenceType") == "Wikis")
+                .Select(static siteId => $"[[{siteId}]]")
+                .ToDictionary(
+                    static key => key,
+                    key => linkHash[key]);
         }
 
         public void SetChoiceHash(
@@ -5045,7 +5167,8 @@ namespace Implem.Pleasanter.Libraries.Settings
             string columnName,
             List<string> searchIndexes,
             IEnumerable<string> selectedValues,
-            Dictionary<string, List<string>> linkHash)
+            Dictionary<string, List<string>> linkHash,
+            Dictionary<string, List<string>> useSearchLinkHash = null)
         {
             var columns = new List<Column>();
             var sites = SiteInfo.Sites(context: context);
@@ -5083,13 +5206,26 @@ namespace Implem.Pleasanter.Libraries.Settings
                             selectedValues: selectedValues,
                             setAllChoices: SetAllChoices,
                             setChoices: same == null);
+                        if (link.SiteId > 0
+                            && link.View?.ColumnFilterHash?.Any() == true
+                            && ColumnFilterExpressionsLink(
+                                context: context,
+                                column: column) == null
+                            && column.UseSearch != true
+                            && searchIndexes?.Any() != true
+                            && selectedValues?.Any() != true)
+                        {
+                            column.FilteredChoiceKeys = column.ChoiceHash?.Keys.ToHashSet();
+                        }
                     }
                     else
                     {
                         column.SetChoiceHash(
                             context: context,
                             siteId: InheritPermission,
-                            linkHash: linkHash,
+                            linkHash: column.UseSearch == true
+                                ? useSearchLinkHash ?? linkHash
+                                : linkHash,
                             searchIndexes: searchIndexes,
                             setAllChoices: SetAllChoices,
                             setChoices: same == null);
@@ -5204,19 +5340,10 @@ namespace Implem.Pleasanter.Libraries.Settings
         private Dictionary<string, List<string>> LinkHash(
             Context context,
             List<long> siteIdList,
+            List<long> notUseSearchSiteIdList,
             bool all,
             List<string> searchIndexes)
         {
-            var notUseSearchSiteIdList = Links
-                .Where(o => o.JsonFormat != true)
-                .Where(o => o.SiteId > 0)
-                .Where(o => siteIdList.Contains(o.SiteId))
-                .Where(o => Columns.Any(p =>
-                    p.ColumnName == o.ColumnName
-                    && p.UseSearch != true))
-                .Select(o => o.SiteId)
-                .Distinct()
-                .ToList();
             var dataSet = siteIdList.Any()
                 ? Repository.ExecuteDataSet(
                     context: context,
@@ -5236,15 +5363,14 @@ namespace Implem.Pleasanter.Libraries.Settings
                             where: Rds.ItemsWhere()
                                 .ReferenceType("Sites", _operator: "<>")
                                 .SiteId(siteId)
+                                .ReferenceType(
+                                    raw: "'Wikis'",
+                                    _using: all == false
+                                        && notUseSearchSiteIdList.Contains(siteId) == false)
                                 .CanRead(
                                     context: context,
                                     idColumnBracket: "\"Items\".\"ReferenceId\"",
-                                    _using: !context.Publish && !context.IsForm)
-                                .Add(
-                                    or: Rds.ItemsWhere()
-                                        .ReferenceType(raw: "'Wikis'")
-                                        .SiteId_In(notUseSearchSiteIdList),
-                                    _using: !all),
+                                    _using: !context.Publish && !context.IsForm),
                             orderBy: Rds.ItemsOrderBy().Title(),
                             top: all
                                 ? 0

@@ -57,6 +57,8 @@ namespace Implem.Pleasanter.Models
         public DateTime DeleteRequestTime = 0.ToDateTime();
         public int FormCount = 0;
         public DateTime FormCountDate = 0.ToDateTime();
+        public bool EnableSecondaryAuthentication = false;
+        public long TotalRecordCount = 0;
         public int SavedTenantId = 0;
         public string SavedTenantName = string.Empty;
         public string SavedTitle = string.Empty;
@@ -88,6 +90,8 @@ namespace Implem.Pleasanter.Models
         public DateTime SavedDeleteRequestTime = 0.ToDateTime();
         public int SavedFormCount = 0;
         public DateTime SavedFormCountDate = 0.ToDateTime();
+        public bool SavedEnableSecondaryAuthentication = false;
+        public long SavedTotalRecordCount = 0;
 
         public bool TenantId_Updated(Context context, bool copy = false, Column column = null)
         {
@@ -413,6 +417,30 @@ namespace Implem.Pleasanter.Models
                     || column.GetDefaultInput(context: context).ToInt() != FormCount);
         }
 
+        public bool EnableSecondaryAuthentication_Updated(Context context, bool copy = false, Column column = null)
+        {
+            if (copy && column?.CopyByDefault == true)
+            {
+                return column.GetDefaultInput(context: context).ToBool() != EnableSecondaryAuthentication;
+            }
+            return EnableSecondaryAuthentication != SavedEnableSecondaryAuthentication
+                &&  (column == null
+                    || column.DefaultInput.IsNullOrEmpty()
+                    || column.GetDefaultInput(context: context).ToBool() != EnableSecondaryAuthentication);
+        }
+
+        public bool TotalRecordCount_Updated(Context context, bool copy = false, Column column = null)
+        {
+            if (copy && column?.CopyByDefault == true)
+            {
+                return column.GetDefaultInput(context: context).ToLong() != TotalRecordCount;
+            }
+            return TotalRecordCount != SavedTotalRecordCount
+                &&  (column == null
+                    || column.DefaultInput.IsNullOrEmpty()
+                    || column.GetDefaultInput(context: context).ToLong() != TotalRecordCount);
+        }
+
         public bool ContractDeadline_Updated(Context context, bool copy = false, Column column = null)
         {
             if (copy && column?.CopyByDefault == true)
@@ -692,6 +720,8 @@ namespace Implem.Pleasanter.Models
                     case "DeleteRequestTime": data.DeleteRequestTime = DeleteRequestTime.ToLocal(context: context); break;
                     case "FormCount": data.FormCount = FormCount; break;
                     case "FormCountDate": data.FormCountDate = FormCountDate.ToLocal(context: context); break;
+                    case "EnableSecondaryAuthentication": data.EnableSecondaryAuthentication = EnableSecondaryAuthentication; break;
+                    case "TotalRecordCount": data.TotalRecordCount = TotalRecordCount; break;
                     case "Creator": data.Creator = Creator.Id; break;
                     case "Updator": data.Updator = Updator.Id; break;
                     case "CreatedTime": data.CreatedTime = CreatedTime.Value.ToLocal(context: context); break;
@@ -845,6 +875,11 @@ namespace Implem.Pleasanter.Models
                         column: column);
                 case "DeleteRequestTime":
                     return DeleteRequestTime.ToDisplay(
+                        context: context,
+                        ss: ss,
+                        column: column);
+                case "EnableSecondaryAuthentication":
+                    return EnableSecondaryAuthentication.ToDisplay(
                         context: context,
                         ss: ss,
                         column: column);
@@ -1223,6 +1258,7 @@ namespace Implem.Pleasanter.Models
                     case "Tenants_UiBackgroundColor": UiBackgroundColor = value.ToString(); break;
                     case "Tenants_RestartScheduledTime": RestartScheduledTime = value.ToDateTime().ToUniversal(context: context); break;
                     case "Tenants_DeleteRequestTime": DeleteRequestTime = value.ToDateTime().ToUniversal(context: context); break;
+                    case "Tenants_EnableSecondaryAuthentication": EnableSecondaryAuthentication = value.ToBool(); break;
                     case "Tenants_Timestamp": Timestamp = value.ToString(); break;
                     case "Comments": Comments.Prepend(
                         context: context,
@@ -1317,6 +1353,8 @@ namespace Implem.Pleasanter.Models
             DeleteRequestTime = tenantModel.DeleteRequestTime;
             FormCount = tenantModel.FormCount;
             FormCountDate = tenantModel.FormCountDate;
+            EnableSecondaryAuthentication = tenantModel.EnableSecondaryAuthentication;
+            TotalRecordCount = tenantModel.TotalRecordCount;
             Comments = tenantModel.Comments;
             Creator = tenantModel.Creator;
             Updator = tenantModel.Updator;
@@ -1360,6 +1398,7 @@ namespace Implem.Pleasanter.Models
             if (data.UiBackgroundColor != null) UiBackgroundColor = data.UiBackgroundColor.ToString().ToString();
             if (data.RestartScheduledTime != null) RestartScheduledTime = data.RestartScheduledTime.ToDateTime().ToDateTime().ToUniversal(context: context);
             if (data.DeleteRequestTime != null) DeleteRequestTime = data.DeleteRequestTime.ToDateTime().ToDateTime().ToUniversal(context: context);
+            if (data.EnableSecondaryAuthentication != null) EnableSecondaryAuthentication = data.EnableSecondaryAuthentication.ToBool().ToBool();
             if (data.Comments != null) Comments.ClearAndSplitPrependByApi(context: context, ss: ss, body: data.Comments, update: AccessStatus == Databases.AccessStatuses.Selected);
             if (data.VerUp != null) VerUp = data.VerUp.ToBool();
             data.ClassHash?.ForEach(o => SetClass(
@@ -1633,6 +1672,14 @@ namespace Implem.Pleasanter.Models
                             FormCountDate = dataRow[column.ColumnName].ToDateTime();
                             SavedFormCountDate = FormCountDate;
                             break;
+                        case "EnableSecondaryAuthentication":
+                            EnableSecondaryAuthentication = dataRow[column.ColumnName].ToBool();
+                            SavedEnableSecondaryAuthentication = EnableSecondaryAuthentication;
+                            break;
+                        case "TotalRecordCount":
+                            TotalRecordCount = dataRow[column.ColumnName].ToLong();
+                            SavedTotalRecordCount = TotalRecordCount;
+                            break;
                         case "Comments":
                             Comments = dataRow[column.ColumnName].ToString().Deserialize<Comments>() ?? new Comments();
                             SavedComments = Comments.ToJson();
@@ -1753,6 +1800,8 @@ namespace Implem.Pleasanter.Models
                 || DeleteRequestTime_Updated(context: context)
                 || FormCount_Updated(context: context)
                 || FormCountDate_Updated(context: context)
+                || EnableSecondaryAuthentication_Updated(context: context)
+                || TotalRecordCount_Updated(context: context)
                 || Comments_Updated(context: context)
                 || Creator_Updated(context: context)
                 || Updator_Updated(context: context);
@@ -1826,6 +1875,8 @@ namespace Implem.Pleasanter.Models
                 || DeleteRequestTime_Updated(context: context)
                 || FormCount_Updated(context: context)
                 || FormCountDate_Updated(context: context)
+                || EnableSecondaryAuthentication_Updated(context: context)
+                || TotalRecordCount_Updated(context: context)
                 || Comments_Updated(context: context)
                 || Creator_Updated(context: context)
                 || Updator_Updated(context: context);

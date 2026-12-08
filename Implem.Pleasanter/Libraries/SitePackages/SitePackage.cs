@@ -128,6 +128,7 @@ namespace Implem.Pleasanter.Libraries.SitePackages
                         packageSiteModel.SiteSettings.Notifications?.Clear();
                         packageSiteModel.SiteSettings
                             .Processes?.ForEach(p => { p.Notifications?.Clear(); });
+                        packageSiteModel.SiteSettings.ClearProcessNotificationMode();
                     }
                     if (includeReminders == false)
                     {

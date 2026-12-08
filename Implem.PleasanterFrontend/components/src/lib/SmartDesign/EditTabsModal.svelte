@@ -295,9 +295,9 @@
                 </p>
                 {#if item?.Id !== 0 && !isNewTab}
                     <p>
-                        <Button onClick={() => (isDeleteState = true)} type="negative" icon={'delete'}
-                            >{pDisplay('Delete')}</Button
-                        >
+                        <Button onClick={() => (isDeleteState = true)} type="negative" icon={'delete'}>
+                            {pDisplay('Delete')}
+                        </Button>
                     </p>
                 {/if}
             </footer>

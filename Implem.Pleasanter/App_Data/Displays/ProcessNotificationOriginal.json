@@ -1,0 +1,37 @@
+﻿{
+    "Id": "ProcessNotificationOriginal",
+    "Type": 110,
+    "Languages": [
+        {
+            "Body": "Original notification"
+        },
+        {
+            "Language": "zh",
+            "Body": "原通知"
+        },
+        {
+            "Language": "zh_tw",
+            "Body": "原通知"
+        },
+        {
+            "Language": "ja",
+            "Body": "本来の通知"
+        },
+        {
+            "Language": "de",
+            "Body": "Ursprüngliche Benachrichtigung"
+        },
+        {
+            "Language": "ko",
+            "Body": "원래 알림"
+        },
+        {
+            "Language": "es",
+            "Body": "Notificación original"
+        },
+        {
+            "Language": "vn",
+            "Body": "Thông báo gốc"
+        }
+    ]
+}

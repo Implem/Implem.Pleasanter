@@ -1,0 +1,37 @@
+﻿{
+    "Id": "ProcessNotificationModeSettings",
+    "Type": 110,
+    "Languages": [
+        {
+            "Body": "Process notification mode settings"
+        },
+        {
+            "Language": "zh",
+            "Body": "流程通知模式设置"
+        },
+        {
+            "Language": "zh_tw",
+            "Body": "流程通知模式設定"
+        },
+        {
+            "Language": "ja",
+            "Body": "プロセスの通知モードの設定"
+        },
+        {
+            "Language": "de",
+            "Body": "Einstellungen für den Benachrichtigungsmodus von Prozessen"
+        },
+        {
+            "Language": "ko",
+            "Body": "프로세스 알림 모드 설정"
+        },
+        {
+            "Language": "es",
+            "Body": "Configuración del modo de notificación de procesos"
+        },
+        {
+            "Language": "vn",
+            "Body": "Cài đặt chế độ thông báo quy trình"
+        }
+    ]
+}

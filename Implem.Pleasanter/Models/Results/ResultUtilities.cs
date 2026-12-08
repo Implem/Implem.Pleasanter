@@ -2866,6 +2866,7 @@ namespace Implem.Pleasanter.Models
             Column column,
             ResultModel resultModel,
             string searchText = null,
+            IEnumerable<string> selectedValues = null,
             int offset = 0,
             bool search = false,
             bool searchFormat = false)
@@ -2936,6 +2937,7 @@ namespace Implem.Pleasanter.Models
                         ss: ss,
                         link: link,
                         searchText: searchText,
+                        selectedValues: selectedValues,
                         offset: offset,
                         search: search,
                         searchFormat: searchFormat,
@@ -8779,7 +8781,8 @@ namespace Implem.Pleasanter.Models
                     context: context,
                     title: ss.Title,
                     name: export.Name,
-                    extension: export.Type.ToString());
+                    extension: export.Type.ToString(),
+                    maxLength: 1024);
                 try
                 {
                     var content = ExportUtilities.Export(

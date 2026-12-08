@@ -925,7 +925,10 @@ namespace Implem.Pleasanter.Models
             var controlId = context.Forms.Get("ControlId");
             var fileUuid = context.Forms.Get("uuid")?.Split(',');
             var fileUuids = context.Forms.Get("Uuids")?.Split(',');
-            var fileNames = context.Forms.Get("fileNames")?.Deserialize<string[]>();
+            var fileNames = context.Forms.Get("fileNames")
+                ?.Deserialize<string[]>()
+                ?.Select(static fileName => Files.NormalizeFileName(fileName: fileName))
+                .ToArray();
             var fileSizes = context.Forms.Get("fileSizes")?.Deserialize<string[]>();
             var fileTypes = context.Forms.Get("fileTypes")?.Deserialize<string[]>();
             {

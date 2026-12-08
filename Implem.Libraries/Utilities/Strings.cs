@@ -12,6 +12,26 @@ namespace Implem.Libraries.Utilities
                 : self ?? string.Empty;
         }
 
+        public static string TruncateWithoutSplittingSurrogates(
+            this string self,
+            int maxLength)
+        {
+            if (self == null || maxLength <= 0)
+            {
+                return string.Empty;
+            }
+            if (self.Length <= maxLength)
+            {
+                return self;
+            }
+            var length = char.IsHighSurrogate(self[maxLength - 1])
+                ? maxLength - 1
+                : maxLength;
+            return self.Substring(
+                0,
+                length);
+        }
+
         public static bool IsNullOrEmpty(this string self)
             => string.IsNullOrEmpty(self);
 

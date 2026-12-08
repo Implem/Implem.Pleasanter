@@ -937,7 +937,7 @@ namespace Implem.Pleasanter.Models
                     .Where(process => process.MatchConditions)
                     .ForEach(process =>
                         process?.Notifications?.ForEach(notification =>
-                            notification.Send(
+                            notification.SendByProcess(
                                 context: context,
                                 ss: ss,
                                 title: ReplacedDisplayValues(
@@ -1109,7 +1109,7 @@ namespace Implem.Pleasanter.Models
                     .Where(process => process.MatchConditions)
                     .ForEach(process =>
                         process?.Notifications?.ForEach(notification =>
-                            notification.Send(
+                            notification.SendByProcess(
                                 context: context,
                                 ss: ss,
                                 title: ReplacedDisplayValues(

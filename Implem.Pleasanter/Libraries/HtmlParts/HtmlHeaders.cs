@@ -27,6 +27,7 @@ namespace Implem.Pleasanter.Libraries.HtmlParts
         {
             return hb
                 .LicenseExpiredAlert(context: context)
+                .RecordLimitAlert(context: context)
                 .Announcement(context: context)
                 .Header(
                     id: "Header",
@@ -59,6 +60,45 @@ namespace Implem.Pleasanter.Libraries.HtmlParts
                         .Class("body license-expired-alert"),
                     action: () => hb.Text(text: Displays.LicenseExpiredAlert(context: context))
                 );
+        }
+
+        public static HtmlBuilder RecordLimitAlert(this HtmlBuilder hb, Context context)
+        {
+            if (context.Authenticated == false || context.IsForm || context.Publish) return hb;
+            var text = RecordLimitAlertText(context: context);
+            if (text.IsNullOrEmpty()) return hb;
+            return hb
+                .Div(
+                    attributes: new HtmlAttributes()
+                        .Id(value: "RecordLimitAlert")
+                        .Class(value: "body record-limit-alert"),
+                    action: () => hb.Text(text: text)
+                );
+        }
+
+        private static string RecordLimitAlertText(Context context)
+        {
+            var contractSettings = context.ContractSettings;
+            var totalRecordCount = context.TenantTotalRecordCount;
+            if (contractSettings.OverTotalRecords(totalRecordCount: totalRecordCount))
+            {
+                return Displays.OverLimitRecords(context: context);
+            }
+            var nearTotalRecords = contractSettings.NearTotalRecords(
+                totalRecordCount: totalRecordCount);
+            if (nearTotalRecords == false) return null;
+            var cultureInfo = context.CultureInfoCurrency(language: context.Language);
+            return Displays.NearLimitRecords(
+                context: context,
+                data: new string[]
+                {
+                    contractSettings.TotalRecords.Value.ToString(
+                        format: "N0",
+                        provider: cultureInfo),
+                    contractSettings.TotalRecordsWarningThreshold.Value.ToString(
+                        format: "N0",
+                        provider: cultureInfo)
+                });
         }
 
         public static HtmlBuilder Announcement(this HtmlBuilder hb, Context context)

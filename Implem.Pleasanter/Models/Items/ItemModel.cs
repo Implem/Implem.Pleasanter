@@ -362,6 +362,15 @@ namespace Implem.Pleasanter.Models
                 context: context,
                 initSiteSettings: true,
                 setSiteIntegration: true);
+            if (HtmlGuides.CanReplaceViewModeGuide(
+                context: context,
+                ss: Site.SiteSettings,
+                viewMode: "Index"))
+            {
+                return HtmlGuides.GuideJson(
+                    context: context,
+                    ss: Site.SiteSettings);
+            }
             ViewModes.Set(context: context, siteId: Site.SiteId);
             switch (Site.ReferenceType)
             {
@@ -544,6 +553,15 @@ namespace Implem.Pleasanter.Models
                 initSiteSettings: true,
                 setSiteIntegration: true,
                 setAllChoices: true);
+            if (HtmlGuides.CanReplaceViewModeGuide(
+                context: context,
+                ss: Site.SiteSettings,
+                viewMode: "Calendar"))
+            {
+                return HtmlGuides.GuideJson(
+                    context: context,
+                    ss: Site.SiteSettings);
+            }
             if (Site.ReferenceType != "Dashboards")
             {
                 ViewModes.Set(context: context, siteId: Site.SiteId);
@@ -603,6 +621,15 @@ namespace Implem.Pleasanter.Models
                 initSiteSettings: true,
                 setSiteIntegration: true,
                 setAllChoices: true);
+            if (HtmlGuides.CanReplaceViewModeGuide(
+                context: context,
+                ss: Site.SiteSettings,
+                viewMode: "Crosstab"))
+            {
+                return HtmlGuides.GuideJson(
+                    context: context,
+                    ss: Site.SiteSettings);
+            }
             ViewModes.Set(context: context, siteId: Site.SiteId);
             switch (Site.ReferenceType)
             {
@@ -676,6 +703,15 @@ namespace Implem.Pleasanter.Models
                 initSiteSettings: true,
                 setSiteIntegration: true,
                 setAllChoices: true);
+            if (HtmlGuides.CanReplaceViewModeGuide(
+                context: context,
+                ss: Site.SiteSettings,
+                viewMode: "Gantt"))
+            {
+                return HtmlGuides.GuideJson(
+                    context: context,
+                    ss: Site.SiteSettings);
+            }
             ViewModes.Set(context: context, siteId: Site.SiteId);
             switch (Site.ReferenceType)
             {
@@ -720,6 +756,15 @@ namespace Implem.Pleasanter.Models
                 initSiteSettings: true,
                 setSiteIntegration: true,
                 setAllChoices: true);
+            if (HtmlGuides.CanReplaceViewModeGuide(
+                context: context,
+                ss: Site.SiteSettings,
+                viewMode: "BurnDown"))
+            {
+                return HtmlGuides.GuideJson(
+                    context: context,
+                    ss: Site.SiteSettings);
+            }
             ViewModes.Set(context: context, siteId: Site.SiteId);
             switch (Site.ReferenceType)
             {
@@ -786,6 +831,15 @@ namespace Implem.Pleasanter.Models
                 initSiteSettings: true,
                 setSiteIntegration: true,
                 setAllChoices: true);
+            if (HtmlGuides.CanReplaceViewModeGuide(
+                context: context,
+                ss: Site.SiteSettings,
+                viewMode: "TimeSeries"))
+            {
+                return HtmlGuides.GuideJson(
+                    context: context,
+                    ss: Site.SiteSettings);
+            }
             ViewModes.Set(context: context, siteId: Site.SiteId);
             switch (Site.ReferenceType)
             {
@@ -882,6 +936,15 @@ namespace Implem.Pleasanter.Models
                 initSiteSettings: true,
                 setSiteIntegration: true,
                 setAllChoices: true);
+            if (HtmlGuides.CanReplaceViewModeGuide(
+                context: context,
+                ss: Site.SiteSettings,
+                viewMode: "Analy"))
+            {
+                return HtmlGuides.GuideJson(
+                    context: context,
+                    ss: Site.SiteSettings);
+            }
             ViewModes.Set(context: context, siteId: Site.SiteId);
             switch (Site.ReferenceType)
             {
@@ -955,6 +1018,15 @@ namespace Implem.Pleasanter.Models
                 initSiteSettings: true,
                 setSiteIntegration: true,
                 setAllChoices: true);
+            if (HtmlGuides.CanReplaceViewModeGuide(
+                context: context,
+                ss: Site.SiteSettings,
+                viewMode: "Kamban"))
+            {
+                return HtmlGuides.GuideJson(
+                    context: context,
+                    ss: Site.SiteSettings);
+            }
             ViewModes.Set(context: context, siteId: Site.SiteId);
             switch (Site.ReferenceType)
             {
@@ -1007,6 +1079,15 @@ namespace Implem.Pleasanter.Models
                 initSiteSettings: true,
                 setSiteIntegration: true,
                 setAllChoices: true);
+            if (HtmlGuides.CanReplaceViewModeGuide(
+                context: context,
+                ss: Site.SiteSettings,
+                viewMode: "ImageLib"))
+            {
+                return HtmlGuides.GuideJson(
+                    context: context,
+                    ss: Site.SiteSettings);
+            }
             ViewModes.Set(context: context, siteId: Site.SiteId);
             switch (Site.ReferenceType)
             {
@@ -1062,6 +1143,15 @@ namespace Implem.Pleasanter.Models
                 initSiteSettings: true);
             var ss = Site.SiteSettings;
             var referenceType = Site.ReferenceType;
+            if (HtmlGuides.IsDisplayControl(context: context)
+                && referenceType is "Issues" or "Results" or "Wikis"
+                && context.CanCreate(ss: ss)
+                && !ss.GetNoDisplayIfReadOnly(context: context))
+            {
+                return HtmlGuides.GuideJson(
+                    context: context,
+                    ss: ss);
+            }
             if (!context.QueryStrings.Bool("control-auto-postback"))
             {
                 Process process = null;
@@ -3093,6 +3183,15 @@ namespace Implem.Pleasanter.Models
             SetSite(
                 context: context,
                 initSiteSettings: true);
+            if (HtmlGuides.IsDisplayControl(context: context)
+                && ReferenceType is "Issues" or "Results" or "Wikis"
+                && context.CanRead(ss: Site.SiteSettings)
+                && !Site.SiteSettings.GetNoDisplayIfReadOnly(context: context))
+            {
+                return HtmlGuides.GuideJson(
+                    context: context,
+                    ss: Site.SiteSettings);
+            }
             switch (ReferenceType)
             {
                 case "Sites":
@@ -3201,12 +3300,19 @@ namespace Implem.Pleasanter.Models
                 context: context,
                 initSiteSettings: true,
                 setSiteIntegration: true);
-            switch (Site.ReferenceType)
+            return ImportSitePackage(
+                context: context,
+                ss: Site.SiteSettings);
+        }
+
+        public string ImportSitePackage(Context context, SiteSettings ss)
+        {
+            switch (ss.ReferenceType)
             {
                 case "Sites":
                     return Libraries.SitePackages.Utilities.ImportSitePackage(
                         context: context,
-                        ss: Site.SiteSettings);
+                        ss: ss);
                 case "Issues":
                 case "Results":
                 case "Wikis":
@@ -3248,19 +3354,26 @@ namespace Implem.Pleasanter.Models
                 context: context,
                 initSiteSettings: true,
                 setSiteIntegration: true);
-            switch (Site.ReferenceType)
+            return ExportSitePackage(
+                context: context,
+                ss: Site.SiteSettings);
+        }
+
+        public ResponseFile ExportSitePackage(Context context, SiteSettings ss)
+        {
+            switch (ss.ReferenceType)
             {
                 case "Sites":
                     return Libraries.SitePackages.Utilities.ExportSitePackage(
                         context: context,
-                        ss: Site.SiteSettings);
+                        ss: ss);
                 case "Issues":
                 case "Results":
                 case "Wikis":
                 case "Dashboards":
                     return Libraries.SitePackages.Utilities.ExportSitePackage(
                         context: context,
-                        ss: Site.SiteSettings);
+                        ss: ss);
                 default:
                     return null;
             }

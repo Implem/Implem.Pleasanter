@@ -543,6 +543,7 @@ namespace Implem.Pleasanter.Libraries.Models
                         column: column,
                         referenceId: referenceId,
                         searchText: searchText,
+                        selectedValues: selectedValues,
                         offset: offset,
                         search: true,
                         searchFormat: searchFormat);
@@ -557,6 +558,7 @@ namespace Implem.Pleasanter.Libraries.Models
                         ss: currentSs,
                         link: link,
                         searchText: searchText,
+                        selectedValues: selectedValues,
                         parentColumn: currentSs.GetColumn(
                             context: context,
                             columnName: parentClass),

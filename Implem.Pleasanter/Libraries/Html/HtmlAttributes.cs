@@ -59,7 +59,7 @@ namespace Implem.Pleasanter.Libraries.Html
             if (!value.IsNullOrEmpty() && _using)
             {
                 Add("class");
-                Add(value);
+                Add(HttpUtility.HtmlAttributeEncode(value));
             }
             return this;
         }
@@ -69,7 +69,7 @@ namespace Implem.Pleasanter.Libraries.Html
             if (!value.IsNullOrEmpty() && _using)
             {
                 Add("style");
-                Add(value);
+                Add(HttpUtility.HtmlAttributeEncode(value));
             }
             return this;
         }
@@ -208,7 +208,7 @@ namespace Implem.Pleasanter.Libraries.Html
             if (!value.IsNullOrEmpty() && _using)
             {
                 Add("href");
-                Add(value);
+                Add(HttpUtility.HtmlAttributeEncode(value));
             }
             return this;
         }
@@ -252,7 +252,7 @@ namespace Implem.Pleasanter.Libraries.Html
             if (!value.IsNullOrEmpty() && _using)
             {
                 Add("placeholder");
-                Add(value);
+                Add(HttpUtility.HtmlAttributeEncode(value));
             }
             return this;
         }
@@ -692,7 +692,7 @@ namespace Implem.Pleasanter.Libraries.Html
             if (!value.IsNullOrEmpty() && _using)
             {
                 Add("data-class");
-                Add(value);
+                Add(HttpUtility.HtmlAttributeEncode(value));
             }
             return this;
         }
@@ -702,7 +702,7 @@ namespace Implem.Pleasanter.Libraries.Html
             if (!value.IsNullOrEmpty() && _using)
             {
                 Add("data-style");
-                Add(value);
+                Add(HttpUtility.HtmlAttributeEncode(value));
             }
             return this;
         }

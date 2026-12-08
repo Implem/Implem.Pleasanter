@@ -4,6 +4,7 @@
     Column column,
     long referenceId,
     string searchText,
+    IEnumerable<string> selectedValues,
     int offset,
     bool search,
     bool searchFormat)

@@ -90,7 +90,11 @@ Env.json
 
 # Claude / AI tools
 .claude/settings.local.json
+.claude/pleasanter.config.local.json
 .serena/
+
+# 開発標準は本体と同じ階層に clone する（サブモジュールは廃止）
+/pleasanter-dev-standards/
 
 # Copilot / ZAP reports
 /.copilot/va/reports/*report.md

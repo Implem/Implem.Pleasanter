@@ -31,9 +31,11 @@ namespace Implem.Pleasanter.Libraries.General
             BackgroundJobNoHandler,
             BackgroundJobOutputFilePathNotConfigured,
             BackgroundJobRecoverOrphanPreparingFailed,
+            BackgroundJobRecoverOrphanSitePackageFailed,
             BackgroundJobRecoverStuckFailed,
             BackgroundJobRunningTimedOutCanNotDelete,
             BackgroundJobsCancelFailed,
+            BackgroundJobSiteNotFound,
             BadFormat,
             BadMailAddress,
             BadPasswordWhenImporting,
@@ -269,6 +271,10 @@ namespace Implem.Pleasanter.Libraries.General
                     return Messages.BackgroundJobRecoverOrphanPreparingFailed(
                         context: context,
                         data: data);
+                case Types.BackgroundJobRecoverOrphanSitePackageFailed:
+                    return Messages.BackgroundJobRecoverOrphanSitePackageFailed(
+                        context: context,
+                        data: data);
                 case Types.BackgroundJobRecoverStuckFailed:
                     return Messages.BackgroundJobRecoverStuckFailed(
                         context: context,
@@ -279,6 +285,10 @@ namespace Implem.Pleasanter.Libraries.General
                         data: data);
                 case Types.BackgroundJobsCancelFailed:
                     return Messages.BackgroundJobsCancelFailed(
+                        context: context,
+                        data: data);
+                case Types.BackgroundJobSiteNotFound:
+                    return Messages.BackgroundJobSiteNotFound(
                         context: context,
                         data: data);
                 case Types.BadFormat:

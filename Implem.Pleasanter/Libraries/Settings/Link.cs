@@ -8,6 +8,7 @@ using Implem.Pleasanter.Libraries.Extensions;
 using Implem.Pleasanter.Libraries.Requests;
 using Implem.Pleasanter.Libraries.Responses;
 using Implem.Pleasanter.Libraries.Security;
+using Implem.Pleasanter.Libraries.Server;
 using Implem.Pleasanter.Models;
 using System;
 using System.Collections.Generic;
@@ -318,7 +319,10 @@ namespace Implem.Pleasanter.Libraries.Settings
                                         ss: ss,
                                         referenceId: ss.ReferenceId);
                                 }
-                                var currentSs = ss.Destinations?.Get(SiteId);
+                                var currentSs = ss.Destinations?.Get(SiteId)
+                                    ?? JoinedLinkTarget(
+                                        context: context,
+                                        ss: ss);
                                 if (currentSs != null)
                                 {
                                     Set(
@@ -357,6 +361,21 @@ namespace Implem.Pleasanter.Libraries.Settings
                             static o => o.Value);
                 }
             }
+        }
+
+        private SiteSettings JoinedLinkTarget(Context context, SiteSettings ss)
+        {
+            if (ss.Destinations == null)
+            {
+                return null;
+            }
+            if (SiteSettings.CanUseFormLinkTarget(
+                context: context,
+                site: SiteInfo.Sites(context: context)?.Get(SiteId)) == false)
+            {
+                return null;
+            }
+            return ss.JoinedSsHash?.Get(SiteId);
         }
 
         private static List<int> PublishReferencedIds(

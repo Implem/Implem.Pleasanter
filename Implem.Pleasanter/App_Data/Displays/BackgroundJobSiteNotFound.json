@@ -1,0 +1,37 @@
+﻿{
+    "Id": "BackgroundJobSiteNotFound",
+    "Type": 240,
+    "Languages": [
+        {
+            "Body": "The target site does not exist. It may have been deleted. (Site ID: {0})"
+        },
+        {
+            "Language": "zh",
+            "Body": "目标站点不存在，可能已被删除。（站点ID：{0}）"
+        },
+        {
+            "Language": "zh_tw",
+            "Body": "目標站點不存在，可能已被刪除。（站點ID：{0}）"
+        },
+        {
+            "Language": "ja",
+            "Body": "対象のサイトが存在しません。削除された可能性があります。（サイトID: {0}）"
+        },
+        {
+            "Language": "de",
+            "Body": "Die Zielsite ist nicht vorhanden. Sie wurde möglicherweise gelöscht. (Site-ID: {0})"
+        },
+        {
+            "Language": "ko",
+            "Body": "대상 사이트가 존재하지 않습니다. 삭제되었을 수 있습니다. (사이트 ID: {0})"
+        },
+        {
+            "Language": "es",
+            "Body": "El sitio de destino no existe. Es posible que se haya eliminado. (ID del sitio: {0})"
+        },
+        {
+            "Language": "vn",
+            "Body": "Trang web đích không tồn tại. Nó có thể đã bị xóa. (ID trang web: {0})"
+        }
+    ]
+}

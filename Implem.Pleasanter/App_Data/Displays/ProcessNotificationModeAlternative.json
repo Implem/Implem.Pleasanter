@@ -1,0 +1,37 @@
+﻿{
+    "Id": "ProcessNotificationModeAlternative",
+    "Type": 110,
+    "Languages": [
+        {
+            "Body": "Test (alternative notification)"
+        },
+        {
+            "Language": "zh",
+            "Body": "测试（替代通知）"
+        },
+        {
+            "Language": "zh_tw",
+            "Body": "測試（替代通知）"
+        },
+        {
+            "Language": "ja",
+            "Body": "テスト（代替通知）"
+        },
+        {
+            "Language": "de",
+            "Body": "Test (Ersatzbenachrichtigung)"
+        },
+        {
+            "Language": "ko",
+            "Body": "테스트(대체 알림)"
+        },
+        {
+            "Language": "es",
+            "Body": "Prueba (notificación alternativa)"
+        },
+        {
+            "Language": "vn",
+            "Body": "Kiểm thử (thông báo thay thế)"
+        }
+    ]
+}

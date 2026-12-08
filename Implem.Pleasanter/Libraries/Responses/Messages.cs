@@ -374,6 +374,16 @@ namespace Implem.Pleasanter.Libraries.Responses
                 css: "alert-error");
         }
 
+        public static Message BackgroundJobRecoverOrphanSitePackageFailed(Context context, params string[] data)
+        {
+            return Get(
+                id: "BackgroundJobRecoverOrphanSitePackageFailed",
+                text: Displays.BackgroundJobRecoverOrphanSitePackageFailed(
+                    context: context,
+                    data: data),
+                css: "alert-error");
+        }
+
         public static Message BackgroundJobRecoverStuckFailed(Context context, params string[] data)
         {
             return Get(
@@ -422,6 +432,16 @@ namespace Implem.Pleasanter.Libraries.Responses
                     context: context,
                     data: data),
                 css: "alert-success");
+        }
+
+        public static Message BackgroundJobSiteNotFound(Context context, params string[] data)
+        {
+            return Get(
+                id: "BackgroundJobSiteNotFound",
+                text: Displays.BackgroundJobSiteNotFound(
+                    context: context,
+                    data: data),
+                css: "alert-error");
         }
 
         public static Message BadFormat(Context context, params string[] data)
@@ -1744,6 +1764,16 @@ namespace Implem.Pleasanter.Libraries.Responses
                 css: "alert-success");
         }
 
+        public static Message NearLimitRecords(Context context, params string[] data)
+        {
+            return Get(
+                id: "NearLimitRecords",
+                text: Displays.NearLimitRecords(
+                    context: context,
+                    data: data),
+                css: "alert-warning");
+        }
+
         public static Message NewVersionMustBeNewer(Context context, params string[] data)
         {
             return Get(
@@ -1862,6 +1892,16 @@ namespace Implem.Pleasanter.Libraries.Responses
                     context: context,
                     data: data),
                 css: "alert-error");
+        }
+
+        public static Message OverLimitRecords(Context context, params string[] data)
+        {
+            return Get(
+                id: "OverLimitRecords",
+                text: Displays.OverLimitRecords(
+                    context: context,
+                    data: data),
+                css: "alert-warning");
         }
 
         public static Message OverLimitSize(Context context, params string[] data)
@@ -3028,6 +3068,17 @@ namespace Implem.Pleasanter.Libraries.Responses
                 target: target);
         }
 
+        public static ResponseCollection ResponseBackgroundJobRecoverOrphanSitePackageFailed(
+            Context context, string target = null, params string[] data)
+        {
+            return ResponseMessage(
+                context: context,
+                message: BackgroundJobRecoverOrphanSitePackageFailed(
+                    context: context,
+                    data: data),
+                target: target);
+        }
+
         public static ResponseCollection ResponseBackgroundJobRecoverStuckFailed(
             Context context, string target = null, params string[] data)
         {
@@ -3078,6 +3129,17 @@ namespace Implem.Pleasanter.Libraries.Responses
             return ResponseMessage(
                 context: context,
                 message: BackgroundJobsCancelled(
+                    context: context,
+                    data: data),
+                target: target);
+        }
+
+        public static ResponseCollection ResponseBackgroundJobSiteNotFound(
+            Context context, string target = null, params string[] data)
+        {
+            return ResponseMessage(
+                context: context,
+                message: BackgroundJobSiteNotFound(
                     context: context,
                     data: data),
                 target: target);
@@ -4535,6 +4597,17 @@ namespace Implem.Pleasanter.Libraries.Responses
                 target: target);
         }
 
+        public static ResponseCollection ResponseNearLimitRecords(
+            Context context, string target = null, params string[] data)
+        {
+            return ResponseMessage(
+                context: context,
+                message: NearLimitRecords(
+                    context: context,
+                    data: data),
+                target: target);
+        }
+
         public static ResponseCollection ResponseNewVersionMustBeNewer(
             Context context, string target = null, params string[] data)
         {
@@ -4662,6 +4735,17 @@ namespace Implem.Pleasanter.Libraries.Responses
             return ResponseMessage(
                 context: context,
                 message: OverLimitQuantity(
+                    context: context,
+                    data: data),
+                target: target);
+        }
+
+        public static ResponseCollection ResponseOverLimitRecords(
+            Context context, string target = null, params string[] data)
+        {
+            return ResponseMessage(
+                context: context,
+                message: OverLimitRecords(
                     context: context,
                     data: data),
                 target: target);

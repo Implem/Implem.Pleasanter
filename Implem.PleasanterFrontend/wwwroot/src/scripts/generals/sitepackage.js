@@ -12,20 +12,22 @@
 };
 
 $p.importSitePackage = function ($control) {
-    $p.setData($('#IncludeData'));
-    $p.setData($('#IncludeSitePermission'));
-    $p.setData($('#IncludeRecordPermission'));
-    $p.setData($('#IncludeColumnPermission'));
-    $p.setData($('#IncludeNotifications'));
-    $p.setData($('#IncludeReminders'));
+    // エクスポートのダイアログと ID が重複するため、インポートのダイアログを起点に要素を探す
+    const $dialog = $('#ImportSitePackageDialog');
     var data = new FormData();
-    data.append('file', $('#Import').prop('files')[0]);
-    data.append('IncludeData', $('#IncludeData').prop('checked'));
-    data.append('IncludeSitePermission', $('#IncludeSitePermission').prop('checked'));
-    data.append('IncludeRecordPermission', $('#IncludeRecordPermission').prop('checked'));
-    data.append('IncludeColumnPermission', $('#IncludeColumnPermission').prop('checked'));
-    data.append('IncludeNotifications', $('#IncludeNotifications').prop('checked'));
-    data.append('IncludeReminders', $('#IncludeReminders').prop('checked'));
+    data.append('file', $dialog.find('#Import').prop('files')[0]);
+    [
+        'IncludeData',
+        'IncludeSitePermission',
+        'IncludeRecordPermission',
+        'IncludeColumnPermission',
+        'IncludeNotifications',
+        'IncludeReminders'
+    ].forEach(function (id) {
+        const $checkbox = $dialog.find('#' + id);
+        $p.setData($checkbox);
+        data.append(id, $checkbox.prop('checked'));
+    });
     $p.multiUpload(
         $('.main-form').attr('action').replace('_action_', $control.attr('data-action')),
         data,
@@ -53,7 +55,12 @@ $p.openExportSitePackageDialog = function ($control) {
     }
 };
 
-$p.exportSitePackage = function () {
+$p.exportSitePackage = function ($control) {
+    var $dialog = $('#ExportSitePackageDialog');
+    if ($dialog.find('#SitePackageExportQueueEnabled').val() === '1') {
+        $p.exportSitePackageByQueue($control, $dialog);
+        return;
+    }
     var addInput = function (form, name, value) {
         if (!name) return;
         var input = document.createElement('input');
@@ -94,6 +101,48 @@ $p.exportSitePackage = function () {
     document.body.removeChild(form);
     $p.closeDialog($('#ExportSitePackageDialog'));
     $('#ExportSitePackageDialog').html('');
+};
+
+$p.exportSitePackageByQueue = function ($control, $dialog) {
+    var $form = $dialog.find('form');
+    // インポートのダイアログと ID が重複するため、エクスポートのダイアログを起点に要素を探す
+    [
+        'SitePackagesSelectable',
+        'SitePackagesSource',
+        'UseIndentOption',
+        'IncludeSitePermission',
+        'IncludeRecordPermission',
+        'IncludeColumnPermission',
+        'IncludeNotifications',
+        'IncludeReminders'
+    ].forEach(function (id) {
+        $p.setData($dialog.find('#' + id));
+    });
+    var formData = $p.getData($form);
+    var data = {
+        SitePackagesSelectable: formData.SitePackagesSelectable,
+        SitePackagesSelectableAll: formData.SitePackagesSelectableAll,
+        SitePackagesSource: formData.SitePackagesSource,
+        UseIndentOption: formData.UseIndentOption,
+        IncludeSitePermission: formData.IncludeSitePermission,
+        IncludeRecordPermission: formData.IncludeRecordPermission,
+        IncludeColumnPermission: formData.IncludeColumnPermission,
+        IncludeNotifications: formData.IncludeNotifications,
+        IncludeReminders: formData.IncludeReminders
+    };
+    // 投入の成否で後処理を分けるため、戻り値を得られる同期通信で送る
+    const error = $p.ajax(
+        $form.attr('action').replace('_action_', 'ExportSitePackage'),
+        'post',
+        data,
+        $control,
+        false
+    );
+    // 残った要素が後から開くインポートのダイアログの ID セレクタに一致するため、投入できた場合は中身を消す。
+    // 投入できなかった場合はダイアログが開いたままになるため、入力を保持する
+    if (error === 0) {
+        $dialog.html('');
+    }
 };
 
 $p.siteSelected = function ($control, $target) {

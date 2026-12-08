@@ -1,0 +1,37 @@
+﻿{
+    "Id": "ProcessSettings",
+    "Type": 110,
+    "Languages": [
+        {
+            "Body": "Process settings"
+        },
+        {
+            "Language": "zh",
+            "Body": "流程设置"
+        },
+        {
+            "Language": "zh_tw",
+            "Body": "流程設定"
+        },
+        {
+            "Language": "ja",
+            "Body": "プロセスの設定"
+        },
+        {
+            "Language": "de",
+            "Body": "Prozesseinstellungen"
+        },
+        {
+            "Language": "ko",
+            "Body": "프로세스 설정"
+        },
+        {
+            "Language": "es",
+            "Body": "Configuración de procesos"
+        },
+        {
+            "Language": "vn",
+            "Body": "Cài đặt quy trình"
+        }
+    ]
+}

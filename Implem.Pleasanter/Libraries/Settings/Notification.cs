@@ -5,6 +5,7 @@ using Implem.Pleasanter.Libraries.DataSources;
 using Implem.Pleasanter.Libraries.DataTypes;
 using Implem.Pleasanter.Libraries.Mails;
 using Implem.Pleasanter.Libraries.Requests;
+using Implem.Pleasanter.Libraries.Responses;
 using Implem.Pleasanter.Libraries.Server;
 using Implem.Pleasanter.Models;
 using System;
@@ -12,6 +13,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Linq;
 using System.Runtime.Serialization;
+using System.Text;
 namespace Implem.Pleasanter.Libraries.Settings
 {
     [Serializable()]
@@ -236,39 +238,21 @@ namespace Implem.Pleasanter.Libraries.Settings
                             Addresses.BadAddress(addresses: from) == string.Empty
                                 ? from
                                 : Parameters.Mail.SupportFrom);
-                        var addresses = Address;
-                        var ccAdd = CcAddress;
-                        var bccAdd = BccAddress;
-                        valuesTo?.ForEach(data => addresses = addresses.Replace(
-                            $"[{data.Key.ColumnName}]",
-                            ReplacedAddress(
-                                context: context,
-                                column: data.Key,
-                                value: data.Value,
-                                create: create)));
-                        valuesCc?.ForEach(data => ccAdd = ccAdd.Replace(
-                            $"[{data.Key.ColumnName}]",
-                            ReplacedAddress(
-                                context: context,
-                                column: data.Key,
-                                value: data.Value,
-                                create: create)));
-                        valuesBcc?.ForEach(data => bccAdd = bccAdd.Replace(
-                            $"[{data.Key.ColumnName}]",
-                            ReplacedAddress(
-                                context: context,
-                                column: data.Key,
-                                value: data.Value,
-                                create: create)));
-                        var to = Addresses.Get( 
+                        var to = MailAddresses(
                             context: context,
-                            addresses: addresses).Join(",");
-                        var cc = Addresses.Get(
+                            addresses: Address,
+                            values: valuesTo,
+                            create: create);
+                        var cc = MailAddresses(
                             context: context,
-                            addresses: ccAdd).Join(",");
-                        var bcc = Addresses.Get(
+                            addresses: CcAddress,
+                            values: valuesCc,
+                            create: create);
+                        var bcc = MailAddresses(
                             context: context,
-                            addresses: bccAdd).Join(",");
+                            addresses: BccAddress,
+                            values: valuesBcc,
+                            create: create);
 
                         if (!to.IsNullOrEmpty())
                         {
@@ -375,6 +359,174 @@ namespace Implem.Pleasanter.Libraries.Settings
                 default:
                     break;
             }
+        }
+
+        public void SendByProcess(
+            Context context,
+            SiteSettings ss,
+            string title,
+            string body,
+            Dictionary<Column, string> valuesTo = null,
+            Dictionary<Column, string> valuesCc = null,
+            Dictionary<Column, string> valuesBcc = null)
+        {
+            if (Disabled == true)
+            {
+                return;
+            }
+            switch (ss.ProcessNotificationMode)
+            {
+                case null:
+                case SiteSettings.ProcessNotificationModes.Production:
+                    Send(
+                        context: context,
+                        ss: ss,
+                        title: title,
+                        body: body,
+                        valuesTo: valuesTo,
+                        valuesCc: valuesCc,
+                        valuesBcc: valuesBcc);
+                    break;
+                case SiteSettings.ProcessNotificationModes.Disabled:
+                    WriteProcessNotificationLog(
+                        context: context,
+                        ss: ss,
+                        method: nameof(SendByProcess),
+                        message: "Process notification was not sent"
+                            + " (ProcessNotificationMode: Disabled).");
+                    break;
+                case SiteSettings.ProcessNotificationModes.Alternative:
+                    SendAlternative(
+                        context: context,
+                        ss: ss,
+                        title: title,
+                        body: body,
+                        valuesTo: valuesTo,
+                        valuesCc: valuesCc,
+                        valuesBcc: valuesBcc);
+                    break;
+                default:
+                    WriteProcessNotificationLog(
+                        context: context,
+                        ss: ss,
+                        method: nameof(SendByProcess),
+                        message: "Process notification was not sent."
+                            + $" ProcessNotificationMode is invalid: {ss.ProcessNotificationMode}.",
+                        sysLogType: SysLogModel.SysLogTypes.Warning);
+                    break;
+            }
+        }
+
+        private void SendAlternative(
+            Context context,
+            SiteSettings ss,
+            string title,
+            string body,
+            Dictionary<Column, string> valuesTo,
+            Dictionary<Column, string> valuesCc,
+            Dictionary<Column, string> valuesBcc)
+        {
+            var type = NotificationUtilities.ProcessNotificationAlternativeType(
+                context: context,
+                ss: ss);
+            if (!NotificationUtilities.ProcessNotificationTypes(context: context)
+                    .ContainsKey(type.ToInt().ToString())
+                || ss.ProcessNotificationAlternativeAddress.IsNullOrEmpty())
+            {
+                WriteProcessNotificationLog(
+                    context: context,
+                    ss: ss,
+                    method: nameof(SendAlternative),
+                    message: "Process notification was not sent."
+                        + " Alternative notification settings are invalid."
+                        + $" AlternativeType: {type}",
+                    sysLogType: SysLogModel.SysLogTypes.Warning);
+                return;
+            }
+            if (!NotificationUtilities.Types(context: context)
+                .ContainsKey(Type.ToInt().ToString()))
+            {
+                WriteProcessNotificationLog(
+                    context: context,
+                    ss: ss,
+                    method: nameof(SendAlternative),
+                    message: "Process notification was not sent"
+                        + " (ProcessNotificationMode: Alternative)."
+                        + " The original notification type is disabled.");
+                return;
+            }
+            var typeText = Displays.Get(
+                context: context,
+                id: Type.ToString());
+            var original = new StringBuilder()
+                .AppendLine()
+                .AppendLine()
+                .AppendLine($"----- {Displays.ProcessNotificationOriginal(context: context)} -----")
+                .AppendLine($"{Displays.NotificationType(context: context)}: {typeText}");
+            if (Type == Types.Mail)
+            {
+                original
+                    .AppendLine("To: " + MailAddresses(
+                        context: context,
+                        addresses: Address,
+                        values: valuesTo,
+                        create: false))
+                    .AppendLine("Cc: " + MailAddresses(
+                        context: context,
+                        addresses: CcAddress,
+                        values: valuesCc,
+                        create: false))
+                    .AppendLine("Bcc: " + MailAddresses(
+                        context: context,
+                        addresses: BccAddress,
+                        values: valuesBcc,
+                        create: false));
+            }
+            new Notification
+            {
+                Type = type,
+                Prefix = $"[{Displays.ProcessNotificationModeAlternative(context: context)}] "
+                    + ss.ProcessNotificationAlternativePrefix
+                    + Prefix,
+                Address = ss.ProcessNotificationAlternativeAddress,
+                Token = ss.ProcessNotificationAlternativeToken
+            }.Send(
+                context: context,
+                ss: ss,
+                title: title,
+                body: body + original.ToString());
+        }
+
+        private void WriteProcessNotificationLog(
+            Context context,
+            SiteSettings ss,
+            string method,
+            string message,
+            SysLogModel.SysLogTypes sysLogType = SysLogModel.SysLogTypes.Info)
+        {
+            new SysLogModel(
+                context: context,
+                method: method,
+                message: $"{message} SiteId: {ss.SiteId}, NotificationId: {Id}, Type: {Type}",
+                sysLogType: sysLogType);
+        }
+
+        private string MailAddresses(
+            Context context,
+            string addresses,
+            Dictionary<Column, string> values,
+            bool create)
+        {
+            values?.ForEach(data => addresses = addresses.Replace(
+                $"[{data.Key.ColumnName}]",
+                ReplacedAddress(
+                    context: context,
+                    column: data.Key,
+                    value: data.Value,
+                    create: create)));
+            return Addresses.Get(
+                context: context,
+                addresses: addresses).Join(",");
         }
 
         private string ReplacedAddress(

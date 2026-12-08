@@ -1,0 +1,37 @@
+﻿{
+    "Id": "ProcessNotificationModeDisabled",
+    "Type": 110,
+    "Languages": [
+        {
+            "Body": "Test (notifications disabled)"
+        },
+        {
+            "Language": "zh",
+            "Body": "测试（禁用通知）"
+        },
+        {
+            "Language": "zh_tw",
+            "Body": "測試（停用通知）"
+        },
+        {
+            "Language": "ja",
+            "Body": "テスト（通知無効化）"
+        },
+        {
+            "Language": "de",
+            "Body": "Test (Benachrichtigungen deaktiviert)"
+        },
+        {
+            "Language": "ko",
+            "Body": "테스트(알림 비활성화)"
+        },
+        {
+            "Language": "es",
+            "Body": "Prueba (notificaciones desactivadas)"
+        },
+        {
+            "Language": "vn",
+            "Body": "Kiểm thử (tắt thông báo)"
+        }
+    ]
+}

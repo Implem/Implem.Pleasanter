@@ -1,8 +1,10 @@
 ﻿using Implem.DefinitionAccessor;
 using Implem.Libraries.Utilities;
+using Implem.Pleasanter.Libraries.DataSources;
 using Implem.Pleasanter.Libraries.Requests;
 using Implem.Pleasanter.Libraries.Settings;
 using Implem.Pleasanter.Models;
+using System;
 
 namespace Implem.Pleasanter.Libraries.Security
 {
@@ -14,6 +16,9 @@ namespace Implem.Pleasanter.Libraries.Security
             Letter,
             NumberAndLetter
         }
+
+        internal static Func<Context, UserModel, string, ExtensionSecondaryAuthenticationResults>
+            ExtensionSecondaryAuthentication = Extension.SecondaryAuthentication;
 
         public static string SignIn(Context context, string returnUrl, bool isAuthenticationByMail = false, bool noHttpContext = false)
         {
@@ -82,6 +87,12 @@ namespace Implem.Pleasanter.Libraries.Security
         {
             return Parameters.Authentication.Provider == "SAML"
                 || Parameters.Authentication.Provider == "SAML-MultiTenant";
+        }
+
+        public static bool EnabledExtensionSecondaryAuthentication()
+        {
+            return Parameters.Authentication.Provider == "Extension"
+                && !Parameters.Authentication.ExtensionSecondaryAuthenticationUrl.IsNullOrEmpty();
         }
     }
 }

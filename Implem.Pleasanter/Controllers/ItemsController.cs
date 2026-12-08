@@ -1139,10 +1139,66 @@ namespace Implem.Pleasanter.Controllers
         {
             var context = new Context(files: file);
             var log = new SysLogModel(context: context);
-            var json = new ItemModel(
+            var itemModel = new ItemModel(
                 context: context,
-                referenceId: id)
-                    .ImportSitePackage(context: context);
+                referenceId: id);
+            SiteSettings ss = null;
+            if (BackgroundJobQueue.BackgroundQueueEnabled())
+            {
+                itemModel.SetSite(
+                    context: context,
+                    initSiteSettings: true,
+                    setSiteIntegration: true);
+                ss = itemModel.Site.SiteSettings;
+            }
+            if (BackgroundJobQueue.ShouldQueueSitePackageImport(
+                context: context,
+                ss: ss))
+            {
+                var invalid = BackgroundJobQueue.ValidateBeforeEnqueueSitePackageImport(
+                    context: context,
+                    ss: ss);
+                if (invalid.Type != Error.Types.None)
+                {
+                    var invalidJson = invalid.MessageJson(context: context);
+                    log.Finish(
+                        context: context,
+                        responseSize: invalidJson?.Length ?? 0);
+                    return invalidJson;
+                }
+                var enqueueResult = BackgroundJobQueue.EnqueueSitePackageImport(
+                    context: context,
+                    siteId: ss.SiteId);
+                if (enqueueResult.Succeeded == false)
+                {
+                    var failedJson = new ResponseCollection(context: context)
+                        .Message(message: new Message(
+                            id: enqueueResult.FailureMessageDisplayId,
+                            text: Displays.Get(
+                                context: context,
+                                id: enqueueResult.FailureMessageDisplayId),
+                            css: "alert-error"))
+                        .ToJson();
+                    log.Finish(
+                        context: context,
+                        responseSize: failedJson.Length);
+                    return failedJson;
+                }
+                var enqueuedJson = BackgroundJobQueue.EnqueuedJson(
+                    context: context,
+                    backgroundJobId: enqueueResult.BackgroundJobId,
+                    closeDialog: true,
+                    clearTarget: "#ImportSitePackageDialog");
+                log.Finish(
+                    context: context,
+                    responseSize: enqueuedJson.Length);
+                return enqueuedJson;
+            }
+            var json = ss != null
+                ? itemModel.ImportSitePackage(
+                    context: context,
+                    ss: ss)
+                : itemModel.ImportSitePackage(context: context);
             log.Finish(
                 context: context,
                 responseSize: json.Length);
@@ -1166,14 +1222,75 @@ namespace Implem.Pleasanter.Controllers
 
         [HttpPost]
         [EnableRateLimiting("Heavy")]
-        public FileContentResult ExportSitePackage(long id)
+        public ActionResult ExportSitePackage(long id)
         {
             var context = new Context();
             var log = new SysLogModel(context: context);
-            var responseFile = new ItemModel(
+            var itemModel = new ItemModel(
                 context: context,
-                referenceId: id)
-                    .ExportSitePackage(context: context);
+                referenceId: id);
+            SiteSettings ss = null;
+            if (BackgroundJobQueue.BackgroundQueueEnabled())
+            {
+                itemModel.SetSite(
+                    context: context,
+                    initSiteSettings: true,
+                    setSiteIntegration: true);
+                ss = itemModel.Site.SiteSettings;
+            }
+            if (BackgroundJobQueue.ShouldQueueSitePackageExport(
+                context: context,
+                ss: ss))
+            {
+                var invalid = BackgroundJobQueue.ValidateBeforeEnqueueSitePackageExport(
+                    context: context,
+                    ss: ss);
+                if (invalid.Type != Error.Types.None)
+                {
+                    var invalidJson = invalid.MessageJson(context: context);
+                    log.Finish(
+                        context: context,
+                        responseSize: invalidJson?.Length ?? 0);
+                    return Content(
+                        content: invalidJson,
+                        contentType: "application/json;charset=utf-8");
+                }
+                var enqueueResult = BackgroundJobQueue.EnqueueSitePackageExport(
+                    context: context,
+                    siteId: ss.SiteId);
+                if (enqueueResult.Succeeded == false)
+                {
+                    var failedJson = new ResponseCollection(context: context)
+                        .Message(message: new Message(
+                            id: enqueueResult.FailureMessageDisplayId,
+                            text: Displays.Get(
+                                context: context,
+                                id: enqueueResult.FailureMessageDisplayId),
+                            css: "alert-error"))
+                        .ToJson();
+                    log.Finish(
+                        context: context,
+                        responseSize: failedJson.Length);
+                    return Content(
+                        content: failedJson,
+                        contentType: "application/json;charset=utf-8");
+                }
+                var enqueuedJson = BackgroundJobQueue.EnqueuedJson(
+                    context: context,
+                    backgroundJobId: enqueueResult.BackgroundJobId,
+                    closeDialog: true);
+                log.Finish(
+                    context: context,
+                    responseSize: enqueuedJson.Length);
+                return Content(
+                    content: enqueuedJson,
+                    contentType: "application/json;charset=utf-8");
+            }
+            var responseFile = ss != null
+                ? itemModel.ExportSitePackage(
+                    context: context,
+                    ss: ss)
+                : itemModel.ExportSitePackage(context: context);
             if (responseFile != null)
             {
                 log.Finish(

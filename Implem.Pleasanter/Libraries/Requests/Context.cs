@@ -103,6 +103,7 @@ namespace Implem.Pleasanter.Libraries.Requests
         public string Guid { get; set; }
         public TenantModel.LogoTypes LogoType { get; set; }
         public string TenantTitle { get; set; }
+        public long TenantTotalRecordCount { get; set; }
         public string SiteTitle { get; set; }
         public string RecordTitle { get; set; }
         public bool DisableAllUsersPermission { get; set; }
@@ -618,7 +619,8 @@ namespace Implem.Pleasanter.Libraries.Requests
                             .TopStyle()
                             .TopScript()
                             .Theme()
-                            .FirstDayOfWeek(),
+                            .FirstDayOfWeek()
+                            .TotalRecordCount(),
                         where: Rds.TenantsWhere().TenantId(TenantId)))
                             .AsEnumerable()
                             .FirstOrDefault();
@@ -640,6 +642,7 @@ namespace Implem.Pleasanter.Libraries.Requests
                     TopScript = dataRow.String("TopScript");
                     TenantTheme = dataRow.String("Theme");
                     TenantFirstDayOfWeek = dataRow.Int("FirstDayOfWeek");
+                    TenantTotalRecordCount = dataRow.Long(name: "TotalRecordCount");
                 }
             }
         }
@@ -683,11 +686,14 @@ namespace Implem.Pleasanter.Libraries.Requests
         {
             files?.ForEach(file =>
             {
+                var fileName = Files.NormalizeFileName(fileName: file.FileName);
                 PostedFiles.Add(new PostedFile()
                 {
-                    Guid = new HttpPostedFile(file).WriteToTemp(context),
-                    FileName = file.FileName.Split(System.IO.Path.DirectorySeparatorChar).Last(),
-                    Extension = new HttpPostedFile(file).Extension(),
+                    Guid = new HttpPostedFile(file).WriteToTemp(
+                        context: context,
+                        fileName: fileName),
+                    FileName = fileName.Split(System.IO.Path.DirectorySeparatorChar).Last(),
+                    Extension = System.IO.Path.GetExtension(fileName),
                     Size = file.Length,
                     ContentType = file.ContentType,
                     ContentRange = file.Length > 0
@@ -928,6 +934,15 @@ namespace Implem.Pleasanter.Libraries.Requests
             {
                 cp.PermissionType = Permissions.Types.Read;
                 cp.ItemPermissionType = Permissions.Types.Read;
+            }
+            else if (IsForm)
+            {
+                cp.PermissionType = ss.Linked && ss.Publish
+                    ? Permissions.Types.Read
+                    : Permissions.Types.Create;
+                cp.ItemPermissionType = ss.Linked && ss.Publish
+                    ? Permissions.Types.Read
+                    : Permissions.Types.Create;
             }
             else if (Controller != "publishes")
             {

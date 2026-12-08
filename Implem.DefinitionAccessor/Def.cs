@@ -2160,6 +2160,7 @@ namespace Implem.DefinitionAccessor
                     case "Tenants_DisableAllUsersPermission": Column.Tenants_DisableAllUsersPermission = definitionRow[1].ToString(); SetColumnTable(ColumnTable.Tenants_DisableAllUsersPermission, definitionRow, ColumnXls); break;
                     case "Tenants_DisableApi": Column.Tenants_DisableApi = definitionRow[1].ToString(); SetColumnTable(ColumnTable.Tenants_DisableApi, definitionRow, ColumnXls); break;
                     case "Tenants_DisableStartGuide": Column.Tenants_DisableStartGuide = definitionRow[1].ToString(); SetColumnTable(ColumnTable.Tenants_DisableStartGuide, definitionRow, ColumnXls); break;
+                    case "Tenants_EnableSecondaryAuthentication": Column.Tenants_EnableSecondaryAuthentication = definitionRow[1].ToString(); SetColumnTable(ColumnTable.Tenants_EnableSecondaryAuthentication, definitionRow, ColumnXls); break;
                     case "Tenants_FirstDayOfWeek": Column.Tenants_FirstDayOfWeek = definitionRow[1].ToString(); SetColumnTable(ColumnTable.Tenants_FirstDayOfWeek, definitionRow, ColumnXls); break;
                     case "Tenants_FormCount": Column.Tenants_FormCount = definitionRow[1].ToString(); SetColumnTable(ColumnTable.Tenants_FormCount, definitionRow, ColumnXls); break;
                     case "Tenants_FormCountDate": Column.Tenants_FormCountDate = definitionRow[1].ToString(); SetColumnTable(ColumnTable.Tenants_FormCountDate, definitionRow, ColumnXls); break;
@@ -2178,6 +2179,7 @@ namespace Implem.DefinitionAccessor
                     case "Tenants_TopDashboards": Column.Tenants_TopDashboards = definitionRow[1].ToString(); SetColumnTable(ColumnTable.Tenants_TopDashboards, definitionRow, ColumnXls); break;
                     case "Tenants_TopScript": Column.Tenants_TopScript = definitionRow[1].ToString(); SetColumnTable(ColumnTable.Tenants_TopScript, definitionRow, ColumnXls); break;
                     case "Tenants_TopStyle": Column.Tenants_TopStyle = definitionRow[1].ToString(); SetColumnTable(ColumnTable.Tenants_TopStyle, definitionRow, ColumnXls); break;
+                    case "Tenants_TotalRecordCount": Column.Tenants_TotalRecordCount = definitionRow[1].ToString(); SetColumnTable(ColumnTable.Tenants_TotalRecordCount, definitionRow, ColumnXls); break;
                     case "Tenants_UiBackgroundColor": Column.Tenants_UiBackgroundColor = definitionRow[1].ToString(); SetColumnTable(ColumnTable.Tenants_UiBackgroundColor, definitionRow, ColumnXls); break;
                     case "Tenants_UiColorScheme": Column.Tenants_UiColorScheme = definitionRow[1].ToString(); SetColumnTable(ColumnTable.Tenants_UiColorScheme, definitionRow, ColumnXls); break;
                     case "Tenants_UiMainColor": Column.Tenants_UiMainColor = definitionRow[1].ToString(); SetColumnTable(ColumnTable.Tenants_UiMainColor, definitionRow, ColumnXls); break;
@@ -10052,6 +10054,7 @@ namespace Implem.DefinitionAccessor
         public string Tenants_DisableAllUsersPermission;
         public string Tenants_DisableApi;
         public string Tenants_DisableStartGuide;
+        public string Tenants_EnableSecondaryAuthentication;
         public string Tenants_FirstDayOfWeek;
         public string Tenants_FormCount;
         public string Tenants_FormCountDate;
@@ -10070,6 +10073,7 @@ namespace Implem.DefinitionAccessor
         public string Tenants_TopDashboards;
         public string Tenants_TopScript;
         public string Tenants_TopStyle;
+        public string Tenants_TotalRecordCount;
         public string Tenants_UiBackgroundColor;
         public string Tenants_UiColorScheme;
         public string Tenants_UiMainColor;
@@ -10925,6 +10929,7 @@ namespace Implem.DefinitionAccessor
         public ColumnDefinition Tenants_DisableAllUsersPermission = new ColumnDefinition();
         public ColumnDefinition Tenants_DisableApi = new ColumnDefinition();
         public ColumnDefinition Tenants_DisableStartGuide = new ColumnDefinition();
+        public ColumnDefinition Tenants_EnableSecondaryAuthentication = new ColumnDefinition();
         public ColumnDefinition Tenants_FirstDayOfWeek = new ColumnDefinition();
         public ColumnDefinition Tenants_FormCount = new ColumnDefinition();
         public ColumnDefinition Tenants_FormCountDate = new ColumnDefinition();
@@ -10943,6 +10948,7 @@ namespace Implem.DefinitionAccessor
         public ColumnDefinition Tenants_TopDashboards = new ColumnDefinition();
         public ColumnDefinition Tenants_TopScript = new ColumnDefinition();
         public ColumnDefinition Tenants_TopStyle = new ColumnDefinition();
+        public ColumnDefinition Tenants_TotalRecordCount = new ColumnDefinition();
         public ColumnDefinition Tenants_UiBackgroundColor = new ColumnDefinition();
         public ColumnDefinition Tenants_UiColorScheme = new ColumnDefinition();
         public ColumnDefinition Tenants_UiMainColor = new ColumnDefinition();

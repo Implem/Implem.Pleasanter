@@ -89,7 +89,8 @@
         "NotificationMailBcc": false,
         "AuthenticationCodeCharacterType": "Number",
         "AuthenticationCodeLength": 8,
-        "AuthenticationCodeExpirationPeriod": 300
+        "AuthenticationCodeExpirationPeriod": 300,
+        "PerTenant": false
     },
     "AspNetCoreDataProtection": {
         "BlobContainerUri": null,

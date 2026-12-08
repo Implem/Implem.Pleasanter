@@ -8,16 +8,16 @@
 </script>
 
 <label class="inputRadio">
-    <span class="icon"
-        ><input
+    <span class="icon">
+        <input
             type="radio"
             {disabled}
             checked={model === value}
             on:change={() => {
                 model = value;
             }}
-        /></span
-    ><span class="text"><slot /></span>
+        />
+    </span><span class="text"><slot /></span>
 </label>
 
 <style lang="scss">

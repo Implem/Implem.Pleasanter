@@ -15,9 +15,9 @@
                 <Button onClick={onAppClose} icon={'close'} disabled={$submitState}>{pDisplay('Close')}</Button>
             </p>
             <p>
-                <Button type="positive" onClick={onSubmit} icon={'save'} loader={$submitState}
-                    >{pDisplay('Update')}</Button
-                >
+                <Button type="positive" onClick={onSubmit} icon={'save'} loader={$submitState}>
+                    {pDisplay('Update')}
+                </Button>
             </p>
         </div>
     </div>

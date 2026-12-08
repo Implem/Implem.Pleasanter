@@ -1,4 +1,5 @@
-﻿using Implem.Libraries.Utilities;
+﻿using Implem.DefinitionAccessor;
+using Implem.Libraries.Utilities;
 using Implem.Pleasanter.Libraries.DataSources;
 using Implem.Pleasanter.Libraries.General;
 using Implem.Pleasanter.Libraries.Requests;
@@ -45,6 +46,15 @@ namespace Implem.Pleasanter.Models
                     return model.TenantId == context.TenantId
                         && model.UserId == context.UserId;
             }
+        }
+
+        public static bool CanDownloadByUser(
+            Context context,
+            BackgroundJobModel model)
+        {
+            return context.HasPrivilege
+                || (model.TenantId == context.TenantId
+                    && model.UserId == context.UserId);
         }
 
         public static ErrorData OnCancelling(
@@ -188,11 +198,53 @@ namespace Implem.Pleasanter.Models
                     sysLogsStatus: StatusCodes.Status404NotFound,
                     sysLogsDescription: Debugs.GetSysLogsDescription());
             }
+            if (CanDownloadByUser(
+                context: context,
+                model: model) == false)
+            {
+                return new ErrorData(
+                    context: context,
+                    type: Error.Types.NotFound,
+                    sysLogsStatus: StatusCodes.Status403Forbidden,
+                    sysLogsDescription: Debugs.GetSysLogsDescription());
+            }
+            if (model.JobType == BackgroundJobTypes.SitePackageExport)
+            {
+                return OnDownloadingSitePackage(
+                    context: context,
+                    model: model);
+            }
             var ss = GetExistingSiteSettingsOrNull(
                 context: context,
                 model: model);
-            if (ss != null
-                && context.CanExport(
+            if (ss == null
+                || context.CanExport(
+                    ss: ss,
+                    site: true) == false)
+            {
+                return new ErrorData(
+                    context: context,
+                    type: Error.Types.NotFound,
+                    sysLogsStatus: StatusCodes.Status403Forbidden,
+                    sysLogsDescription: Debugs.GetSysLogsDescription());
+            }
+            return new ErrorData(
+                context: context,
+                type: Error.Types.None,
+                sysLogsStatus: StatusCodes.Status200OK,
+                sysLogsDescription: Debugs.GetSysLogsDescription());
+        }
+
+        private static ErrorData OnDownloadingSitePackage(
+            Context context,
+            BackgroundJobModel model)
+        {
+            var ss = GetExistingSiteSettingsOrNull(
+                context: context,
+                model: model);
+            if (Parameters.SitePackage.Export == false
+                || ss == null
+                || context.CanManageSite(
                     ss: ss,
                     site: true) == false)
             {

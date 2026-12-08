@@ -3316,6 +3316,23 @@ namespace Implem.Pleasanter.Libraries.SiteManagement
                     var ss = siteModel.SiteSettings;
                     var siteNew = new SiteModel();
                     var ssNew = new SiteSettings(context: context, referenceType: ss.ReferenceType);
+                    var noticeDisabled = context.ContractSettings.Notice == false;
+                    var alternativeLabel = Displays.ProcessNotificationModeAlternative(
+                        context: context);
+                    var alternativeNotification = new Settings.Notification
+                    {
+                        Type = NotificationUtilities.ProcessNotificationAlternativeType(
+                            context: context,
+                            ss: ss)
+                    };
+                    var alternativeTypeText = NotificationUtilities
+                        .ProcessNotificationAlternativeTypes(
+                            context: context,
+                            ss: ss)
+                        .GetValueOrDefault(alternativeNotification.Type.ToInt().ToString());
+                    var alternativeTokenHidden = noticeDisabled
+                        || !NotificationUtilities.RequireToken(
+                            notification: alternativeNotification);
                     var columns = new List<KeyValueTableBase.ColumnModel>
                 {
                     new ()
@@ -3325,6 +3342,60 @@ namespace Implem.Pleasanter.Libraries.SiteManagement
                         Type = "bool",
                         Value = (ss.ProcessOutputFormulaLogs == true).ToString().ToLower(),
                         Changed = ss.ProcessOutputFormulaLogs != ssNew.ProcessOutputFormulaLogs
+                    },
+                    noticeDisabled ? null : new ()
+                    {
+                        Label = Displays.ProcessNotificationMode(context: context),
+                        Name = "ProcessNotificationMode",
+                        Type = "string",
+                        Value = ss.ProcessNotificationMode switch
+                        {
+                            null or SiteSettings.ProcessNotificationModes.Production
+                                => Displays.ProcessNotificationModeProduction(context: context),
+                            SiteSettings.ProcessNotificationModes.Disabled
+                                => Displays.ProcessNotificationModeDisabled(context: context),
+                            SiteSettings.ProcessNotificationModes.Alternative
+                                => Displays.ProcessNotificationModeAlternative(context: context),
+                            _ => ((int?)ss.ProcessNotificationMode).ToString()
+                        },
+                        Changed = ss.ProcessNotificationMode != ssNew.ProcessNotificationMode
+                    },
+                    noticeDisabled ? null : new ()
+                    {
+                        Label = alternativeLabel
+                            + $" - {Displays.NotificationType(context: context)}",
+                        Name = "ProcessNotificationAlternativeType",
+                        Type = "string",
+                        Value = alternativeTypeText ?? string.Empty,
+                        Changed = ss.ProcessNotificationAlternativeType
+                            != ssNew.ProcessNotificationAlternativeType
+                    },
+                    noticeDisabled ? null : new ()
+                    {
+                        Label = $"{alternativeLabel} - {Displays.Address(context: context)}",
+                        Name = "ProcessNotificationAlternativeAddress",
+                        Type = "string",
+                        Value = ss.ProcessNotificationAlternativeAddress ?? string.Empty,
+                        Changed = ss.ProcessNotificationAlternativeAddress
+                            != ssNew.ProcessNotificationAlternativeAddress
+                    },
+                    alternativeTokenHidden ? null : new ()
+                    {
+                        Label = $"{alternativeLabel} - {Displays.Token(context: context)}",
+                        Name = "ProcessNotificationAlternativeToken",
+                        Type = "string",
+                        Value = ss.ProcessNotificationAlternativeToken ?? string.Empty,
+                        Changed = ss.ProcessNotificationAlternativeToken
+                            != ssNew.ProcessNotificationAlternativeToken
+                    },
+                    noticeDisabled ? null : new ()
+                    {
+                        Label = $"{alternativeLabel} - {Displays.Prefix(context: context)}",
+                        Name = "ProcessNotificationAlternativePrefix",
+                        Type = "string",
+                        Value = ss.ProcessNotificationAlternativePrefix ?? string.Empty,
+                        Changed = ss.ProcessNotificationAlternativePrefix
+                            != ssNew.ProcessNotificationAlternativePrefix
                     }
                 }
                         .Where(v => v != null)

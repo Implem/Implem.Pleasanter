@@ -40,6 +40,8 @@ namespace Implem.Pleasanter.Libraries.Settings
         public bool? AllowNewFeatures;
         public int? ApiLimitPerSite;
         public int? FormLimitPerMonth;
+        public long? TotalRecords;
+        public long? TotalRecordsWarningThreshold;
         public Dictionary<string, QuotaDetails?> Quotas;
 
         public ContractSettings()
@@ -162,6 +164,20 @@ namespace Implem.Pleasanter.Libraries.Settings
             return (FormLimitPerMonth != null)
                 ? (int)FormLimitPerMonth
                 : Parameters.Form.LimitPerMonth;
+        }
+
+        public bool OverTotalRecords(long totalRecordCount)
+        {
+            return TotalRecords > 0
+                && totalRecordCount > TotalRecords;
+        }
+
+        public bool NearTotalRecords(long totalRecordCount)
+        {
+            return TotalRecordsWarningThreshold > 0
+                && TotalRecords > TotalRecordsWarningThreshold
+                && totalRecordCount <= TotalRecords
+                && TotalRecords - totalRecordCount <= TotalRecordsWarningThreshold;
         }
     }
     public class QuotaDetails

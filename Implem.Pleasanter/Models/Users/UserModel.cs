@@ -4778,6 +4778,15 @@ namespace Implem.Pleasanter.Models
                     var secondaryAuthenticationCode = context
                         .Forms
                         .Data("SecondaryAuthenticationCode");
+                    if (Authentications.EnabledExtensionSecondaryAuthentication())
+                    {
+                        return ExtensionSecondaryAuthentication(
+                            context: context,
+                            returnUrl: returnUrl,
+                            secondaryAuthenticationCode: secondaryAuthenticationCode,
+                            isAuthenticationByMail: isAuthenticationByMail,
+                            noHttpContext: noHttpContext);
+                    }
                     return string.IsNullOrEmpty(secondaryAuthenticationCode)
                         ? !EnableSecretKey && !isAuthenticationByMail
                             ? OpenTotpRegisterCode(context: context)
@@ -4789,12 +4798,7 @@ namespace Implem.Pleasanter.Models
                             context: context,
                             secondaryAuthenticationCode: secondaryAuthenticationCode,
                             isAuthenticationByMail: isAuthenticationByMail)
-                            ? Messages
-                                .ResponseSecondaryAuthentication(
-                                    context: context,
-                                    target: "#LoginMessage")
-                                .Focus("#SecondaryAuthenticationCode")
-                                .ToJson()
+                            ? SecondaryAuthenticationFailed(context: context)
                             : HandlePostSecondaryAuthentication(
                                 context: context,
                                 returnUrl: returnUrl,
@@ -5738,6 +5742,108 @@ namespace Implem.Pleasanter.Models
         /// <summary>
         /// Fixed:
         /// </summary>
+        private string SecondaryAuthenticationFailed(Context context)
+        {
+            return Messages
+                .ResponseSecondaryAuthentication(
+                    context: context,
+                    target: "#LoginMessage")
+                .Focus("#SecondaryAuthenticationCode")
+                .ToJson();
+        }
+
+        /// <summary>
+        /// Fixed:
+        /// </summary>
+        private string ExtensionSecondaryAuthenticationRejected(Context context)
+        {
+            new SysLogModel(
+                context: context,
+                method: nameof(ExtensionSecondaryAuthenticationRejected),
+                message: LoginMessage(
+                    success: Parameters.SysLog.LoginFailure
+                        ? false
+                        : null),
+                sysLogsStatus: 503,
+                sysLogsDescription: $"{Debugs.GetSysLogsDescription()}:{Messages.ServiceUnavailable(context: context).Text}",
+                sysLogType: SysLogModel.SysLogTypes.Warning);
+            return Messages
+                .ResponseServiceUnavailable(
+                    context: context,
+                    target: "#LoginMessage")
+                .Focus("#Password")
+                .ToJson();
+        }
+
+        /// <summary>
+        /// Fixed:
+        /// </summary>
+        internal string ExtensionSecondaryAuthentication(
+            Context context,
+            string returnUrl,
+            string secondaryAuthenticationCode,
+            bool isAuthenticationByMail,
+            bool noHttpContext)
+        {
+            if (string.IsNullOrEmpty(secondaryAuthenticationCode))
+            {
+                if (isAuthenticationByMail)
+                {
+                    return OpenSecondaryAuthentication(
+                        context: context,
+                        returnUrl: returnUrl,
+                        isAuthenticationByMail: true);
+                }
+                switch (Authentications.ExtensionSecondaryAuthentication(
+                    context,
+                    this,
+                    null))
+                {
+                    case ExtensionSecondaryAuthenticationResults.Enrolled:
+                        return OpenSecondaryAuthentication(
+                            context: context,
+                            returnUrl: returnUrl,
+                            isAuthenticationByMail: false);
+                    case ExtensionSecondaryAuthenticationResults.NotEnrolled:
+                    case ExtensionSecondaryAuthenticationResults.NotLinked:
+                        return OpenSecondaryAuthentication(
+                            context: context,
+                            returnUrl: returnUrl,
+                            isAuthenticationByMail: true);
+                    default:
+                        return ExtensionSecondaryAuthenticationRejected(context: context);
+                }
+            }
+            if (isAuthenticationByMail)
+            {
+                if (!SecondaryAuthentication(
+                    context: context,
+                    secondaryAuthenticationCode: secondaryAuthenticationCode,
+                    isAuthenticationByMail: true))
+                {
+                    return SecondaryAuthenticationFailed(context: context);
+                }
+            }
+            else if (Authentications.ExtensionSecondaryAuthentication(
+                context,
+                this,
+                secondaryAuthenticationCode)
+                    != ExtensionSecondaryAuthenticationResults.Verified)
+            {
+                return SecondaryAuthenticationFailed(context: context);
+            }
+            return PasswordExpired()
+                ? OpenChangePasswordAtLoginDialog(context: context)
+                : Allow(
+                    context: context,
+                    returnUrl: returnUrl,
+                    createPersistentCookie: context.Forms.Bool("Users_RememberMe"),
+                    noHttpContext: noHttpContext);
+        }
+
+        /// <summary>
+        /// Fixed:
+        /// </summary>
         private bool PasswordExpired()
         {
             return
@@ -5768,24 +5874,36 @@ namespace Implem.Pleasanter.Models
         /// </summary>
         private bool EnabledSecondaryAuthentication(Context context)
         {
-            switch (Parameters.Security.SecondaryAuthentication?.Mode)
+            if (Parameters.Security.SecondaryAuthentication?.PerTenant == true)
             {
-                case ParameterAccessor.Parts.SecondaryAuthentication.SecondaryAuthenticationMode.None:
+                if (!TenantUtilities.EnabledSecondaryAuthentication(
+                    context: context,
+                    tenantId: TenantId))
+                {
                     return false;
-                case ParameterAccessor.Parts.SecondaryAuthentication.SecondaryAuthenticationMode.DefaultEnable:
-                    if (DisableSecondaryAuthentication)
-                    {
+                }
+            }
+            else
+            {
+                switch (Parameters.Security.SecondaryAuthentication?.Mode)
+                {
+                    case ParameterAccessor.Parts.SecondaryAuthentication.SecondaryAuthenticationMode.None:
                         return false;
-                    }
-                    break;
-                case ParameterAccessor.Parts.SecondaryAuthentication.SecondaryAuthenticationMode.DefaultDisable:
-                    if (!EnableSecondaryAuthentication)
-                    {
+                    case ParameterAccessor.Parts.SecondaryAuthentication.SecondaryAuthenticationMode.DefaultEnable:
+                        if (DisableSecondaryAuthentication)
+                        {
+                            return false;
+                        }
+                        break;
+                    case ParameterAccessor.Parts.SecondaryAuthentication.SecondaryAuthenticationMode.DefaultDisable:
+                        if (!EnableSecondaryAuthentication)
+                        {
+                            return false;
+                        }
+                        break;
+                    default:
                         return false;
-                    }
-                    break;
-                default:
-                    return false;
+                }
             }
             var statements = new List<SqlStatement>().OnUseSecondaryAuthentication(context: context).ToArray();
             if (!(statements?.Any() == true))

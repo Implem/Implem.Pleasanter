@@ -145,7 +145,9 @@ namespace Implem.Pleasanter.MCP.Utilities
             {
                 const string propertyName = "StatusCode";
                 var jObject = JObject.Parse(json);
-                var statusToken = jObject[propertyName];
+                var statusToken = jObject.GetValue(
+                    propertyName,
+                    StringComparison.OrdinalIgnoreCase);
                 if (statusToken == null)
                 {
                     return true;

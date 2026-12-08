@@ -1629,6 +1629,16 @@ namespace Implem.Pleasanter.Libraries.Responses
                 data: data);
         }
 
+        public static string BackgroundJobRecoverOrphanSitePackageFailed(
+            Context context,
+            params string[] data)
+        {
+            return Get(
+                context: context,
+                id: "BackgroundJobRecoverOrphanSitePackageFailed",
+                data: data);
+        }
+
         public static string BackgroundJobRecoverStuckFailed(
             Context context,
             params string[] data)
@@ -1709,6 +1719,36 @@ namespace Implem.Pleasanter.Libraries.Responses
                 data: data);
         }
 
+        public static string BackgroundJobResultSitePackageExportCompleted(
+            Context context,
+            params string[] data)
+        {
+            return Get(
+                context: context,
+                id: "BackgroundJobResultSitePackageExportCompleted",
+                data: data);
+        }
+
+        public static string BackgroundJobResultSitePackageExportDowngraded(
+            Context context,
+            params string[] data)
+        {
+            return Get(
+                context: context,
+                id: "BackgroundJobResultSitePackageExportDowngraded",
+                data: data);
+        }
+
+        public static string BackgroundJobResultSitePackageImportCompleted(
+            Context context,
+            params string[] data)
+        {
+            return Get(
+                context: context,
+                id: "BackgroundJobResultSitePackageImportCompleted",
+                data: data);
+        }
+
         public static string BackgroundJobRunNextJob(
             Context context,
             params string[] data)
@@ -1786,6 +1826,16 @@ namespace Implem.Pleasanter.Libraries.Responses
             return Get(
                 context: context,
                 id: "BackgroundJobsDetail",
+                data: data);
+        }
+
+        public static string BackgroundJobSiteNotFound(
+            Context context,
+            params string[] data)
+        {
+            return Get(
+                context: context,
+                id: "BackgroundJobSiteNotFound",
                 data: data);
         }
 
@@ -8719,6 +8769,16 @@ namespace Implem.Pleasanter.Libraries.Responses
                 data: data);
         }
 
+        public static string NearLimitRecords(
+            Context context,
+            params string[] data)
+        {
+            return Get(
+                context: context,
+                id: "NearLimitRecords",
+                data: data);
+        }
+
         public static string NeedHelp(
             Context context,
             params string[] data)
@@ -9659,6 +9719,16 @@ namespace Implem.Pleasanter.Libraries.Responses
                 data: data);
         }
 
+        public static string OverLimitRecords(
+            Context context,
+            params string[] data)
+        {
+            return Get(
+                context: context,
+                id: "OverLimitRecords",
+                data: data);
+        }
+
         public static string OverLimitSize(
             Context context,
             params string[] data)
@@ -10226,6 +10296,76 @@ namespace Implem.Pleasanter.Libraries.Responses
             return Get(
                 context: context,
                 id: "ProcessNotFound",
+                data: data);
+        }
+
+        public static string ProcessNotificationMode(
+            Context context,
+            params string[] data)
+        {
+            return Get(
+                context: context,
+                id: "ProcessNotificationMode",
+                data: data);
+        }
+
+        public static string ProcessNotificationModeAlternative(
+            Context context,
+            params string[] data)
+        {
+            return Get(
+                context: context,
+                id: "ProcessNotificationModeAlternative",
+                data: data);
+        }
+
+        public static string ProcessNotificationModeDisabled(
+            Context context,
+            params string[] data)
+        {
+            return Get(
+                context: context,
+                id: "ProcessNotificationModeDisabled",
+                data: data);
+        }
+
+        public static string ProcessNotificationModeProduction(
+            Context context,
+            params string[] data)
+        {
+            return Get(
+                context: context,
+                id: "ProcessNotificationModeProduction",
+                data: data);
+        }
+
+        public static string ProcessNotificationModeSettings(
+            Context context,
+            params string[] data)
+        {
+            return Get(
+                context: context,
+                id: "ProcessNotificationModeSettings",
+                data: data);
+        }
+
+        public static string ProcessNotificationOriginal(
+            Context context,
+            params string[] data)
+        {
+            return Get(
+                context: context,
+                id: "ProcessNotificationOriginal",
+                data: data);
+        }
+
+        public static string ProcessSettings(
+            Context context,
+            params string[] data)
+        {
+            return Get(
+                context: context,
+                id: "ProcessSettings",
                 data: data);
         }
 
@@ -18039,6 +18179,16 @@ namespace Implem.Pleasanter.Libraries.Responses
                 data: data);
         }
 
+        public static string Tenants_EnableSecondaryAuthentication(
+            Context context,
+            params string[] data)
+        {
+            return Get(
+                context: context,
+                id: "Tenants_EnableSecondaryAuthentication",
+                data: data);
+        }
+
         public static string Tenants_FirstDayOfWeek(
             Context context,
             params string[] data)
@@ -18216,6 +18366,16 @@ namespace Implem.Pleasanter.Libraries.Responses
             return Get(
                 context: context,
                 id: "Tenants_TopStyle",
+                data: data);
+        }
+
+        public static string Tenants_TotalRecordCount(
+            Context context,
+            params string[] data)
+        {
+            return Get(
+                context: context,
+                id: "Tenants_TotalRecordCount",
                 data: data);
         }
 

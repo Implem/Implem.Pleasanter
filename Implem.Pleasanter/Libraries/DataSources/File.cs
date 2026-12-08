@@ -55,6 +55,16 @@ namespace Implem.Pleasanter.Libraries.DataSources
 
         public static string WriteToTemp(this IHttpPostedFile file, Context context)
         {
+            return file.WriteToTemp(
+                context: context,
+                fileName: file.FileName);
+        }
+
+        public static string WriteToTemp(
+            this IHttpPostedFile file,
+            Context context,
+            string fileName)
+        {
             var guid = Strings.NewGuid();
             if (Parameters.BinaryStorage.TemporaryBinaryStorageProvider == BinaryStorageProviderNames.Rds
                 && context.Controller == "binaries"
@@ -66,7 +76,7 @@ namespace Implem.Pleasanter.Libraries.DataSources
             if (!folderPath.Exists()) Directory.CreateDirectory(folderPath);
             var filePath = Path.Combine(
                 folderPath,
-                Path.GetFileName(file.FileName));
+                Path.GetFileName(fileName));
             file.SaveAs(filePath);
             return guid;
         }

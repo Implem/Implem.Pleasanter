@@ -18,6 +18,7 @@
                 methodType: BaseModel.MethodTypes.Edit,
                 formData: formData),
         searchText: searchText,
+        selectedValues: selectedValues,
         offset: offset,
         search: search,
         searchFormat: searchFormat);

@@ -84,6 +84,10 @@ namespace Implem.Pleasanter.Libraries.HtmlParts
 
         public static bool Readable(Context context, string tableName)
         {
+            if (Parameters.DisableAds() && !Licensed())
+            {
+                return false;
+            }
             switch (tableName)
             {
                 case "Depts":

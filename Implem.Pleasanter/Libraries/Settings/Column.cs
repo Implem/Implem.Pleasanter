@@ -238,6 +238,8 @@ namespace Implem.Pleasanter.Libraries.Settings
         [NonSerialized]
         public Dictionary<string, Choice> ChoiceHash;
         [NonSerialized]
+        public HashSet<string> FilteredChoiceKeys;
+        [NonSerialized]
         public bool AddChoiceHashByServerScript;
         [NonSerialized]
         public ServerScriptModelColumn ServerScriptModelColumn;

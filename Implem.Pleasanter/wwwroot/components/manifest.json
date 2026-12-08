@@ -1,15 +1,15 @@
 {
-  "_vendor_1GYKS7yP.js": {
-    "file": "vendor_1GYKS7yP.js",
+  "_vendor_BWkBHuSH.js": {
+    "file": "vendor_BWkBHuSH.js",
     "name": "vendor"
   },
   "src/main.ts": {
-    "file": "components_DxOJ7P4i.js",
+    "file": "components_CLMeKdak.js",
     "name": "main",
     "src": "src/main.ts",
     "isEntry": true,
     "imports": [
-      "_vendor_1GYKS7yP.js"
+      "_vendor_BWkBHuSH.js"
     ]
   }
 }

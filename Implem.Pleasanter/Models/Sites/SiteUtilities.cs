@@ -10880,57 +10880,150 @@ namespace Implem.Pleasanter.Models
             this HtmlBuilder hb, Context context, SiteSettings ss)
         {
             return hb.TabsPanelField(id: "ProcessesSettingsEditor", action: () => hb
-                .Div(css: "command-left", action: () => hb
-                    .Button(
-                        controlId: "MoveUpProcesses",
-                        controlCss: "button-icon",
-                        text: Displays.MoveUp(context: context),
-                        onClick: "$p.setAndSend('#EditProcess', $(this));",
-                        icon: "ui-icon-circle-triangle-n",
-                        action: "SetSiteSettings",
-                        method: "post")
-                    .Button(
-                        controlId: "MoveDownProcesses",
-                        controlCss: "button-icon",
-                        text: Displays.MoveDown(context: context),
-                        onClick: "$p.setAndSend('#EditProcess', $(this));",
-                        icon: "ui-icon-circle-triangle-s",
-                        action: "SetSiteSettings",
-                        method: "post")
-                    .Button(
-                        controlId: "NewProcess",
-                        text: Displays.New(context: context),
-                        controlCss: "button-icon",
-                        onClick: "$p.openProcessDialog($(this));",
-                        icon: "ui-icon-gear",
-                        action: "SetSiteSettings",
-                        method: "post")
-                    .Button(
-                        controlId: "CopyProcesses",
-                        controlCss: "button-icon",
-                        text: Displays.Copy(context: context),
-                        onClick: "$p.setAndSend('#EditProcess', $(this));",
-                        icon: "ui-icon-copy",
-                        action: "SetSiteSettings",
-                        method: "post")
-                    .Button(
-                        controlId: "DeleteProcesses",
-                        controlCss: "button-icon",
-                        text: Displays.Delete(context: context),
-                        onClick: "$p.setAndSend('#EditProcess', $(this));",
-                        icon: "ui-icon-trash",
-                        action: "SetSiteSettings",
-                        method: "post",
-                        confirm: Displays.ConfirmDelete(context: context)))
-                .EditProcess(
+                .FieldSet(
+                    css: " enclosed",
+                    legendText: Displays.ProcessSettings(context: context),
+                    action: () => hb
+                    .Div(css: "command-left", action: () => hb
+                        .Button(
+                            controlId: "MoveUpProcesses",
+                            controlCss: "button-icon",
+                            text: Displays.MoveUp(context: context),
+                            onClick: "$p.setAndSend('#EditProcess', $(this));",
+                            icon: "ui-icon-circle-triangle-n",
+                            action: "SetSiteSettings",
+                            method: "post")
+                        .Button(
+                            controlId: "MoveDownProcesses",
+                            controlCss: "button-icon",
+                            text: Displays.MoveDown(context: context),
+                            onClick: "$p.setAndSend('#EditProcess', $(this));",
+                            icon: "ui-icon-circle-triangle-s",
+                            action: "SetSiteSettings",
+                            method: "post")
+                        .Button(
+                            controlId: "NewProcess",
+                            text: Displays.New(context: context),
+                            controlCss: "button-icon",
+                            onClick: "$p.openProcessDialog($(this));",
+                            icon: "ui-icon-gear",
+                            action: "SetSiteSettings",
+                            method: "post")
+                        .Button(
+                            controlId: "CopyProcesses",
+                            controlCss: "button-icon",
+                            text: Displays.Copy(context: context),
+                            onClick: "$p.setAndSend('#EditProcess', $(this));",
+                            icon: "ui-icon-copy",
+                            action: "SetSiteSettings",
+                            method: "post")
+                        .Button(
+                            controlId: "DeleteProcesses",
+                            controlCss: "button-icon",
+                            text: Displays.Delete(context: context),
+                            onClick: "$p.setAndSend('#EditProcess', $(this));",
+                            icon: "ui-icon-trash",
+                            action: "SetSiteSettings",
+                            method: "post",
+                            confirm: Displays.ConfirmDelete(context: context)))
+                    .EditProcess(
+                        context: context,
+                        ss: ss)
+                    .FieldCheckBox(
+                        controlId: "ProcessOutputFormulaLogs",
+                        fieldCss: "field-auto-thin",
+                        labelText: Displays.OutputLog(context: context),
+                        _checked: ss.ProcessOutputFormulaLogs == true,
+                        labelPositionIsRight: true))
+                .ProcessNotificationModeField(
+                    context: context,
+                    ss: ss));
+        }
+
+        /// <summary>
+        /// Fixed:
+        /// </summary>
+        private static HtmlBuilder ProcessNotificationModeField(
+            this HtmlBuilder hb, Context context, SiteSettings ss)
+        {
+            if (context.ContractSettings.Notice == false) return hb;
+            var alternative = ss.ProcessNotificationMode
+                == SiteSettings.ProcessNotificationModes.Alternative;
+            var alternativeNotification = new Notification
+            {
+                Type = NotificationUtilities.ProcessNotificationAlternativeType(
                     context: context,
                     ss: ss)
-                .FieldCheckBox(
-                    controlId: "ProcessOutputFormulaLogs",
-                    fieldCss: "field-auto-thin",
-                    labelText: Displays.OutputLog(context: context),
-                    _checked: ss.ProcessOutputFormulaLogs == true,
-                    labelPositionIsRight: true));
+            };
+            var modes = new Dictionary<string, string>
+            {
+                {
+                    SiteSettings.ProcessNotificationModes.Production.ToInt().ToString(),
+                    Displays.ProcessNotificationModeProduction(context: context)
+                },
+                {
+                    SiteSettings.ProcessNotificationModes.Disabled.ToInt().ToString(),
+                    Displays.ProcessNotificationModeDisabled(context: context)
+                },
+                {
+                    SiteSettings.ProcessNotificationModes.Alternative.ToInt().ToString(),
+                    Displays.ProcessNotificationModeAlternative(context: context)
+                }
+            };
+            var selectedMode = ((int)(ss.ProcessNotificationMode
+                ?? SiteSettings.ProcessNotificationModes.Production)).ToString();
+            if (!modes.ContainsKey(selectedMode))
+            {
+                modes.Add(
+                    selectedMode,
+                    selectedMode);
+            }
+            return hb.FieldSet(
+                css: " enclosed",
+                legendText: Displays.ProcessNotificationModeSettings(context: context),
+                action: () => hb
+                    .FieldDropDown(
+                        context: context,
+                        controlId: "ProcessNotificationMode",
+                        labelText: Displays.ProcessNotificationMode(context: context),
+                        optionCollection: modes,
+                        selectedValue: selectedMode)
+                    .Div(
+                        id: "ProcessNotificationAlternativeField",
+                        css: alternative
+                            ? string.Empty
+                            : "hidden",
+                        action: () => hb
+                            .FieldDropDown(
+                                context: context,
+                                controlId: "ProcessNotificationAlternativeType",
+                                labelText: Displays.NotificationType(context: context),
+                                optionCollection: NotificationUtilities
+                                    .ProcessNotificationAlternativeTypes(
+                                        context: context,
+                                        ss: ss),
+                                selectedValue: alternativeNotification.Type.ToInt().ToString())
+                            .FieldTextBox(
+                                controlId: "ProcessNotificationAlternativeAddress",
+                                fieldCss: "field-wide",
+                                labelText: Displays.Address(context: context),
+                                text: ss.ProcessNotificationAlternativeAddress)
+                            .FieldTextBox(
+                                fieldId: "ProcessNotificationAlternativeTokenField",
+                                controlId: "ProcessNotificationAlternativeToken",
+                                fieldCss: "field-wide" + (!NotificationUtilities.RequireToken(
+                                        notification: alternativeNotification)
+                                    ? " hidden"
+                                    : string.Empty),
+                                labelText: Displays.Token(context: context),
+                                text: ss.ProcessNotificationAlternativeToken)
+                            .Hidden(
+                                controlId: "ProcessNotificationAlternativeTokenEnableList",
+                                value: NotificationUtilities.Tokens())
+                            .FieldTextBox(
+                                controlId: "ProcessNotificationAlternativePrefix",
+                                labelText: Displays.Prefix(context: context),
+                                text: ss.ProcessNotificationAlternativePrefix)));
         }
 
         /// <summary>
@@ -12350,9 +12443,8 @@ namespace Implem.Pleasanter.Models
                         controlId: "ProcessNotificationType",
                         controlCss: " always-send",
                         labelText: Displays.NotificationType(context: context),
-                        optionCollection: Parameters.Notification.ListOrder == null
-                            ? NotificationUtilities.Types(context: context, isProcessNotification: true)
-                            : NotificationUtilities.OrderTypes(context: context, isProcessNotification: true),
+                        optionCollection: NotificationUtilities.ProcessNotificationTypes(
+                            context: context),
                         selectedValue: notification.Type.ToInt().ToString())
                     .FieldTextBox(
                         controlId: "ProcessNotificationSubject",

@@ -149,14 +149,14 @@
             <footer class="modal-footer">
                 <p><Button onClick={onClose} icon={'close'}>{pDisplay('Close')}</Button></p>
                 <p>
-                    <Button onClick={onUpdate} type="positive" icon={'save'} disabled={!item?.LabelText}
-                        >{pDisplay('Update')}</Button
-                    >
+                    <Button onClick={onUpdate} type="positive" icon={'save'} disabled={!item?.LabelText}>
+                        {pDisplay('Update')}
+                    </Button>
                 </p>
                 <p>
-                    <Button onClick={() => (isDeleteState = true)} type="negative" icon={'delete'}
-                        >{pDisplay('Delete')}</Button
-                    >
+                    <Button onClick={() => (isDeleteState = true)} type="negative" icon={'delete'}>
+                        {pDisplay('Delete')}
+                    </Button>
                 </p>
             </footer>
         </div>

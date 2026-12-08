@@ -181,7 +181,8 @@ namespace Implem.Pleasanter.Libraries.HtmlParts
                         context: context,
                         ss: ss,
                         column: column,
-                        value: value),
+                        value: value,
+                        gridEditMode: gridEditMode),
                     mobile: context.Mobile,
                     controlOnly: controlOnly,
                     gridEditMode: gridEditMode,
@@ -277,12 +278,28 @@ namespace Implem.Pleasanter.Libraries.HtmlParts
             string value,
             bool own = false,
             bool multiple = false,
-            bool addNotSet = false)
+            bool addNotSet = false,
+            bool gridEditMode = false)
         {
             var editChoices = column.EditChoices(
                 context: context,
                 addNotSet: addNotSet,
                 own: own);
+            if (gridEditMode
+                && column.FilteredChoiceKeys != null
+                && column.AddChoiceHashByServerScript == false)
+            {
+                var selectedValues = SelectedValues(
+                    column: column,
+                    value: value)
+                        .Select(o => o.ToString())
+                        .ToList();
+                editChoices.Keys
+                    .Where(key => column.FilteredChoiceKeys.Contains(key) == false)
+                    .Where(key => selectedValues.Contains(key) == false)
+                    .ToList()
+                    .ForEach(key => editChoices.Remove(key));
+            }
             if (column.Linked(
                 context: context,
                 withoutWiki: true))

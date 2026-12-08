@@ -868,7 +868,9 @@ namespace Implem.Pleasanter.Libraries.HtmlParts
                         action: () => hb.Text(job.ResultMessage ?? string.Empty));
                     hb.Td(action: () =>
                     {
-                        if (CanDownload(job: job))
+                        if (CanDownload(
+                            context: context,
+                            job: job))
                         {
                             hb.A(
                                 attributes: new HtmlAttributes()
@@ -892,11 +894,16 @@ namespace Implem.Pleasanter.Libraries.HtmlParts
                 });
         }
 
-        private static bool CanDownload(BackgroundJobModel job)
+        private static bool CanDownload(
+            Context context,
+            BackgroundJobModel job)
         {
             return job.Status == BackgroundJobStatus.Completed
                 && BackgroundJobQueue.IsInputFileJobType(jobType: job.JobType) == false
                 && job.File.IsNullOrEmpty() == false
+                && BackgroundJobAccessValidator.CanDownloadByUser(
+                    context: context,
+                    model: job)
                 && System.IO.File.Exists(job.File);
         }
 
@@ -918,6 +925,10 @@ namespace Implem.Pleasanter.Libraries.HtmlParts
             int tenantId,
             long siteId)
         {
+            if (siteId == 0)
+            {
+                return Displays.Top(context: context);
+            }
             if (tenantId == context.TenantId)
             {
                 var sites = SiteInfo.Sites(context: context);
@@ -1128,7 +1139,9 @@ namespace Implem.Pleasanter.Libraries.HtmlParts
                 context: context,
                 tenantId: model.TenantId,
                 siteId: model.SiteId);
-            var canDownload = CanDownload(job: model);
+            var canDownload = CanDownload(
+                context: context,
+                job: model);
             return hb.TabsPanelField(
                 id: "FieldSetGeneral",
                 action: () =>

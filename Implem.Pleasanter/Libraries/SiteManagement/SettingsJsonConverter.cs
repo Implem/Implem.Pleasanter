@@ -110,14 +110,5 @@ namespace Implem.Pleasanter.Libraries.SiteManagement
             };
             return JsonConvert.SerializeObject(this, settings);
         }
-
-        public static SettingsJsonConverter Deserialize(string json)
-        {
-            var settings = new JsonSerializerSettings
-            {
-                TypeNameHandling = TypeNameHandling.Auto,
-            };
-            return JsonConvert.DeserializeObject<SettingsJsonConverter>(json, settings);
-        }
     }
 }

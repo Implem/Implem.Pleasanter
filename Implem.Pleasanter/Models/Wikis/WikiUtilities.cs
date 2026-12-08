@@ -1614,6 +1614,7 @@ namespace Implem.Pleasanter.Models
             Column column,
             WikiModel wikiModel,
             string searchText = null,
+            IEnumerable<string> selectedValues = null,
             int offset = 0,
             bool search = false,
             bool searchFormat = false)
@@ -1684,6 +1685,7 @@ namespace Implem.Pleasanter.Models
                         ss: ss,
                         link: link,
                         searchText: searchText,
+                        selectedValues: selectedValues,
                         offset: offset,
                         search: search,
                         searchFormat: searchFormat,

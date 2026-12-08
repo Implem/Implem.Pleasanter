@@ -114,6 +114,18 @@
         $('#ProcessNotificationCcAddressField').toggle(type === '1');
         $('#ProcessNotificationBccAddressField').toggle(type === '1');
     });
+    $(document).on('change', '#ProcessNotificationMode', function () {
+        //value:2 代替通知のみ代替通知の送信先を表示
+        $('#ProcessNotificationAlternativeField').toggle($(this).val() === '2');
+    });
+    $(document).on('change', '#ProcessNotificationAlternativeType', function () {
+        $('#ProcessNotificationAlternativeTokenField').toggle(
+            $('#ProcessNotificationAlternativeTokenEnableList')
+                .val()
+                .split(',')
+                .indexOf($(this).val()) !== -1
+        );
+    });
     $(document).on('change', '#ReminderType', function () {
         var reminderFromVisible =
             $('#ReminderFromEnableList').val().split(',').indexOf($('#ReminderType').val()) !== -1;

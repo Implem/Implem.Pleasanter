@@ -1,5 +1,7 @@
 .sun-editor,
 .sun-editor-editable {
+    // 本文の要素をブラウザの既定の見た目に戻す。古い HTML を含む本文のため、廃止された要素も一覧に含める
+    /* stylelint-disable selector-no-deprecated */
     h1,
     h2,
     h3,
@@ -66,6 +68,7 @@
         all: revert;
         box-sizing: border-box;
     }
+    /* stylelint-enable selector-no-deprecated */
 }
 
 rt-editor {

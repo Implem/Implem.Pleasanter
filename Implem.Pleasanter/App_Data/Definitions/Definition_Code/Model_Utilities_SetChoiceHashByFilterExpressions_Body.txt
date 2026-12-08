@@ -4,6 +4,7 @@
     Column column,
     #ModelName#Model #modelName#Model,
     string searchText = null,
+    IEnumerable<string> selectedValues = null,
     int offset = 0,
     bool search = false,
     bool searchFormat = false)
@@ -74,6 +75,7 @@
                 ss: ss,
                 link: link,
                 searchText: searchText,
+                selectedValues: selectedValues,
                 offset: offset,
                 search: search,
                 searchFormat: searchFormat,

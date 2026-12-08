@@ -2,6 +2,7 @@
 using Implem.Pleasanter.Libraries.Html;
 using Implem.Pleasanter.Libraries.Requests;
 using Implem.Pleasanter.Libraries.Responses;
+using Implem.Pleasanter.Libraries.Security;
 using Implem.Pleasanter.Libraries.Settings;
 namespace Implem.Pleasanter.Libraries.HtmlParts
 {
@@ -41,6 +42,62 @@ namespace Implem.Pleasanter.Libraries.HtmlParts
                             hb.Guide(
                                 context: context,
                                 ss: ss));
+        }
+
+        public static bool IsDisplayControl(Context context)
+        {
+            var controlId = context.Forms.ControlId();
+            return controlId == "ExpandGuides" || controlId == "ReduceGuides";
+        }
+
+        public static bool CanReplaceViewModeGuide(
+            Context context,
+            SiteSettings ss,
+            string viewMode)
+        {
+            return IsDisplayControl(context: context)
+                && IsViewModeReferenceType(
+                    referenceType: ss.ReferenceType,
+                    viewMode: viewMode)
+                && ss.EnableViewMode(context: context, name: viewMode)
+                && !ss.GetNoDisplayIfReadOnly(context: context)
+                && context.HasPermission(ss: ss);
+        }
+
+        private static bool IsViewModeReferenceType(
+            string referenceType,
+            string viewMode)
+        {
+            switch (viewMode)
+            {
+                case "Index":
+                    return referenceType is "Sites" or "Issues" or "Results";
+                case "Gantt":
+                case "BurnDown":
+                    return referenceType == "Issues";
+                case "Calendar":
+                case "Crosstab":
+                case "TimeSeries":
+                case "Analy":
+                case "Kamban":
+                case "ImageLib":
+                    return referenceType is "Issues" or "Results";
+                default:
+                    return false;
+            }
+        }
+
+        public static string GuideJson(Context context, SiteSettings ss)
+        {
+            return new ResponseCollection(context: context)
+                .ReplaceAll("#Guide", new HtmlBuilder()
+                    .Guide(
+                        context: context,
+                        ss: ss,
+                        view: Views.GetBySession(
+                            context: context,
+                            ss: ss)))
+                .ToJson();
         }
 
         private static HtmlBuilder Guide(

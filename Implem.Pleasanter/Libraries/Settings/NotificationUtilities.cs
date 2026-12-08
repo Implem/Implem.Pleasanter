@@ -173,6 +173,53 @@ namespace Implem.Pleasanter.Libraries.Settings
             return notificationTypes;
         }
 
+        public static Dictionary<string, string> ProcessNotificationTypes(Context context)
+        {
+            return Parameters.Notification.ListOrder == null
+                ? Types(
+                    context: context,
+                    isProcessNotification: true)
+                : OrderTypes(
+                    context: context,
+                    isProcessNotification: true);
+        }
+
+        public static Notification.Types ProcessNotificationAlternativeType(
+            Context context,
+            SiteSettings ss)
+        {
+            if (ss.ProcessNotificationAlternativeType != null)
+            {
+                return ss.ProcessNotificationAlternativeType.Value;
+            }
+            var first = ProcessNotificationTypes(context: context).Keys.FirstOrDefault();
+            return first == null
+                ? Notification.Types.Mail
+                : (Notification.Types)first.ToInt();
+        }
+
+        public static Dictionary<string, string> ProcessNotificationAlternativeTypes(
+            Context context,
+            SiteSettings ss)
+        {
+            var types = ProcessNotificationTypes(context: context);
+            var type = ProcessNotificationAlternativeType(
+                context: context,
+                ss: ss);
+            var key = type.ToInt().ToString();
+            if (!types.ContainsKey(key))
+            {
+                types.Add(
+                    key,
+                    System.Enum.IsDefined(type)
+                        ? Displays.Get(
+                            context: context,
+                            id: type.ToString())
+                        : key);
+            }
+            return types;
+        }
+
         public static Dictionary<string, string> MethodTypes(Context context)
         {
             var methodTypes = new Dictionary<string, string>();

@@ -426,8 +426,9 @@
                                         <CheckBox
                                             bind:model={item.ValidateRequired}
                                             readOnly={item.ColumnName === 'CompletionTime'}
-                                            >{pDisplay('Required')}</CheckBox
                                         >
+                                            {pDisplay('Required')}
+                                        </CheckBox>
                                         <CheckBox bind:model={item.EditorReadOnly}>{pDisplay('ReadOnly')}</CheckBox>
                                     </CheckBoxGroup>
                                 </div>
@@ -752,8 +753,9 @@
                                             required={item.ValidateRequired}
                                             readOnly={item.EditorReadOnly}
                                             align={item.TextAlign}
-                                            ><span class="required-target">{item.LabelText}</span></CheckBox
                                         >
+                                            <span class="required-target">{item.LabelText}</span>
+                                        </CheckBox>
                                     </div>
                                 {:else if viewType(paramHash.Type) === 'Attachments'}
                                     <FileField
@@ -787,14 +789,14 @@
             <footer class="modal-footer">
                 <p><Button onClick={onClose} icon={'close'}>{pDisplay('Close')}</Button></p>
                 <p>
-                    <Button onClick={onUpdate} type="positive" icon={'save'} disabled={!Boolean(item?.LabelText)}
-                        >{pDisplay('Update')}</Button
-                    >
+                    <Button onClick={onUpdate} type="positive" icon={'save'} disabled={!Boolean(item?.LabelText)}>
+                        {pDisplay('Update')}
+                    </Button>
                 </p>
                 <p>
-                    <Button onClick={() => (isDeleteState = true)} type="negative" icon={'delete'}
-                        >{pDisplay('Delete')}</Button
-                    >
+                    <Button onClick={() => (isDeleteState = true)} type="negative" icon={'delete'}>
+                        {pDisplay('Delete')}
+                    </Button>
                 </p>
             </footer>
         </div>

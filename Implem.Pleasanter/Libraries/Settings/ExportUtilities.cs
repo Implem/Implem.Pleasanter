@@ -220,13 +220,31 @@ namespace Implem.Pleasanter.Libraries.Settings
         }
 
         public static string FileName(
-            Context context, string title = null, string name = null, string extension = "csv")
+            Context context,
+            string title = null,
+            string name = null,
+            string extension = "csv",
+            int maxLength = 0)
         {
-            return Files.ValidFileName("_".JoinParam(
-                title, name, DateTime.Now.ToLocal(
-                    context: context,
-                    format: Displays.YmdhmsFormat(context: context)))
-                        + "." + extension);
+            var suffix = DateTime.Now.ToLocal(
+                context: context,
+                format: Displays.YmdhmsFormat(context: context))
+                    + "." + extension;
+            var head = "_".JoinParam(list: new[] { title, name });
+            if (maxLength > 0 && "_".JoinParam(list: new[] { head, suffix }).Length > maxLength)
+            {
+                head = head.TruncateWithoutSplittingSurrogates(
+                    maxLength: maxLength - suffix.Length - 1);
+                if (title.IsNullOrEmpty() == false
+                    && name.IsNullOrEmpty() == false
+                    && head.Length == title.Length + 1)
+                {
+                    head = head.Substring(
+                        0,
+                        title.Length);
+                }
+            }
+            return Files.ValidFileName(fileName: "_".JoinParam(list: new[] { head, suffix }));
         }
 
         public static Dictionary<string, string> GetAccessibleTemplates(

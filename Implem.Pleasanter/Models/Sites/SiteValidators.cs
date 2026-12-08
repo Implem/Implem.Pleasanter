@@ -144,6 +144,13 @@ namespace Implem.Pleasanter.Models
             {
                 return new ErrorData(type: Error.Types.HasNotPermission);
             }
+            var processNotificationAlternative = SetProcessNotificationAlternative(
+                context: context,
+                ss: siteModel.SiteSettings ?? ss);
+            if (processNotificationAlternative.Type != Error.Types.None)
+            {
+                return processNotificationAlternative;
+            }
             foreach (var controlId in context.Forms.Keys)
             {
                 switch (controlId)
@@ -393,6 +400,13 @@ namespace Implem.Pleasanter.Models
             {
                 return new ErrorData(type: Error.Types.HasNotPermission);
             }
+            var processNotificationAlternative = SetProcessNotificationAlternative(
+                context: context,
+                ss: ss);
+            if (processNotificationAlternative.Type != Error.Types.None)
+            {
+                return processNotificationAlternative;
+            }
             foreach (var key in context.Forms.Keys)
             {
                 switch (key)
@@ -522,6 +536,54 @@ namespace Implem.Pleasanter.Models
                     notification: true);
             }
             return new ErrorData(type: Error.Types.None);
+        }
+
+        private static ErrorData SetProcessNotificationAlternative(Context context, SiteSettings ss)
+        {
+            const string modeKey = "ProcessNotificationMode";
+            const string typeKey = "ProcessNotificationAlternativeType";
+            const string addressKey = "ProcessNotificationAlternativeAddress";
+            var modeExists = context.Forms.Exists(modeKey);
+            var typeExists = context.Forms.Exists(typeKey);
+            if (!modeExists
+                && !typeExists
+                && !context.Forms.Exists(addressKey))
+            {
+                return new ErrorData(type: Error.Types.None);
+            }
+            var modeValue = 0;
+            var typeValue = 0;
+            if ((modeExists
+                    && (!int.TryParse(context.Forms.Data(modeKey), out modeValue)
+                        || !Enum.IsDefined((SiteSettings.ProcessNotificationModes)modeValue)))
+                || (typeExists
+                    && (!int.TryParse(context.Forms.Data(typeKey), out typeValue)
+                        || !Enum.IsDefined((Notification.Types)typeValue)
+                        || (Notification.Types)typeValue == Notification.Types.HttpClient)))
+            {
+                return new ErrorData(type: Error.Types.InvalidRequest);
+            }
+            var mode = modeExists
+                ? (SiteSettings.ProcessNotificationModes)modeValue
+                : ss.ProcessNotificationMode;
+            if (mode != SiteSettings.ProcessNotificationModes.Alternative)
+            {
+                return new ErrorData(type: Error.Types.None);
+            }
+            var type = typeExists
+                ? (Notification.Types)typeValue
+                : NotificationUtilities.ProcessNotificationAlternativeType(
+                    context: context,
+                    ss: ss);
+            var address = context.Forms.Exists(addressKey)
+                ? context.Forms.Data(addressKey)
+                : ss.ProcessNotificationAlternativeAddress;
+            return type == Notification.Types.Mail
+                && !address.IsNullOrEmpty()
+                    ? SetMailTo(
+                        ss: ss,
+                        to: address)
+                    : new ErrorData(type: Error.Types.None);
         }
 
         private static ErrorData SetMailTo(SiteSettings ss, string to, bool notification = false)

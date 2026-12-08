@@ -770,6 +770,12 @@ namespace Implem.Pleasanter.Models
                             _using: context.ContractSettings.Api != false
                                 && Parameters.User.DisableApi != true)
                         .FieldCheckBox(
+                            controlId: "Tenants_EnableSecondaryAuthentication",
+                            fieldCss: "field-auto-thin",
+                            _checked: tenantModel.EnableSecondaryAuthentication,
+                            labelText: Displays.Tenants_EnableSecondaryAuthentication(context: context),
+                            _using: Parameters.Security.SecondaryAuthentication?.PerTenant == true)
+                        .FieldCheckBox(
                             controlId: "Tenants_AllowExtensionsApi",
                             fieldCss: "field-auto-thin",
                             _checked: tenantModel.AllowExtensionsApi,
@@ -1315,6 +1321,12 @@ namespace Implem.Pleasanter.Models
                                 res.Val(
                                     target: "#Tenants_DeleteRequestTime" + idSuffix,
                                     value: tenantModel.DeleteRequestTime.ToResponse(context: context, ss: ss, column: column),
+                                    options: column.ResponseValOptions(serverScriptModelColumn: serverScriptModelColumn));
+                                break;
+                            case "EnableSecondaryAuthentication":
+                                res.Val(
+                                    target: "#Tenants_EnableSecondaryAuthentication" + idSuffix,
+                                    value: tenantModel.EnableSecondaryAuthentication,
                                     options: column.ResponseValOptions(serverScriptModelColumn: serverScriptModelColumn));
                                 break;
                             default:
@@ -3369,6 +3381,18 @@ namespace Implem.Pleasanter.Models
                     context: context,
                     id: "TenantResumed",
                     data: tenantName));
+        }
+
+        /// <summary>
+        /// Fixed:
+        /// </summary>
+        public static bool EnabledSecondaryAuthentication(Context context, int tenantId)
+        {
+            return Repository.ExecuteScalar_bool(
+                context: context,
+                statements: Rds.SelectTenants(
+                    column: Rds.TenantsColumn().EnableSecondaryAuthentication(),
+                    where: Rds.TenantsWhere().TenantId(tenantId)));
         }
     }
 }

@@ -1,4 +1,5 @@
-﻿using Implem.Pleasanter.Libraries.Html;
+﻿using Implem.Libraries.Utilities;
+using Implem.Pleasanter.Libraries.Html;
 using Implem.Pleasanter.Libraries.HtmlParts;
 using Implem.Pleasanter.Libraries.Requests;
 using Implem.Pleasanter.Libraries.Settings;
@@ -146,12 +147,12 @@ namespace Implem.Pleasanter.Libraries.Responses
                         switch (column.DateFilterSetMode.ToString())
                         {
                             case "Range":
-                                switch (column.TypeName)
+                                switch (column.TypeName.CsTypeSummary())
                                 {
-                                    case "decimal":
+                                    case Types.CsNumeric:
                                         ReplaceColumnName += "_NumericRange";
                                         break;
-                                    case "datetime":
+                                    case Types.CsDateTime:
                                         ReplaceColumnName += "_DateRange";
                                         break;
                                 }

@@ -7,6 +7,8 @@
 $background-job-notice-bg: #24537a;
 $background-job-notice-text: #fff;
 
+// 古い HTML を含む本文にも同じリセットを当てるため、廃止された要素も一覧に含める
+/* stylelint-disable selector-no-deprecated */
 html,
 body,
 div,
@@ -94,6 +96,7 @@ video {
     vertical-align: baseline;
     border: 0;
 }
+/* stylelint-enable selector-no-deprecated */
 
 article,
 aside,
@@ -3784,6 +3787,17 @@ textarea:focus {
     font-weight: bold;
     color: white;
     background-color: rgb(255 0 0 / 90%);
+}
+
+.record-limit-alert {
+    display: block;
+    min-height: 32px;
+    padding: 5px;
+    // クラス名が [class*='limit-'] に部分一致して付く左の余白を打ち消す
+    margin-left: 0;
+    font-weight: bold;
+    color: #000;
+    background-color: #ff0;
 }
 
 .grid-stack {

@@ -92,6 +92,13 @@ namespace Implem.DefinitionAccessor
                 "Export");
         }
 
+        public static string BackgroundJobSitePackageExport()
+        {
+            return Path.Combine(
+                BackgroundJobOutputBase(),
+                "SitePackage");
+        }
+
         private static string BackgroundJobOutputBase()
         {
             var path = Parameters.BackgroundJobs.OutputFilePath;
@@ -105,6 +112,13 @@ namespace Implem.DefinitionAccessor
             return Path.Combine(
                 BackgroundJobInputBase(),
                 "Import");
+        }
+
+        public static string BackgroundJobSitePackageImport()
+        {
+            return Path.Combine(
+                BackgroundJobInputBase(),
+                "SitePackage");
         }
 
         private static string BackgroundJobInputBase()

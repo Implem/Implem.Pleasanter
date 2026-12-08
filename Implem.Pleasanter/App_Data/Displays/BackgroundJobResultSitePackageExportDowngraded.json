@@ -1,0 +1,37 @@
+﻿{
+    "Id": "BackgroundJobResultSitePackageExportDowngraded",
+    "Type": 110,
+    "Languages": [
+        {
+            "Body": "{0} sites were exported without data because export is not allowed."
+        },
+        {
+            "Language": "zh",
+            "Body": "由于不允许导出，已导出{0}个站点，但未包含数据。"
+        },
+        {
+            "Language": "zh_tw",
+            "Body": "由於不允許匯出，已匯出{0}個站點，但未包含資料。"
+        },
+        {
+            "Language": "ja",
+            "Body": "エクスポートが許可されていないため、{0} 件のサイトはデータを含めずに出力しました。"
+        },
+        {
+            "Language": "de",
+            "Body": "{0} Websites wurden ohne Daten exportiert, da der Export nicht zulässig ist."
+        },
+        {
+            "Language": "ko",
+            "Body": "내보내기가 허용되지 않으므로 {0}개의 사이트는 데이터 없이 내보냈습니다."
+        },
+        {
+            "Language": "es",
+            "Body": "Debido a que no se permite la exportación, {0} sitios se exportaron sin datos."
+        },
+        {
+            "Language": "vn",
+            "Body": "Do không được phép xuất, {0} trang web đã được xuất mà không có dữ liệu."
+        }
+    ]
+}

@@ -1,0 +1,37 @@
+﻿{
+    "Id": "NearLimitRecords",
+    "Type": 230,
+    "Languages": [
+        {
+            "Body": "You have {1} records remaining until the record storage limit of {0}. To continue using the service, please consider deleting unnecessary records or expanding the storage limit."
+        },
+        {
+            "Language": "zh",
+            "Body": "距离记录保存上限{0}条，还剩{1}条。为了继续使用，请考虑整理不需要的记录或扩展保存上限。"
+        },
+        {
+            "Language": "zh_tw",
+            "Body": "距離記錄保存上限{0}筆，還剩{1}筆。為了繼續使用，請考慮整理不需要的記錄或擴充保存上限。"
+        },
+        {
+            "Language": "ja",
+            "Body": "レコード保存上限の{0}件まで、残り{1}件となっています。引き続きご利用いただくため、不要なレコードの整理、または保存上限の拡張をご検討ください。"
+        },
+        {
+            "Language": "de",
+            "Body": "Bis zur Speichergrenze von {0} Datensätzen verbleiben noch {1} Datensätze. Um den Dienst weiterhin zu nutzen, ziehen Sie bitte in Betracht, nicht benötigte Datensätze zu löschen oder die Speichergrenze zu erweitern."
+        },
+        {
+            "Language": "ko",
+            "Body": "레코드 저장 상한 {0}건까지 {1}건 남았습니다. 계속 이용하시려면 불필요한 레코드를 정리하거나 저장 상한 확장을 검토해 주세요."
+        },
+        {
+            "Language": "es",
+            "Body": "Quedan {1} registros hasta el límite de almacenamiento de {0} registros. Para seguir utilizando el servicio, considere eliminar los registros innecesarios o ampliar el límite de almacenamiento."
+        },
+        {
+            "Language": "vn",
+            "Body": "Còn {1} bản ghi nữa là đạt giới hạn lưu trữ {0} bản ghi. Để tiếp tục sử dụng dịch vụ, vui lòng cân nhắc xóa các bản ghi không cần thiết hoặc mở rộng giới hạn lưu trữ."
+        }
+    ]
+}

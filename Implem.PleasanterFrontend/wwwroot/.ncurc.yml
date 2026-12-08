@@ -10,8 +10,8 @@ reject:
     # スコープ側の @codemirror/* は ^6.x で追従させているので、そちらは対象外。
     - codemirror
     # メジャーが対象 Node のメジャーを表すため、volta.node (24.x) に合わせて 24 系に留める。
-    # マイナー・パッチは DefinitelyTyped 独自の採番で Node のリリースとは対応しない
-    # (24 系は 24.13.3 が最後。Node 24.14 以降に対応する @types/node は存在しない)。
+    # マイナー・パッチは DefinitelyTyped 独自の採番で、Node のリリースとは対応しない。
+    # reject は 24 系の中の更新も止めるので、24 系の新しい版は手で上げる。
     # Node 本体のメジャーを上げるときにセットで上げること。
     - "@types/node"
     # 固定運用。ncu に任せると 3.7.1 → 4.0.0 に上がる。
@@ -25,3 +25,6 @@ reject:
     # src/plugins/fullcalendar/index.global.min.js (v6.1.8) が動く。
     # 型だけ上げると実装と乖離するので、同梱バンドルの差し替えとセットで扱う。
     - "@fullcalendar/core"
+    # 3.4.1 に固定。3.4.2 以降は本文の読み込み (html.set) の整形が長い入力で
+    # 極端に遅くなり、編集画面が固まる。上流で整形の処理が直ったら外す。
+    - suneditor

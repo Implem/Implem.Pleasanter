@@ -36,6 +36,8 @@ namespace Implem.Pleasanter.Models
             { BackgroundJobTypes.Import, "Import" },
             { BackgroundJobTypes.BulkDelete, "BulkDelete" },
             { BackgroundJobTypes.BulkUpdate, "BulkUpdate" },
+            { BackgroundJobTypes.SitePackageExport, "ExportSitePackage" },
+            { BackgroundJobTypes.SitePackageImport, "ImportSitePackage" },
             { BackgroundJobTypes.AiConnectSync, "BackgroundJobTypeAiConnect" },
             { BackgroundJobTypes.AiConnectResync, "BackgroundJobTypeAiConnectResync" },
             { BackgroundJobTypes.AiConnectIndexCheck, "BackgroundJobTypeAiConnect" },
@@ -77,6 +79,22 @@ namespace Implem.Pleasanter.Models
                 }
             },
             {
+                BackgroundJobTypes.SitePackageExport,
+                new JobTypeFilterGroup
+                {
+                    DisplayId = "ExportSitePackage",
+                    JobTypes = new[] { BackgroundJobTypes.SitePackageExport }
+                }
+            },
+            {
+                BackgroundJobTypes.SitePackageImport,
+                new JobTypeFilterGroup
+                {
+                    DisplayId = "ImportSitePackage",
+                    JobTypes = new[] { BackgroundJobTypes.SitePackageImport }
+                }
+            },
+            {
                 BackgroundJobTypes.AiConnect,
                 new JobTypeFilterGroup
                 {
@@ -101,7 +119,8 @@ namespace Implem.Pleasanter.Models
         private static readonly HashSet<string> InputFileJobTypes =
             new HashSet<string>
         {
-            BackgroundJobTypes.Import
+            BackgroundJobTypes.Import,
+            BackgroundJobTypes.SitePackageImport
         };
         private static readonly HashSet<string> NoticeExcludedJobTypes =
             new HashSet<string>
@@ -109,7 +128,9 @@ namespace Implem.Pleasanter.Models
             BackgroundJobTypes.AiConnectSync,
             BackgroundJobTypes.AiConnectResync,
             BackgroundJobTypes.AiConnectIndexCheck,
-            BackgroundJobTypes.AiConnectDelete
+            BackgroundJobTypes.AiConnectDelete,
+            BackgroundJobTypes.SitePackageExport,
+            BackgroundJobTypes.SitePackageImport
         };
         private static readonly Dictionary<string, QueueFilePathDefinition> QueueFilePathDefinitions =
             new Dictionary<string, QueueFilePathDefinition>
@@ -131,7 +152,35 @@ namespace Implem.Pleasanter.Models
                     ParameterName = "InputFilePath",
                     NotConfiguredDisplayId = "BackgroundJobInputFilePathNotConfigured"
                 }
+            },
+            {
+                BackgroundJobTypes.SitePackageExport,
+                new QueueFilePathDefinition
+                {
+                    RootPath = static () => Parameters.BackgroundJobs?.OutputFilePath,
+                    ParameterName = "OutputFilePath",
+                    NotConfiguredDisplayId = "BackgroundJobOutputFilePathNotConfigured"
+                }
+            },
+            {
+                BackgroundJobTypes.SitePackageImport,
+                new QueueFilePathDefinition
+                {
+                    RootPath = static () => Parameters.BackgroundJobs?.InputFilePath,
+                    ParameterName = "InputFilePath",
+                    NotConfiguredDisplayId = "BackgroundJobInputFilePathNotConfigured"
+                }
             }
+        };
+        private static readonly HashSet<string> NoRerunJobTypes =
+            new HashSet<string>
+        {
+            BackgroundJobTypes.SitePackageImport
+        };
+        private static readonly Dictionary<string, string> PreparingFailedDisplayIds =
+            new Dictionary<string, string>
+        {
+            { BackgroundJobTypes.SitePackageImport, "BackgroundJobRecoverOrphanSitePackageFailed" }
         };
         private static readonly ConcurrentDictionary<long, DateTime> DownloadLocks
             = new ConcurrentDictionary<long, DateTime>();
@@ -436,13 +485,14 @@ namespace Implem.Pleasanter.Models
                 FailPreparing(
                     context: context,
                     backgroundJobId: backgroundJobId,
+                    jobType: jobType,
                     filePath: filePath,
                     e: e);
                 return new BackgroundJobEnqueueResult
                 {
                     BackgroundJobId = backgroundJobId,
                     Succeeded = false,
-                    FailureMessageDisplayId = PreparingFailedDisplayId
+                    FailureMessageDisplayId = PreparingFailedDisplayIdOf(jobType: jobType)
                 };
             }
             return new BackgroundJobEnqueueResult
@@ -517,6 +567,7 @@ namespace Implem.Pleasanter.Models
         private static void FailPreparing(
             Context context,
             long backgroundJobId,
+            string jobType,
             string filePath,
             Exception e)
         {
@@ -525,7 +576,7 @@ namespace Implem.Pleasanter.Models
                 var resultMessage = SanitizeMessage(
                     Displays.Get(
                         context: context,
-                        id: PreparingFailedDisplayId));
+                        id: PreparingFailedDisplayIdOf(jobType: jobType)));
                 var count = Repository.ExecuteNonQuery(
                     context: context,
                     statements: Rds.UpdateBackgroundJobs(
@@ -861,15 +912,117 @@ namespace Implem.Pleasanter.Models
                 jobParameters: jobParameters.ToJson());
         }
 
+        public static bool ShouldQueueSitePackageExport(Context context, SiteSettings ss)
+        {
+            return ShouldQueue(
+                jobType: BackgroundJobTypes.SitePackageExport,
+                canQueueReferenceType: CanQueueSitePackageExportReferenceType(
+                    referenceType: ss?.ReferenceType));
+        }
+
+        private static bool CanQueueSitePackageExportReferenceType(string referenceType)
+        {
+            return referenceType == "Sites"
+                || referenceType == "Issues"
+                || referenceType == "Results"
+                || referenceType == "Wikis"
+                || referenceType == "Dashboards";
+        }
+
+        public static ErrorData ValidateBeforeEnqueueSitePackageExport(Context context, SiteSettings ss)
+        {
+            return Libraries.SitePackages.Utilities.ValidateBeforeEnqueueSitePackageExport(
+                context: context,
+                ss: ss);
+        }
+
+        public static BackgroundJobEnqueueResult EnqueueSitePackageExport(Context context, long siteId)
+        {
+            var jobParameters = SitePackageExportJobParameters.FromContext(context: context);
+            var queueFilePathDefinition = QueueFilePath(jobType: BackgroundJobTypes.SitePackageExport);
+            var backgroundJobId = Enqueue(
+                context: context,
+                siteId: siteId,
+                jobType: BackgroundJobTypes.SitePackageExport,
+                jobParameters: jobParameters.ToJson());
+            if (queueFilePathDefinition.RootPath().IsNullOrEmpty())
+            {
+                return new BackgroundJobEnqueueResult
+                {
+                    BackgroundJobId = backgroundJobId,
+                    Succeeded = false,
+                    FailureMessageDisplayId = queueFilePathDefinition.NotConfiguredDisplayId
+                };
+            }
+            return new BackgroundJobEnqueueResult
+            {
+                BackgroundJobId = backgroundJobId,
+                Succeeded = true
+            };
+        }
+
+        public static bool ShouldQueueSitePackageImport(Context context, SiteSettings ss)
+        {
+            return ShouldQueue(
+                jobType: BackgroundJobTypes.SitePackageImport,
+                canQueueReferenceType: CanQueueSitePackageImportReferenceType(
+                    referenceType: ss?.ReferenceType));
+        }
+
+        private static bool CanQueueSitePackageImportReferenceType(string referenceType)
+        {
+            return referenceType == "Sites";
+        }
+
+        public static ErrorData ValidateBeforeEnqueueSitePackageImport(Context context, SiteSettings ss)
+        {
+            return Libraries.SitePackages.Utilities.ValidateBeforeEnqueueSitePackageImport(
+                context: context,
+                ss: ss);
+        }
+
+        public static BackgroundJobEnqueueResult EnqueueSitePackageImport(Context context, long siteId)
+        {
+            var jobParameters = SitePackageImportJobParameters.FromContext(context: context);
+            var queueFilePathDefinition = QueueFilePath(jobType: BackgroundJobTypes.SitePackageImport);
+            if (queueFilePathDefinition.RootPath().IsNullOrEmpty())
+            {
+                return new BackgroundJobEnqueueResult
+                {
+                    BackgroundJobId = Enqueue(
+                        context: context,
+                        siteId: siteId,
+                        jobType: BackgroundJobTypes.SitePackageImport,
+                        jobParameters: jobParameters.ToJson()),
+                    Succeeded = false,
+                    FailureMessageDisplayId = queueFilePathDefinition.NotConfiguredDisplayId
+                };
+            }
+            var fileBytes = context.PostedFiles.FirstOrDefault()?.Byte();
+            return EnqueueWithFile(
+                context: context,
+                siteId: siteId,
+                jobType: BackgroundJobTypes.SitePackageImport,
+                jobParameters: jobParameters.ToJson(),
+                directory: Directories.BackgroundJobSitePackageImport(),
+                extension: ".json",
+                fileBytes: fileBytes);
+        }
+
         public static string EnqueuedJson(
             Context context,
             long backgroundJobId,
-            bool closeDialog = false)
+            bool closeDialog = false,
+            string clearTarget = null)
         {
             return new ResponseCollection(
                 context: context,
                 id: backgroundJobId)
                     .CloseDialog(_using: closeDialog)
+                    .Html(
+                        target: clearTarget,
+                        value: string.Empty,
+                        _using: clearTarget != null)
                     .Html(
                         target: "#Message",
                         value: EnqueuedMessageHtml(
@@ -976,6 +1129,22 @@ namespace Implem.Pleasanter.Models
         {
             return jobType.IsNullOrEmpty() == false
                 && InputFileJobTypes.Contains(jobType);
+        }
+
+        internal static bool IsNoRerunJobType(string jobType)
+        {
+            return jobType.IsNullOrEmpty() == false
+                && NoRerunJobTypes.Contains(jobType);
+        }
+
+        private static string PreparingFailedDisplayIdOf(string jobType)
+        {
+            return jobType.IsNullOrEmpty() == false
+                && PreparingFailedDisplayIds.TryGetValue(
+                    jobType,
+                    out var displayId)
+                        ? displayId
+                        : PreparingFailedDisplayId;
         }
 
         internal static IEnumerable<string> NoticeExcludedJobTypeValues()
@@ -1768,24 +1937,33 @@ namespace Implem.Pleasanter.Models
                     sysLogType: SysLogModel.SysLogTypes.Info);
                 return;
             }
-            var where = AddTenantScope(
-                where: Rds.BackgroundJobsWhere()
-                    .Status_In(value: new[]
-                    {
-                        BackgroundJobStatus.Running,
-                        BackgroundJobStatus.RunningOverdue
-                    }),
-                scope: scope);
-            if (clusteringEnabled)
-            {
-                where.JobStartedTime(
-                    now.AddSeconds(-timeout),
-                    _operator: "<");
-            }
             var recoverAction = BackgroundJobStatus.Parse(
                 name: Parameters.BackgroundJobs?.RecoverAction);
             if (recoverAction == BackgroundJobStatus.Pending)
             {
+                FailStuckJobs(
+                    context: context,
+                    where: StuckJobsWhere(
+                        scope: scope,
+                        clusteringEnabled: clusteringEnabled,
+                        timeout: timeout,
+                        now: now)
+                            .JobType(
+                                value: NoRerunJobTypes,
+                                multiParamOperator: " or "),
+                    scope: scope,
+                    now: now);
+                var where = StuckJobsWhere(
+                    scope: scope,
+                    clusteringEnabled: clusteringEnabled,
+                    timeout: timeout,
+                    now: now);
+                foreach (var jobType in NoRerunJobTypes)
+                {
+                    where.JobType(
+                        jobType,
+                        _operator: "<>");
+                }
                 Repository.ExecuteNonQuery(
                     context: context,
                     statements: Rds.UpdateBackgroundJobs(
@@ -1808,48 +1986,88 @@ namespace Implem.Pleasanter.Models
             }
             else
             {
-                var errorMessage = SanitizeMessage(
-                    Displays.Get(
-                        id: "BackgroundJobRecoverStuckFailed",
-                        language: Parameters.BackgroundJobs?.FallbackLanguage
-                        ?? Parameters.Service.DefaultLanguage));
-                var targetJobs = new BackgroundJobCollection(
+                FailStuckJobs(
                     context: context,
+                    where: StuckJobsWhere(
+                        scope: scope,
+                        clusteringEnabled: clusteringEnabled,
+                        timeout: timeout,
+                        now: now),
+                    scope: scope,
+                    now: now);
+            }
+        }
+
+        private static Rds.BackgroundJobsWhereCollection StuckJobsWhere(
+            TenantScope scope,
+            bool clusteringEnabled,
+            int timeout,
+            DateTime now)
+        {
+            var where = AddTenantScope(
+                where: Rds.BackgroundJobsWhere()
+                    .Status_In(value: new[]
+                    {
+                        BackgroundJobStatus.Running,
+                        BackgroundJobStatus.RunningOverdue
+                    }),
+                scope: scope);
+            if (clusteringEnabled)
+            {
+                where.JobStartedTime(
+                    now.AddSeconds(-timeout),
+                    _operator: "<");
+            }
+            return where;
+        }
+
+        private static void FailStuckJobs(
+            Context context,
+            Rds.BackgroundJobsWhereCollection where,
+            TenantScope scope,
+            DateTime now)
+        {
+            var errorMessage = SanitizeMessage(
+                Displays.Get(
+                    id: "BackgroundJobRecoverStuckFailed",
+                    language: Parameters.BackgroundJobs?.FallbackLanguage
+                    ?? Parameters.Service.DefaultLanguage));
+            var targetJobs = new BackgroundJobCollection(
+                context: context,
+                where: where,
+                param: AddTenantScopeParam(
+                    param: new SqlParamCollection(),
+                    scope: scope));
+            Repository.ExecuteNonQuery(
+                context: context,
+                statements: Rds.UpdateBackgroundJobs(
                     where: where,
                     param: AddTenantScopeParam(
-                        param: new SqlParamCollection(),
-                        scope: scope));
-                Repository.ExecuteNonQuery(
-                    context: context,
-                    statements: Rds.UpdateBackgroundJobs(
-                        where: where,
-                        param: AddTenantScopeParam(
-                            param: Rds.BackgroundJobsParam()
-                                .Status(BackgroundJobStatus.Failed)
-                                .JobFinishedTime(now)
-                                .ResultMessage(errorMessage),
-                            scope: scope),
-                        addUpdatorParam: false,
-                        addUpdatedTimeParam: false));
-                foreach (var job in targetJobs)
+                        param: Rds.BackgroundJobsParam()
+                            .Status(BackgroundJobStatus.Failed)
+                            .JobFinishedTime(now)
+                            .ResultMessage(errorMessage),
+                        scope: scope),
+                    addUpdatorParam: false,
+                    addUpdatedTimeParam: false));
+            foreach (var job in targetJobs)
+            {
+                if (IsInputFileJobType(jobType: job.JobType))
                 {
-                    if (IsInputFileJobType(jobType: job.JobType))
-                    {
-                        DeleteQueueFile(
-                            context: context,
-                            path: job.File);
-                    }
-                    new SysLogModel(
-                        context: CreateSysLogContext(
-                            context: context,
-                            model: job),
-                        method: nameof(RecoverStuckJobs),
-                        message: $"RecoverStuckJobs: Marked Running job as Failed."
-                            + $" BackgroundJobId={job.BackgroundJobId}"
-                            + $", TenantId={job.TenantId}"
-                            + $", JobStartedTime={job.JobStartedTime:O}",
-                        sysLogType: SysLogModel.SysLogTypes.Info);
+                    DeleteQueueFile(
+                        context: context,
+                        path: job.File);
                 }
+                new SysLogModel(
+                    context: CreateSysLogContext(
+                        context: context,
+                        model: job),
+                    method: nameof(RecoverStuckJobs),
+                    message: $"RecoverStuckJobs: Marked Running job as Failed."
+                        + $" BackgroundJobId={job.BackgroundJobId}"
+                        + $", TenantId={job.TenantId}"
+                        + $", JobStartedTime={job.JobStartedTime:O}",
+                    sysLogType: SysLogModel.SysLogTypes.Info);
             }
         }
 
@@ -1997,7 +2215,7 @@ namespace Implem.Pleasanter.Models
                 var now = DateTime.UtcNow;
                 var message = SanitizeMessage(
                     Displays.Get(
-                        id: PreparingFailedDisplayId,
+                        id: PreparingFailedDisplayIdOf(jobType: job.JobType),
                         language: ResolveLanguage(
                             language: GetJobLanguage(model: job))));
                 var count = Repository.ExecuteNonQuery(

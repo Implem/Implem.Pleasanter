@@ -232,7 +232,7 @@ namespace Implem.Pleasanter.Libraries.DataSources
                         .DeptId(
                             sub: Rds.SelectDepts(
                                 column: Rds.DeptsColumn().DeptId(),
-                                where: Rds.DeptsWhere().DeptCode(deptCode)),
+                                where: Rds.DeptsWhere().TenantId(tenantId).DeptCode(deptCode)),
                             _using: deptSettings)
                         .Body(
                             attributes[nameof(UserModel.Body)],
@@ -275,7 +275,7 @@ namespace Implem.Pleasanter.Libraries.DataSources
                         .TenantId(tenantId)
                         .DeptCode(deptCode)
                         .DeptName(deptName),
-                    where: Rds.DeptsWhere().DeptCode(deptCode)));
+                    where: Rds.DeptsWhere().TenantId(tenantId).DeptCode(deptCode)));
             }
             var param = Rds.UsersParam()
                 .TenantId(tenantId)
@@ -302,7 +302,7 @@ namespace Implem.Pleasanter.Libraries.DataSources
                 .DeptId(
                     sub: Rds.SelectDepts(
                         column: Rds.DeptsColumn().DeptId(),
-                        where: Rds.DeptsWhere().DeptCode(deptCode)),
+                        where: Rds.DeptsWhere().TenantId(tenantId).DeptCode(deptCode)),
                     _using: deptSettings)
                 .DeptId(0, _using: isEmptyDeptCode)
                 .Birthday(

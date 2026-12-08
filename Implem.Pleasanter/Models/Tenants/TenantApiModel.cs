@@ -38,6 +38,8 @@ namespace Implem.Pleasanter.Models
         public DateTime? DeleteRequestTime { get; set; }
         public int? FormCount { get; set; }
         public DateTime? FormCountDate { get; set; }
+        public bool? EnableSecondaryAuthentication { get; set; }
+        public long? TotalRecordCount { get; set; }
         public string Comments { get; set; }
         public int? Creator { get; set; }
         public int? Updator { get; set; }
@@ -84,6 +86,8 @@ namespace Implem.Pleasanter.Models
                 case "DeleteRequestTime": return DeleteRequestTime;
                 case "FormCount": return FormCount;
                 case "FormCountDate": return FormCountDate;
+                case "EnableSecondaryAuthentication": return EnableSecondaryAuthentication;
+                case "TotalRecordCount": return TotalRecordCount;
                 case "Comments": return Comments;
                 case "Creator": return Creator;
                 case "Updator": return Updator;

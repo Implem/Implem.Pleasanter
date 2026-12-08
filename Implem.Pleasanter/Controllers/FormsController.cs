@@ -55,6 +55,22 @@ namespace Implem.Pleasanter.Controllers
             var model = new ItemModel(context: context, referenceId: id);
             var siteModel = model.GetSite(context: context);
             var ss = siteModel.SiteSettings;
+            if (context.Ajax && HtmlGuides.IsDisplayControl(context: context))
+            {
+                if (!IsFormAvailable(context, ss))
+                {
+                    return Content(InvalidRequestJson(context, log));
+                }
+                model.SetSite(
+                    context: context,
+                    siteOnly: true,
+                    initSiteSettings: true);
+                var json = HtmlGuides.GuideJson(
+                    context: context,
+                    ss: model.Site.SiteSettings);
+                log.Finish(context: context, responseSize: json.Length);
+                return Content(json);
+            }
             if (!IsFormAvailable(context, ss))
             {
                 var htmlUnavailable = model.FormUnavailable(context: context);

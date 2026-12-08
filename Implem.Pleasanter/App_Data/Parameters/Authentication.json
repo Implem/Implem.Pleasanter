@@ -3,6 +3,7 @@
     "DsProvider": null,
     "ServiceId": null,
     "ExtensionUrl": null,
+    "ExtensionSecondaryAuthenticationUrl": null,
     "RejectUnregisteredUser": false,
     "PasskeyParameters": {
         "Enabled": false,

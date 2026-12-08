@@ -4,8 +4,10 @@ using Implem.Libraries.Utilities;
 using Implem.Pleasanter.Interfaces;
 using Implem.Pleasanter.Libraries.DataSources;
 using Implem.Pleasanter.Libraries.DataTypes;
+using Implem.Pleasanter.Libraries.General;
 using Implem.Pleasanter.Libraries.Html;
 using Implem.Pleasanter.Libraries.HtmlParts;
+using Implem.Pleasanter.Libraries.Models;
 using Implem.Pleasanter.Libraries.Requests;
 using Implem.Pleasanter.Libraries.Responses;
 using Implem.Pleasanter.Libraries.Security;
@@ -53,36 +55,14 @@ namespace Implem.Pleasanter.Libraries.SitePackages
             SiteSettings ss,
             SitePackageApiModel apiData = null)
         {
-            var includeData = Parameters.SitePackage.IncludeDataOnImport != OptionTypes.Disabled
-                && (apiData?.SelectedSites.Any(site => site.IncludeData == true)
-                    ?? context.Forms.Bool("IncludeData"));
-            var includeSitePermission = Parameters.SitePackage.IncludeSitePermissionOnImport != OptionTypes.Disabled
-                && (apiData?.IncludeSitePermission
-                    ?? context.Forms.Bool("IncludeSitePermission"));
-            var includeRecordPermission = Parameters.SitePackage.IncludeRecordPermissionOnImport != OptionTypes.Disabled
-                && (apiData?.IncludeRecordPermission
-                    ?? context.Forms.Bool("IncludeRecordPermission"));
-            var includeColumnPermission = Parameters.SitePackage.IncludeColumnPermissionOnImport != OptionTypes.Disabled
-                && (apiData?.IncludeColumnPermission
-                    ?? context.Forms.Bool("IncludeColumnPermission"));
-            var includeNotifications = Parameters.SitePackage.IncludeNotificationsOnImport != OptionTypes.Disabled
-                && (apiData?.IncludeNotifications
-                    ?? context.Forms.Bool("IncludeNotifications"));
-            var includeReminders = Parameters.SitePackage.IncludeRemindersOnImport != OptionTypes.Disabled
-                && (apiData?.IncludeReminders
-                    ?? context.Forms.Bool("IncludeReminders"));
-            if (ss.SiteId == 0)
-            {
-                context.SetPermissionType(
-                    ss: ss,
-                    type: context.SiteTopPermission());
-            }
-            if (!Parameters.SitePackage.Import
-                || !context.CanManageSite(ss: ss))
-            {
-                return Messages.ResponseInvalidRequest(context: context).ToJson();
-            }
-            if (includeData && context.ContractSettings.Import == false)
+            var options = SitePackageImportOptions.Get(
+                context: context,
+                apiData: apiData);
+            var invalid = ValidateImportAcceptance(
+                context: context,
+                ss: ss,
+                includeData: options.IncludeData);
+            if (invalid.Type != Error.Types.None)
             {
                 return Messages.ResponseInvalidRequest(context: context).ToJson();
             }
@@ -103,12 +83,12 @@ namespace Implem.Pleasanter.Libraries.SitePackages
                     ss: ss,
                     sitePackage: sitePackage,
                     apiData: apiData,
-                    includeData: includeData,
-                    includeSitePermission: includeSitePermission,
-                    includeRecordPermission: includeRecordPermission,
-                    includeColumnPermission: includeColumnPermission,
-                    includeNotifications: includeNotifications,
-                    includeReminders: includeReminders);
+                    includeData: options.IncludeData,
+                    includeSitePermission: options.IncludeSitePermission,
+                    includeRecordPermission: options.IncludeRecordPermission,
+                    includeColumnPermission: options.IncludeColumnPermission,
+                    includeNotifications: options.IncludeNotifications,
+                    includeReminders: options.IncludeReminders);
             }
             catch(Exception e)
             {
@@ -119,7 +99,152 @@ namespace Implem.Pleasanter.Libraries.SitePackages
             }
         }
 
+        public static ErrorData ValidateBeforeEnqueueSitePackageImport(
+            Context context,
+            SiteSettings ss)
+        {
+            var options = SitePackageImportOptions.Get(context: context);
+            var invalid = ValidateImportAcceptance(
+                context: context,
+                ss: ss,
+                includeData: options.IncludeData);
+            if (invalid.Type != Error.Types.None)
+            {
+                return invalid;
+            }
+            var sitePackage = GetSitePackageFromBytes(
+                buffer: context.PostedFiles?.FirstOrDefault()?.Byte());
+            if (sitePackage == null
+                || HasImportableStructure(
+                    sitePackage: sitePackage,
+                    includeData: options.IncludeData) == false)
+            {
+                return new ErrorData(type: Error.Types.FailedReadFile);
+            }
+            return ValidateImportLimits(
+                context: context,
+                sitePackage: sitePackage,
+                includeData: options.IncludeData);
+        }
+
+        internal static bool HasImportableStructure(
+            SitePackage sitePackage,
+            bool includeData)
+        {
+            var convertors = sitePackage.HeaderInfo?.Convertors;
+            if (convertors == null
+                || convertors.Any(static o => o == null)
+                || sitePackage.Sites == null
+                || sitePackage.Sites.Any(static o => o == null)
+                || sitePackage.Permissions == null
+                || sitePackage.Permissions.Any(static o => o == null))
+            {
+                return false;
+            }
+            foreach (var conv in convertors)
+            {
+                if (sitePackage.Sites
+                    .FirstOrDefault(o => o.SiteId == conv.SiteId)
+                        ?.SiteSettings == null)
+                {
+                    return false;
+                }
+                var packagePermissionModel = sitePackage.Permissions
+                    .FirstOrDefault(o => o.SiteId == conv.SiteId);
+                if (packagePermissionModel != null
+                    && (packagePermissionModel.Permissions == null
+                        || packagePermissionModel.Permissions.Any(static o => o == null)))
+                {
+                    return false;
+                }
+            }
+            if (includeData == false)
+            {
+                return true;
+            }
+            return sitePackage.Data != null
+                && sitePackage.Data.All(static o => o != null
+                    && o.Body != null
+                    && o.Body.All(static p => p != null)
+                    && o.Header != null
+                    && o.Header.All(static p => p != null));
+        }
+
         public static string ImportSitePackage(
+            Context context,
+            SiteSettings ss,
+            SitePackage sitePackage,
+            SitePackageApiModel apiData = null,
+            bool includeData = true,
+            bool includeSitePermission = true,
+            bool includeRecordPermission = true,
+            bool includeColumnPermission = true,
+            bool includeNotifications = true,
+            bool includeReminders = true)
+        {
+            var resultData = ImportSitePackageCore(
+                context: context,
+                ss: ss,
+                sitePackage: sitePackage,
+                apiData: apiData,
+                includeData: includeData,
+                includeSitePermission: includeSitePermission,
+                includeRecordPermission: includeRecordPermission,
+                includeColumnPermission: includeColumnPermission,
+                includeNotifications: includeNotifications,
+                includeReminders: includeReminders);
+            switch (resultData.ErrorData?.Type)
+            {
+                case null:
+                case Error.Types.None:
+                    break;
+                case Error.Types.SitesLimit:
+                    return Messages.ResponseSitesLimit(context: context).ToJson();
+                case Error.Types.ImportMax:
+                    return Messages.ResponseImportMax(
+                        context: context,
+                        data: Parameters.General.ImportMax.ToString())
+                            .ToJson();
+                case Error.Types.ItemsLimit:
+                    return Messages.ResponseItemsLimit(
+                        context: context,
+                        data: Parameters.General.ImportMax.ToString())
+                            .ToJson();
+                default:
+                    return Messages.ResponseInvalidRequest(context: context).ToJson();
+            }
+            if (apiData == null)
+            {
+                SessionUtilities.Set(
+                    context: context,
+                    message: Messages.SitePackageImported(
+                        context: context,
+                        data: new string[]
+                        {
+                            resultData.SiteCount.ToString(),
+                            resultData.DataCount.ToString()
+                        }));
+                return new ResponseCollection(context: context)
+                    .Href(url: Locations.ItemIndex(
+                        context: context,
+                        id: ss.SiteId))
+                    .ToJson();
+            }
+            else
+            {
+                return sitePackage.HeaderInfo.Convertors
+                    .Select(o => new
+                    {
+                        OldSiteId = o.SiteId,
+                        NewSiteId = o.SavedSiteId,
+                        ReferenceType = o.ReferenceType,
+                        Title = o.SiteTitle
+                    })
+                    .ToJson();
+            }
+        }
+
+        public static SitePackageImportResultData ImportSitePackageCore(
             Context context,
             SiteSettings ss,
             SitePackage sitePackage,
@@ -137,37 +262,21 @@ namespace Implem.Pleasanter.Libraries.SitePackages
             {
                 if (sitePackage == null)
                 {
-                    return Messages.ResponseInvalidRequest(context: context).ToJson();
+                    return new SitePackageImportResultData
+                    {
+                        ErrorData = new ErrorData(type: Error.Types.InvalidRequest)
+                    };
                 }
-                if (context.ContractSettings.SitesLimit(
+                var invalid = ValidateImportLimits(
                     context: context,
-                    number: sitePackage.Sites.Count()))
+                    sitePackage: sitePackage,
+                    includeData: includeData);
+                if (invalid.Type != Error.Types.None)
                 {
-                    return Messages.ResponseSitesLimit(context: context).ToJson();
-                }
-                if (includeData)
-                {
-                    if (Parameters.General.ImportMax > 0
-                        && Parameters.General.ImportMax < sitePackage.Data
-                            .SelectMany(o => o.Body)
-                            .Count())
+                    return new SitePackageImportResultData
                     {
-                        return Messages.ResponseImportMax(
-                            context: context,
-                            data: Parameters.General.ImportMax.ToString())
-                                .ToJson();
-                    }
-                    if (sitePackage.Data.Any(o => o.Header.Any(p =>
-                        context.ContractSettings.ItemsLimit(
-                            context: context,
-                            siteId: p.SiteId,
-                            number: o.Body.Count()))))
-                    {
-                        return Messages.ResponseItemsLimit(
-                            context: context,
-                            data: Parameters.General.ImportMax.ToString())
-                                .ToJson();
-                    }
+                        ErrorData = invalid
+                    };
                 }
                 sitePackage.ConvertInheritPermissionInNotIncluded();
                 sitePackage.HeaderInfo.SavedBaseSiteId = apiData?.TargetSiteId
@@ -461,40 +570,75 @@ namespace Implem.Pleasanter.Libraries.SitePackages
                         tenantId: context.TenantId,
                         type: StatusUtilities.Types.UsersUpdated));
                 SiteInfo.Refresh(context: context);
-                if (apiData == null)
+                return new SitePackageImportResultData
                 {
-                    SessionUtilities.Set(
-                        context: context,
-                        message: Messages.SitePackageImported(
-                            context: context,
-                            data: new string[]
-                            {
-                                sitePackage.HeaderInfo.Convertors.Count().ToString(),
-                                dataCount.ToString()
-                            }));
-                    return new ResponseCollection(context: context)
-                        .Href(url: Locations.ItemIndex(
-                            context: context,
-                            id: ss.SiteId))
-                        .ToJson();
-                }
-                else
-                {
-                    return sitePackage.HeaderInfo.Convertors
-                        .Select(o => new
-                        {
-                            OldSiteId = o.SiteId,
-                            NewSiteId = o.SavedSiteId,
-                            ReferenceType = o.ReferenceType,
-                            Title = o.SiteTitle
-                        })
-                        .ToJson();
-                }
+                    SiteCount = sitePackage.HeaderInfo.Convertors.Count(),
+                    DataCount = dataCount
+                };
             }
             finally
             {
                 context.ServerScriptDisabled = originalServerScriptDisabled;
             }
+        }
+
+        public static ErrorData ValidateImportAcceptance(
+            Context context,
+            SiteSettings ss,
+            bool includeData)
+        {
+            if (ss.SiteId == 0)
+            {
+                context.SetPermissionType(
+                    ss: ss,
+                    type: context.SiteTopPermission());
+            }
+            if (!Parameters.SitePackage.Import
+                || !context.CanManageSite(ss: ss))
+            {
+                return new ErrorData(type: Error.Types.InvalidRequest);
+            }
+            if (includeData && context.ContractSettings.Import == false)
+            {
+                return new ErrorData(type: Error.Types.InvalidRequest);
+            }
+            return new ErrorData(type: Error.Types.None);
+        }
+
+        public static ErrorData ValidateImportLimits(
+            Context context,
+            SitePackage sitePackage,
+            bool includeData)
+        {
+            if (context.ContractSettings.SitesLimit(
+                context: context,
+                number: sitePackage.Sites.Count()))
+            {
+                return new ErrorData(type: Error.Types.SitesLimit);
+            }
+            if (includeData)
+            {
+                if (Parameters.General.ImportMax > 0
+                    && Parameters.General.ImportMax < sitePackage.Data
+                        .SelectMany(o => o.Body)
+                        .Count())
+                {
+                    return new ErrorData(
+                        type: Error.Types.ImportMax,
+                        data: Parameters.General.ImportMax.ToString());
+                }
+                if (sitePackage.Data.Any(o => o.Header.Any(p =>
+                    context.ContractSettings.ItemsLimit(
+                        context: context,
+                        siteId: p.SiteId,
+                        number: o.Body.Count()))))
+                {
+                    return new ErrorData(
+                        type: Error.Types.ItemsLimit,
+                        data: Parameters.General.ImportMax.ToString());
+                }
+            }
+            return new ErrorData(type: Error.Types.None);
         }
 
         private static bool ConvertScriptDataId(
@@ -551,7 +695,12 @@ namespace Implem.Pleasanter.Libraries.SitePackages
 
         public static SitePackage GetSitePackageFromPostedFile(Context context)
         {
-            var buffer = context.PostedFiles.FirstOrDefault()?.Byte();
+            return GetSitePackageFromBytes(
+                buffer: context.PostedFiles.FirstOrDefault()?.Byte());
+        }
+
+        public static SitePackage GetSitePackageFromBytes(byte[] buffer)
+        {
             if (buffer == null) return null;
             using (var ms = new System.IO.MemoryStream(buffer, false))
             using (var sr = new System.IO.StreamReader(ms, Encoding.UTF8))
@@ -950,6 +1099,13 @@ namespace Implem.Pleasanter.Libraries.SitePackages
                             .AsEnumerable();
             dataRaws.ForEach(dataRow =>
             {
+                if (Permissions.Can(
+                    context: context,
+                    siteId: dataRow.Long("SiteId"),
+                    type: Permissions.Types.ManageSite) == false)
+                {
+                    return;
+                }
                 var name = new string('-', (depts + 1) * 2) + "> " + $"[ {dataRow.String("Title")} ]";
                 listItemCollection.Add(
                     dataRow.String("SiteId") + (Parameters.SitePackage.IncludeDataOnExport == OptionTypes.On
@@ -970,32 +1126,32 @@ namespace Implem.Pleasanter.Libraries.SitePackages
             return listItemCollection;
         }
 
-        public static ResponseFile ExportSitePackage(Context context, SiteSettings ss)
+        public static SitePackageExportResultData ExportSitePackageCore(Context context, SiteSettings ss)
         {
             var originalServerScriptDisabled = context.ServerScriptDisabled;
             context.ServerScriptDisabled = true;
             try
             {
-                var sitePackage = GetSitePackage(
+                var resultData = GetSitePackageCore(
                     context: context,
                     ss: ss);
-                if (sitePackage == null)
+                if (resultData.HasError())
                 {
-                    return null;
+                    return resultData;
                 }
                 var useIndentOption = Parameters.SitePackage.UseIndentOptionOnExport != OptionTypes.Disabled
                     && context.Forms.Bool("UseIndentOption");
-                var file = new ResponseFile(
-                    fileContent: sitePackage.RecordingJson(
+                resultData.ResponseFile = new ResponseFile(
+                    fileContent: resultData.SitePackage.RecordingJson(
                         context: context,
                         formatting: useIndentOption
                             ? Formatting.Indented
                             : Formatting.None),
                     fileDownloadName: ExportUtilities.FileName(
                         context: context,
-                        sitePackage.Sites.FirstOrDefault()?.Title,
+                        resultData.SitePackage.Sites.FirstOrDefault()?.Title,
                         extension: "json"));
-                return file;
+                return resultData;
             }
             finally
             {
@@ -1003,12 +1159,47 @@ namespace Implem.Pleasanter.Libraries.SitePackages
             }
         }
 
-        public static SitePackage GetSitePackage(Context context, SiteSettings ss, SitePackageApiModel apiData = null)
+        public static ResponseFile ExportSitePackage(Context context, SiteSettings ss)
         {
-            if (!Parameters.SitePackage.Export
-                || !context.CanManageSite(ss: ss))
+            return ExportSitePackageCore(
+                context: context,
+                ss: ss).ResponseFile;
+        }
+
+        internal static List<SelectedSite> SelectedSites(Context context)
+        {
+            var sites = new List<SelectedSite>();
+            string sitePackagesSelectableAll = Regex.Replace(
+                context.Forms.Data("SitePackagesSelectableAll"),
+                @"[^0-9-,(true|false)]", "");
+            sitePackagesSelectableAll.Split(',')
+                .ForEach(e =>
+                    sites.Add(new SelectedSite()
+                    {
+                        SiteId = e.Split_1st('-').ToLong(),
+                        IncludeData = e.Split_2nd('-').ToBool()
+                    }));
+            return sites;
+        }
+
+        public static SitePackageExportResultData GetSitePackageCore(
+            Context context,
+            SiteSettings ss,
+            SitePackageApiModel apiData = null)
+        {
+            if (!Parameters.SitePackage.Export)
             {
-                return null;
+                return new SitePackageExportResultData
+                {
+                    ErrorData = new ErrorData(type: Error.Types.InvalidRequest)
+                };
+            }
+            if (!context.CanManageSite(ss: ss))
+            {
+                return new SitePackageExportResultData
+                {
+                    ErrorData = new ErrorData(type: Error.Types.HasNotPermission)
+                };
             }
             var includeSitePermission = Parameters.SitePackage.IncludeSitePermissionOnExport != OptionTypes.Disabled
                 && (apiData?.IncludeSitePermission
@@ -1028,27 +1219,33 @@ namespace Implem.Pleasanter.Libraries.SitePackages
             var sites = new List<SelectedSite>();
             if (apiData == null)
             {
-                string sitePackagesSelectableAll = Regex.Replace(
-                    context.Forms.Data("SitePackagesSelectableAll"),
-                    @"[^0-9-,(true|false)]", "");
-                sitePackagesSelectableAll.Split(',')
-                    .ForEach(e =>
-                        sites.Add(new SelectedSite()
-                        {
-                            SiteId = e.Split_1st('-').ToLong(),
-                            IncludeData = e.Split_2nd('-').ToBool()
-                        }));
+                sites = SelectedSites(context: context);
             }
             else
             {
                 sites = apiData?.SelectedSites;
             }
+            if (HasSiteWithoutManageSitePermission(
+                context: context,
+                siteIds: sites.Select(static o => o.SiteId)))
+            {
+                return new SitePackageExportResultData
+                {
+                    ErrorData = new ErrorData(type: Error.Types.HasNotPermission)
+                };
+            }
             if (ExceededExportLimit(
                 context: context,
                 sites: sites))
             {
-                return null;
+                return new SitePackageExportResultData
+                {
+                    ErrorData = new ErrorData(
+                        type: Error.Types.TooManyCases,
+                        data: Parameters.SitePackage.ExportLimit.ToString())
+                };
             }
+            var downgradedSiteCount = 0;
             foreach (var site in sites)
             {
                 var currentSs = ss.SiteId == site.SiteId
@@ -1058,19 +1255,74 @@ namespace Implem.Pleasanter.Libraries.SitePackages
                         siteId: site.SiteId);
                 if (site.IncludeData
                     && (context.ContractSettings.Export == false
-                        || !context.CanExport(ss: currentSs)))
+                        || context.CanExport(ss: currentSs, site: true) == false))
                 {
                     site.IncludeData = false;
+                    downgradedSiteCount++;
                 }
             }
-            return new SitePackage(
+            return new SitePackageExportResultData
+            {
+                SitePackage = new SitePackage(
+                    context: context,
+                    siteList: sites,
+                    includeSitePermission: includeSitePermission,
+                    includeRecordPermission: includeRecordPermission,
+                    includeColumnPermission: includeColumnPermission,
+                    includeNotifications: includeNotifications,
+                    includeReminders: includeReminders),
+                IncludeDataSiteCount = sites.Count(static o => o.IncludeData),
+                DowngradedSiteCount = downgradedSiteCount
+            };
+        }
+
+        public static ErrorData ValidateBeforeEnqueueSitePackageExport(
+            Context context,
+            SiteSettings ss)
+        {
+            if (!Parameters.SitePackage.Export
+                || !context.CanManageSite(ss: ss))
+            {
+                return new ErrorData(type: Error.Types.InvalidRequest);
+            }
+            var sites = SelectedSites(context: context);
+            if (!sites.Any(static o => o.SiteId > 0))
+            {
+                return new ErrorData(type: Error.Types.SelectTargets);
+            }
+            if (HasSiteWithoutManageSitePermission(
                 context: context,
-                siteList: sites,
-                includeSitePermission: includeSitePermission,
-                includeRecordPermission: includeRecordPermission,
-                includeColumnPermission: includeColumnPermission,
-                includeNotifications: includeNotifications,
-                includeReminders: includeReminders);
+                siteIds: sites.Select(static o => o.SiteId)))
+            {
+                return new ErrorData(type: Error.Types.HasNotPermission);
+            }
+            if (ExceededExportLimit(
+                context: context,
+                sites: sites))
+            {
+                return new ErrorData(
+                    type: Error.Types.TooManyCases,
+                    data: Parameters.SitePackage.ExportLimit.ToString());
+            }
+            return new ErrorData(type: Error.Types.None);
+        }
+
+        public static SitePackage GetSitePackage(Context context, SiteSettings ss, SitePackageApiModel apiData = null)
+        {
+            return GetSitePackageCore(
+                context: context,
+                ss: ss,
+                apiData: apiData).SitePackage;
+        }
+
+        private static bool HasSiteWithoutManageSitePermission(
+            Context context,
+            IEnumerable<long> siteIds)
+        {
+            return siteIds.Any(siteId => Permissions.Can(
+                context: context,
+                siteId: siteId,
+                type: Permissions.Types.ManageSite) == false);
         }
 
         public static bool ExceededExportLimit(Context context, List<SelectedSite> sites)

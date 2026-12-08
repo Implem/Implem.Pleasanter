@@ -179,6 +179,22 @@ namespace Implem.Libraries.Utilities
             return fileName.IndexOfAny(Path.GetInvalidFileNameChars()) < 0;
         }
 
+        public static string NormalizeFileName(string fileName)
+        {
+            if (string.IsNullOrEmpty(fileName))
+            {
+                return fileName;
+            }
+            try
+            {
+                return fileName.Normalize(NormalizationForm.FormC);
+            }
+            catch (ArgumentException)
+            {
+                return fileName;
+            }
+        }
+
         public static void DeleteDirectory(
             string path, string searchPattern = "", bool recursive = true)
         {

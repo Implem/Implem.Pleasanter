@@ -3,6 +3,7 @@ using Implem.Libraries.DataSources.SqlServer;
 using Implem.Libraries.Utilities;
 using Implem.Pleasanter.Libraries.DataTypes;
 using Implem.Pleasanter.Libraries.Requests;
+using Implem.Pleasanter.Libraries.Security;
 using Implem.Pleasanter.Libraries.Settings;
 using Implem.Pleasanter.Models;
 using System;
@@ -21,6 +22,14 @@ namespace Implem.Pleasanter.Libraries.DataSources
             string loginId,
             string password,
             UserModel userModel)
+        {
+            throw new NotImplementedException();
+        }
+
+        public static ExtensionSecondaryAuthenticationResults SecondaryAuthentication(
+            Context context,
+            UserModel userModel,
+            string secondaryAuthenticationCode)
         {
             throw new NotImplementedException();
         }

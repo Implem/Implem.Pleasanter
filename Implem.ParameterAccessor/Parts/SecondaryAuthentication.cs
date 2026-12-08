@@ -21,5 +21,6 @@
         public string AuthenticationCodeCharacterType;
         public int? AuthenticationCodeLength;
         public int? AuthenticationCodeExpirationPeriod;
+        public bool PerTenant;
     }
 }

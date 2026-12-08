@@ -294,6 +294,7 @@ namespace Implem.Pleasanter.Libraries.SitePackages
             {
                 ss.Notifications?.Clear();
                 ss.Processes?.ForEach(p => p.Notifications?.Clear());
+                ss.ClearProcessNotificationMode();
             }
             if (!includeReminders)
             {

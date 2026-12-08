@@ -17,7 +17,7 @@ public bool GetProcessMatchConditions(
     return Matched(
         context: context,
         ss: ss,
-        view: process.View)
+        view: process.View ?? new View())
            && (process.CurrentStatus == -1
                 || Status.Value == process.CurrentStatus);
 }

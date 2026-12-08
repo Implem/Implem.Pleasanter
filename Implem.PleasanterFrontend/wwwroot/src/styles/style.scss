@@ -1737,6 +1737,15 @@ body {
     background-color: var(--warning-color);
 }
 
+/* #Application > #RecordLimitAlert */
+#RecordLimitAlert {
+    display: block;
+    min-height: 32px;
+    padding: 5px;
+    color: #000;
+    background-color: var(--commonColor05);
+}
+
 /* #Application > #CopyToClipboards */
 #CopyToClipboards {
     position: absolute;

@@ -236,8 +236,10 @@
                 class="set-today"
                 on:click={() => {
                     onSetDateValue();
-                }}><span class="material-symbols-sharp is-fill">schedule</span></button
+                }}
             >
+                <span class="material-symbols-sharp is-fill">schedule</span>
+            </button>
         </div>
         {#if errorMessage && model !== undefined}
             <p class="error">{errorMessage}</p>

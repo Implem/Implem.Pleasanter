@@ -1,0 +1,19 @@
+﻿{
+    "Id": "Tenants_EnableSecondaryAuthentication",
+    "ModelName": "Tenant",
+    "TableName": "Tenants",
+    "Label": "テナント",
+    "ColumnName": "EnableSecondaryAuthentication",
+    "LabelText": "2段階認証の有効化",
+    "No": "194",
+    "History": "194",
+    "TypeName": "bit",
+    "Default": "0",
+    "LabelText_en": "Enable Secondary Authentication",
+    "LabelText_zh": "启用辅助身份验证",
+    "LabelText_zh_tw": "啟用輔助身份驗證",
+    "LabelText_de": "Sekundäre Authentifizierung aktivieren",
+    "LabelText_ko": "2차 인증 활성화",
+    "LabelText_es": "Habilitar autenticación secundaria",
+    "LabelText_vn": "Bật xác thực phụ"
+}

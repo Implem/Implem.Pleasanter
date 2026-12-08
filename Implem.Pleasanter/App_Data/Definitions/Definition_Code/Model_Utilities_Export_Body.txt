@@ -90,7 +90,8 @@ public static string ExportAndMailNotify(Context context, SiteSettings ss)
             context: context,
             title: ss.Title,
             name: export.Name,
-            extension: export.Type.ToString());
+            extension: export.Type.ToString(),
+            maxLength: 1024);
         try
         {
             var content = ExportUtilities.Export(

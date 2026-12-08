@@ -1047,6 +1047,15 @@ public string EditorJson(Context context)
     SetSite(
         context: context,
         initSiteSettings: true);
+    if (HtmlGuides.IsDisplayControl(context: context)
+        && ReferenceType is "Issues" or "Results" or "Wikis"
+        && context.CanRead(ss: Site.SiteSettings)
+        && !Site.SiteSettings.GetNoDisplayIfReadOnly(context: context))
+    {
+        return HtmlGuides.GuideJson(
+            context: context,
+            ss: Site.SiteSettings);
+    }
     switch (ReferenceType)
     {
         case "Sites":
@@ -1125,12 +1134,19 @@ public string ImportSitePackage(Context context)
         context: context,
         initSiteSettings: true,
         setSiteIntegration: true);
-    switch (Site.ReferenceType)
+    return ImportSitePackage(
+        context: context,
+        ss: Site.SiteSettings);
+}
+
+public string ImportSitePackage(Context context, SiteSettings ss)
+{
+    switch (ss.ReferenceType)
     {
         case "Sites":
             return Libraries.SitePackages.Utilities.ImportSitePackage(
                 context: context,
-                ss: Site.SiteSettings);
+                ss: ss);
         case "Issues":
         case "Results":
         case "Wikis":
@@ -1172,19 +1188,26 @@ public ResponseFile ExportSitePackage(Context context)
         context: context,
         initSiteSettings: true,
         setSiteIntegration: true);
-    switch (Site.ReferenceType)
+    return ExportSitePackage(
+        context: context,
+        ss: Site.SiteSettings);
+}
+
+public ResponseFile ExportSitePackage(Context context, SiteSettings ss)
+{
+    switch (ss.ReferenceType)
     {
         case "Sites":
             return Libraries.SitePackages.Utilities.ExportSitePackage(
                 context: context,
-                ss: Site.SiteSettings);
+                ss: ss);
         case "Issues":
         case "Results":
         case "Wikis":
         case "Dashboards":
             return Libraries.SitePackages.Utilities.ExportSitePackage(
                 context: context,
-                ss: Site.SiteSettings);
+                ss: ss);
         default:
             return null;
     }

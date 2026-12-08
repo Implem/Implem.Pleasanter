@@ -1996,14 +1996,19 @@ namespace Implem.Pleasanter.Libraries.Settings
                                     where.Bool(column, true);
                                     break;
                                 case Types.CsNumeric:
-                                    if (column.Nullable == true)
                                     {
-                                        where.AddRange(CsNumericColumnsWhereNull(
-                                            column: column,
-                                            param: "\t".ToSingleList(),
-                                            negative: true));
+                                        var hasChoicesWithoutZero = column.HasChoices()
+                                            && column.ChoiceHash?.ContainsKey("0") != true;
+                                        if (column.Nullable == true
+                                            || hasChoicesWithoutZero)
+                                        {
+                                            where.AddRange(CsNumericColumnsWhereNull(
+                                                column: column,
+                                                param: "\t".ToSingleList(),
+                                                negative: true));
+                                        }
+                                        break;
                                     }
-                                    break;
                                 case Types.CsDateTime:
                                     where.Add(CsDateTimeColumnsWhereNull(
                                         column: column,
@@ -2750,7 +2755,8 @@ namespace Implem.Pleasanter.Libraries.Settings
             {
                 if (negative)
                 {
-                    var param = value.Deserialize<List<string>>();
+                    var param = value.Deserialize<List<string>>()
+                        ?? value.ToSingleList();
                     where.Or(or: new SqlWhereCollection()
                         .Add(and: collection)
                         .Add(

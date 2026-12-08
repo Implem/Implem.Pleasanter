@@ -121,7 +121,7 @@ namespace Implem.Pleasanter.Libraries.Requests
                     id: processId);
                 if (process != null)
                 {
-                    view.MergeViewFilters(view: process.View);
+                    view.MergeViewFilters(view: process.View ?? new View());
                     switch (process.CurrentStatus)
                     {
                         case -1:

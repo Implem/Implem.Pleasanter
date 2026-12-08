@@ -187,8 +187,8 @@
                                 <div class="handler"><span class="material-symbols-sharp">drag_indicator</span></div>
                             {/if}
                             <span class="label">{data.LabelText}</span>
-                            <span class="count"
-                                >{$editorColumnHash[getTabId(data.Id)].filter(name => name !== 'Comments').length || 0}
+                            <span class="count">
+                                {$editorColumnHash[getTabId(data.Id)].filter(name => name !== 'Comments').length || 0}
                             </span>
                             <div class="setting"><span class="material-symbols-sharp is-fill">settings</span></div>
                         </div>

@@ -1,0 +1,23 @@
+﻿{
+    "Id": "Tenants_TotalRecordCount",
+    "ModelName": "Tenant",
+    "TableName": "Tenants",
+    "Label": "テナント",
+    "ColumnName": "TotalRecordCount",
+    "LabelText": "総レコード数",
+    "No": "195",
+    "History": "195",
+    "TypeName": "bigint",
+    "Default": "0",
+    "ReadAccessControl": "ManageService",
+    "CreateAccessControl": "ManageService",
+    "UpdateAccessControl": "ManageService",
+    "NotForm": "1",
+    "LabelText_en": "Total record count",
+    "LabelText_zh": "记录总数",
+    "LabelText_zh_tw": "記錄總數",
+    "LabelText_de": "Gesamtanzahl der Datensätze",
+    "LabelText_ko": "총 레코드 수",
+    "LabelText_es": "Número total de registros",
+    "LabelText_vn": "Tổng số bản ghi"
+}

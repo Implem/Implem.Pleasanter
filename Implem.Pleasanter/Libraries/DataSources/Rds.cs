@@ -1800,6 +1800,8 @@ namespace Implem.Pleasanter.Libraries.DataSources
                         case "DeleteRequestTime": return "\"DeleteRequestTime\"";
                         case "FormCount": return "\"FormCount\"";
                         case "FormCountDate": return "\"FormCountDate\"";
+                        case "EnableSecondaryAuthentication": return "\"EnableSecondaryAuthentication\"";
+                        case "TotalRecordCount": return "\"TotalRecordCount\"";
                         case "Comments": return "\"Comments\"";
                         case "Creator": return "\"Creator\"";
                         case "Updator": return "\"Updator\"";
@@ -5004,6 +5006,18 @@ namespace Implem.Pleasanter.Libraries.DataSources
                                 function: function);
                         case "FormCountDate":
                             return self.Tenants_FormCountDate(
+                                tableName: column.TableName(),
+                                orderType: orderType,
+                                isNullValue: isNullValue,
+                                function: function);
+                        case "EnableSecondaryAuthentication":
+                            return self.Tenants_EnableSecondaryAuthentication(
+                                tableName: column.TableName(),
+                                orderType: orderType,
+                                isNullValue: isNullValue,
+                                function: function);
+                        case "TotalRecordCount":
+                            return self.Tenants_TotalRecordCount(
                                 tableName: column.TableName(),
                                 orderType: orderType,
                                 isNullValue: isNullValue,
@@ -14929,6 +14943,8 @@ namespace Implem.Pleasanter.Libraries.DataSources
             column.DeleteRequestTime(function: Sqls.Functions.SingleColumn); param.DeleteRequestTime();
             column.FormCount(function: Sqls.Functions.SingleColumn); param.FormCount();
             column.FormCountDate(function: Sqls.Functions.SingleColumn); param.FormCountDate();
+            column.EnableSecondaryAuthentication(function: Sqls.Functions.SingleColumn); param.EnableSecondaryAuthentication();
+            column.TotalRecordCount(function: Sqls.Functions.SingleColumn); param.TotalRecordCount();
             column.Comments(function: Sqls.Functions.SingleColumn); param.Comments();
             column.Creator(function: Sqls.Functions.SingleColumn); param.Creator();
             column.Updator(function: Sqls.Functions.SingleColumn); param.Updator();
@@ -19807,6 +19823,8 @@ namespace Implem.Pleasanter.Libraries.DataSources
                     ""DeleteRequestTime"",
                     ""FormCount"",
                     ""FormCountDate"",
+                    ""EnableSecondaryAuthentication"",
+                    ""TotalRecordCount"",
                     ""Comments"",
                     ""Creator"",
                     ""Updator"",
@@ -19848,6 +19866,8 @@ namespace Implem.Pleasanter.Libraries.DataSources
                     ""Tenants"".""DeleteRequestTime"",
                     ""Tenants"".""FormCount"",
                     ""Tenants"".""FormCountDate"",
+                    ""Tenants"".""EnableSecondaryAuthentication"",
+                    ""Tenants"".""TotalRecordCount"",
                     ""Tenants"".""Comments"",
                     ""Tenants"".""Creator"",
                     ""Tenants"".""Updator"",
@@ -21608,6 +21628,8 @@ namespace Implem.Pleasanter.Libraries.DataSources
                     ""DeleteRequestTime"",
                     ""FormCount"",
                     ""FormCountDate"",
+                    ""EnableSecondaryAuthentication"",
+                    ""TotalRecordCount"",
                     ""Comments"",
                     ""Creator"",
                     ""Updator"",
@@ -21649,6 +21671,8 @@ namespace Implem.Pleasanter.Libraries.DataSources
                     ""Tenants_deleted"".""DeleteRequestTime"",
                     ""Tenants_deleted"".""FormCount"",
                     ""Tenants_deleted"".""FormCountDate"",
+                    ""Tenants_deleted"".""EnableSecondaryAuthentication"",
+                    ""Tenants_deleted"".""TotalRecordCount"",
                     ""Tenants_deleted"".""Comments"",
                     ""Tenants_deleted"".""Creator"",
                     ""Tenants_deleted"".""Updator"",
@@ -117310,6 +117334,10 @@ namespace Implem.Pleasanter.Libraries.DataSources
                     return self.FormCount(_as: _as, function: function);
                 case "FormCountDate":
                     return self.FormCountDate(_as: _as, function: function);
+                case "EnableSecondaryAuthentication":
+                    return self.EnableSecondaryAuthentication(_as: _as, function: function);
+                case "TotalRecordCount":
+                    return self.TotalRecordCount(_as: _as, function: function);
                 case "Comments":
                     return self.Comments(_as: _as, function: function);
                 case "Creator":
@@ -118603,6 +118631,86 @@ namespace Implem.Pleasanter.Libraries.DataSources
             return _using
                 ? self.Add(
                     columnBracket: "\"FormCountDate\"",
+                    tableName: tableName,
+                    columnName: columnName,
+                    _as: _as,
+                    function: function,
+                    sub: sub)
+                : self;
+        }
+
+        public static TenantsColumnCollection EnableSecondaryAuthentication(
+            this TenantsColumnCollection self,
+            string tableName = "Tenants",
+            string columnName = "EnableSecondaryAuthentication",
+            string _as = null,
+            Sqls.Functions function = Sqls.Functions.None,
+            SqlStatement sub = null,
+            bool _using = true)
+        {
+            return _using
+                ? self.Add(
+                    columnBracket: "\"EnableSecondaryAuthentication\"",
+                    tableName: tableName,
+                    columnName: columnName,
+                    _as: _as,
+                    function: function,
+                    sub: sub)
+                : self;
+        }
+
+        public static SqlColumnCollection Tenants_EnableSecondaryAuthentication(
+            this SqlColumnCollection self,
+            string tableName = "Tenants",
+            string columnName = "EnableSecondaryAuthentication",
+            string _as = null,
+            Sqls.Functions function = Sqls.Functions.None,
+            SqlStatement sub = null,
+            bool _using = true)
+        {
+            return _using
+                ? self.Add(
+                    columnBracket: "\"EnableSecondaryAuthentication\"",
+                    tableName: tableName,
+                    columnName: columnName,
+                    _as: _as,
+                    function: function,
+                    sub: sub)
+                : self;
+        }
+
+        public static TenantsColumnCollection TotalRecordCount(
+            this TenantsColumnCollection self,
+            string tableName = "Tenants",
+            string columnName = "TotalRecordCount",
+            string _as = null,
+            Sqls.Functions function = Sqls.Functions.None,
+            SqlStatement sub = null,
+            bool _using = true)
+        {
+            return _using
+                ? self.Add(
+                    columnBracket: "\"TotalRecordCount\"",
+                    tableName: tableName,
+                    columnName: columnName,
+                    _as: _as,
+                    function: function,
+                    sub: sub)
+                : self;
+        }
+
+        public static SqlColumnCollection Tenants_TotalRecordCount(
+            this SqlColumnCollection self,
+            string tableName = "Tenants",
+            string columnName = "TotalRecordCount",
+            string _as = null,
+            Sqls.Functions function = Sqls.Functions.None,
+            SqlStatement sub = null,
+            bool _using = true)
+        {
+            return _using
+                ? self.Add(
+                    columnBracket: "\"TotalRecordCount\"",
                     tableName: tableName,
                     columnName: columnName,
                     _as: _as,
@@ -120678,6 +120786,122 @@ namespace Implem.Pleasanter.Libraries.DataSources
                 : self;
         }
 
+        public static TenantsWhereCollection EnableSecondaryAuthentication(
+            this TenantsWhereCollection self,
+            object value = null,
+            string tableName = "Tenants",
+            string _operator = "=",
+            string multiColumnOperator = " or ",
+            string multiParamOperator = " and ",
+            SqlStatement subLeft = null,
+            SqlStatement sub = null,
+            bool subPrefix = true,
+            string raw = null,
+            bool _using = true)
+        {
+            return _using
+                ? self.Add(
+                    columnBrackets: new string[] { "\"EnableSecondaryAuthentication\"" },
+                    tableName: tableName,
+                    name: "EnableSecondaryAuthentication",
+                    value: value,
+                    _operator: _operator,
+                    multiColumnOperator: multiColumnOperator,
+                    multiParamOperator: multiParamOperator,
+                    subLeft: subLeft,
+                    sub: sub,
+                    subPrefix: subPrefix,
+                    raw: raw)
+                : self;
+        }
+
+        public static SqlWhereCollection Tenants_EnableSecondaryAuthentication(
+            this SqlWhereCollection self,
+            object value = null,
+            string tableName = "Tenants",
+            string _operator = "=",
+            string multiColumnOperator = " or ",
+            string multiParamOperator = " and ",
+            SqlStatement subLeft = null,
+            SqlStatement sub = null,
+            bool subPrefix = true,
+            string raw = null,
+            bool _using = true)
+        {
+            return _using
+                ? self.Add(
+                    columnBrackets: new string[] { "\"EnableSecondaryAuthentication\"" },
+                    tableName: tableName,
+                    name: "EnableSecondaryAuthentication",
+                    value: value,
+                    _operator: _operator,
+                    multiColumnOperator: multiColumnOperator,
+                    multiParamOperator: multiParamOperator,
+                    subLeft: subLeft,
+                    sub: sub,
+                    subPrefix: subPrefix,
+                    raw: raw)
+                : self;
+        }
+
+        public static TenantsWhereCollection TotalRecordCount(
+            this TenantsWhereCollection self,
+            object value = null,
+            string tableName = "Tenants",
+            string _operator = "=",
+            string multiColumnOperator = " or ",
+            string multiParamOperator = " and ",
+            SqlStatement subLeft = null,
+            SqlStatement sub = null,
+            bool subPrefix = true,
+            string raw = null,
+            bool _using = true)
+        {
+            return _using
+                ? self.Add(
+                    columnBrackets: new string[] { "\"TotalRecordCount\"" },
+                    tableName: tableName,
+                    name: "TotalRecordCount",
+                    value: value,
+                    _operator: _operator,
+                    multiColumnOperator: multiColumnOperator,
+                    multiParamOperator: multiParamOperator,
+                    subLeft: subLeft,
+                    sub: sub,
+                    subPrefix: subPrefix,
+                    raw: raw)
+                : self;
+        }
+
+        public static SqlWhereCollection Tenants_TotalRecordCount(
+            this SqlWhereCollection self,
+            object value = null,
+            string tableName = "Tenants",
+            string _operator = "=",
+            string multiColumnOperator = " or ",
+            string multiParamOperator = " and ",
+            SqlStatement subLeft = null,
+            SqlStatement sub = null,
+            bool subPrefix = true,
+            string raw = null,
+            bool _using = true)
+        {
+            return _using
+                ? self.Add(
+                    columnBrackets: new string[] { "\"TotalRecordCount\"" },
+                    tableName: tableName,
+                    name: "TotalRecordCount",
+                    value: value,
+                    _operator: _operator,
+                    multiColumnOperator: multiColumnOperator,
+                    multiParamOperator: multiParamOperator,
+                    subLeft: subLeft,
+                    sub: sub,
+                    subPrefix: subPrefix,
+                    raw: raw)
+                : self;
+        }
+
         public static TenantsWhereCollection Comments(
             this TenantsWhereCollection self,
             object value = null,
@@ -121158,6 +121382,44 @@ namespace Implem.Pleasanter.Libraries.DataSources
             }
         }
 
+        public static TenantsWhereCollection TotalRecordCount_In(
+            this TenantsWhereCollection self,
+            IEnumerable<long> value = null,
+            string tableName = "Tenants",
+            SqlStatement sub = null,
+            bool negative = false,
+            bool _using = true)
+        {
+            if (!_using)
+            {
+                return self;
+            }
+            if (sub != null)
+            {
+                return self.Add(
+                    columnBrackets: new string[] { "\"TotalRecordCount\"" },
+                    tableName: tableName,
+                    name: "TotalRecordCount",
+                    _operator: !negative ? " in " : " not in ",
+                    sub: sub);
+            }
+            else if (value != null && value.Any())
+            {
+                return self.Add(
+                    columnBrackets: new string[] { "\"TotalRecordCount\"" },
+                    tableName: tableName,
+                    name: "TotalRecordCount",
+                    _operator: !negative ? " in " : " not in ",
+                    raw: "({0})".Params(value.Join()));
+            }
+            else
+            {
+                return !negative
+                    ? self.Add(raw: "1=0")
+                    : self;
+            }
+        }
+
         public static TenantsWhereCollection Creator_In(
             this TenantsWhereCollection self,
             IEnumerable<int> value = null,
@@ -121399,6 +121661,40 @@ namespace Implem.Pleasanter.Libraries.DataSources
                     columnBrackets: new string[] { "\"FormCount\"" },
                     tableName: tableName,
                     name: "FormCount",
+                    _operator: " between ",
+                    raw: "{0} and {1} ".Params(begin, end))
+                : self;
+        }
+
+        public static TenantsWhereCollection TotalRecordCount_Between(
+            this TenantsWhereCollection self,
+            long begin,
+            long end,
+            string tableName = "Tenants",
+            bool _using = true)
+        {
+            return _using
+                ? self.Add(
+                    columnBrackets: new string[] { "\"TotalRecordCount\"" },
+                    tableName: tableName,
+                    name: "TotalRecordCount",
+                    _operator: " between ",
+                    raw: "{0} and {1} ".Params(begin, end))
+                : self;
+        }
+
+        public static SqlWhereCollection Tenants_TotalRecordCount_Between(
+            this SqlWhereCollection self,
+            long begin,
+            long end,
+            string tableName = "Tenants",
+            bool _using = true)
+        {
+            return _using
+                ? self.Add(
+                    columnBrackets: new string[] { "\"TotalRecordCount\"" },
+                    tableName: tableName,
+                    name: "TotalRecordCount",
                     _operator: " between ",
                     raw: "{0} and {1} ".Params(begin, end))
                 : self;
@@ -121728,6 +122024,8 @@ namespace Implem.Pleasanter.Libraries.DataSources
                     case "DeleteRequestTime": return self.DeleteRequestTime();
                     case "FormCount": return self.FormCount();
                     case "FormCountDate": return self.FormCountDate();
+                    case "EnableSecondaryAuthentication": return self.EnableSecondaryAuthentication();
+                    case "TotalRecordCount": return self.TotalRecordCount();
                     case "Comments": return self.Comments();
                     case "Creator": return self.Creator();
                     case "Updator": return self.Updator();
@@ -122127,6 +122425,30 @@ namespace Implem.Pleasanter.Libraries.DataSources
             this SqlGroupByCollection self, string tableName = "Tenants")
         {
             return self.Add(columnBracket: "\"FormCountDate\"", tableName: tableName);
+        }
+
+        public static TenantsGroupByCollection EnableSecondaryAuthentication(
+            this TenantsGroupByCollection self, string tableName = "Tenants")
+        {
+            return self.Add(columnBracket: "\"EnableSecondaryAuthentication\"", tableName: tableName);
+        }
+
+        public static SqlGroupByCollection Tenants_EnableSecondaryAuthentication(
+            this SqlGroupByCollection self, string tableName = "Tenants")
+        {
+            return self.Add(columnBracket: "\"EnableSecondaryAuthentication\"", tableName: tableName);
+        }
+
+        public static TenantsGroupByCollection TotalRecordCount(
+            this TenantsGroupByCollection self, string tableName = "Tenants")
+        {
+            return self.Add(columnBracket: "\"TotalRecordCount\"", tableName: tableName);
+        }
+
+        public static SqlGroupByCollection Tenants_TotalRecordCount(
+            this SqlGroupByCollection self, string tableName = "Tenants")
+        {
+            return self.Add(columnBracket: "\"TotalRecordCount\"", tableName: tableName);
         }
 
         public static TenantsGroupByCollection Comments(
@@ -122777,6 +123099,40 @@ namespace Implem.Pleasanter.Libraries.DataSources
             return self;
         }
 
+        public static TenantsOrderByCollection EnableSecondaryAuthentication(
+            this TenantsOrderByCollection self,
+            SqlOrderBy.Types orderType = SqlOrderBy.Types.asc,
+            string tableName = "Tenants",
+            string isNullValue = null,
+            Sqls.Functions function = Sqls.Functions.None)
+        {
+            new List<string> { "\"EnableSecondaryAuthentication\"" }.ForEach(columnBracket =>
+                self.Add(
+                    columnBracket: columnBracket,
+                    orderType: orderType,
+                    tableName: tableName,
+                    isNullValue: isNullValue,
+                    function: function));
+            return self;
+        }
+
+        public static TenantsOrderByCollection TotalRecordCount(
+            this TenantsOrderByCollection self,
+            SqlOrderBy.Types orderType = SqlOrderBy.Types.asc,
+            string tableName = "Tenants",
+            string isNullValue = null,
+            Sqls.Functions function = Sqls.Functions.None)
+        {
+            new List<string> { "\"TotalRecordCount\"" }.ForEach(columnBracket =>
+                self.Add(
+                    columnBracket: columnBracket,
+                    orderType: orderType,
+                    tableName: tableName,
+                    isNullValue: isNullValue,
+                    function: function));
+            return self;
+        }
+
         public static TenantsOrderByCollection Comments(
             this TenantsOrderByCollection self,
             SqlOrderBy.Types orderType = SqlOrderBy.Types.asc,
@@ -123397,6 +123753,40 @@ namespace Implem.Pleasanter.Libraries.DataSources
             Sqls.Functions function = Sqls.Functions.None)
         {
             new List<string> { "\"FormCountDate\"" }.ForEach(columnBracket =>
+                self.Add(
+                    columnBracket: columnBracket,
+                    orderType: orderType,
+                    tableName: tableName,
+                    isNullValue: isNullValue,
+                    function: function));
+            return self;
+        }
+
+        public static SqlOrderByCollection Tenants_EnableSecondaryAuthentication(
+            this SqlOrderByCollection self,
+            SqlOrderBy.Types orderType = SqlOrderBy.Types.asc,
+            string tableName = "Tenants",
+            string isNullValue = null,
+            Sqls.Functions function = Sqls.Functions.None)
+        {
+            new List<string> { "\"EnableSecondaryAuthentication\"" }.ForEach(columnBracket =>
+                self.Add(
+                    columnBracket: columnBracket,
+                    orderType: orderType,
+                    tableName: tableName,
+                    isNullValue: isNullValue,
+                    function: function));
+            return self;
+        }
+
+        public static SqlOrderByCollection Tenants_TotalRecordCount(
+            this SqlOrderByCollection self,
+            SqlOrderBy.Types orderType = SqlOrderBy.Types.asc,
+            string tableName = "Tenants",
+            string isNullValue = null,
+            Sqls.Functions function = Sqls.Functions.None)
+        {
+            new List<string> { "\"TotalRecordCount\"" }.ForEach(columnBracket =>
                 self.Add(
                     columnBracket: columnBracket,
                     orderType: orderType,
@@ -124583,6 +124973,74 @@ namespace Implem.Pleasanter.Libraries.DataSources
                 ? self.Add(
                     columnBracket: "\"FormCountDate\"",
                     name: "FormCountDate",
+                    value: value,
+                    sub: sub,
+                    raw: raw)
+                : self;
+        }
+
+        public static TenantsParamCollection EnableSecondaryAuthentication(
+            this TenantsParamCollection self,
+            object value = null,
+            SqlStatement sub = null,
+            string raw = null,
+            bool _using = true)
+        {
+            return _using
+                ? self.Add(
+                    columnBracket: "\"EnableSecondaryAuthentication\"",
+                    name: "EnableSecondaryAuthentication",
+                    value: value,
+                    sub: sub,
+                    raw: raw)
+                : self;
+        }
+
+        public static SqlParamCollection Tenants_EnableSecondaryAuthentication(
+            this SqlParamCollection self,
+            object value = null,
+            SqlStatement sub = null,
+            string raw = null,
+            bool _using = true)
+        {
+            return _using
+                ? self.Add(
+                    columnBracket: "\"EnableSecondaryAuthentication\"",
+                    name: "EnableSecondaryAuthentication",
+                    value: value,
+                    sub: sub,
+                    raw: raw)
+                : self;
+        }
+
+        public static TenantsParamCollection TotalRecordCount(
+            this TenantsParamCollection self,
+            object value = null,
+            SqlStatement sub = null,
+            string raw = null,
+            bool _using = true)
+        {
+            return _using
+                ? self.Add(
+                    columnBracket: "\"TotalRecordCount\"",
+                    name: "TotalRecordCount",
+                    value: value,
+                    sub: sub,
+                    raw: raw)
+                : self;
+        }
+
+        public static SqlParamCollection Tenants_TotalRecordCount(
+            this SqlParamCollection self,
+            object value = null,
+            SqlStatement sub = null,
+            string raw = null,
+            bool _using = true)
+        {
+            return _using
+                ? self.Add(
+                    columnBracket: "\"TotalRecordCount\"",
+                    name: "TotalRecordCount",
                     value: value,
                     sub: sub,
                     raw: raw)
@@ -159997,6 +160455,8 @@ namespace Implem.Pleasanter.Libraries.DataSources
                 .DeleteRequestTime(_using: targets.Contains("DeleteRequestTime"))
                 .FormCount(_using: targets.Contains("FormCount"))
                 .FormCountDate(_using: targets.Contains("FormCountDate"))
+                .EnableSecondaryAuthentication(_using: targets.Contains("EnableSecondaryAuthentication"))
+                .TotalRecordCount(_using: targets.Contains("TotalRecordCount"))
                 .Comments(_using: targets.Contains("Comments"))
                 .Creator(_using: targets.Contains("Creator"))
                 .Updator(_using: targets.Contains("Updator"))
@@ -160062,6 +160522,8 @@ namespace Implem.Pleasanter.Libraries.DataSources
                 .DeleteRequestTime(tenantModel.DeleteRequestTime, _using: tenantModel.DeleteRequestTime_Updated(context) || (otherInitValue && !tenantModel.DeleteRequestTime.InitialValue(context)))
                 .FormCount(tenantModel.FormCount, _using: tenantModel.FormCount_Updated(context) || setDefault || (otherInitValue && !tenantModel.FormCount.InitialValue(context)))
                 .FormCountDate(tenantModel.FormCountDate, _using: tenantModel.FormCountDate_Updated(context) || (otherInitValue && !tenantModel.FormCountDate.InitialValue(context)))
+                .EnableSecondaryAuthentication(tenantModel.EnableSecondaryAuthentication, _using: tenantModel.EnableSecondaryAuthentication_Updated(context) || setDefault || (otherInitValue && !tenantModel.EnableSecondaryAuthentication.InitialValue(context)))
+                .TotalRecordCount(tenantModel.TotalRecordCount, _using: tenantModel.TotalRecordCount_Updated(context) || setDefault || (otherInitValue && !tenantModel.TotalRecordCount.InitialValue(context)))
                 .Comments(tenantModel.Comments.ToJson(), _using: tenantModel.Comments_Updated(context) || (otherInitValue && !tenantModel.Comments.InitialValue(context)));
             tenantModel.ClassHash
                 .Where(o => Def.ExtendedColumnTypes.Get(o.Key) == "Class")

@@ -1244,14 +1244,29 @@ namespace Implem.DefinitionAccessor
                     SetManageServiceToDisableSecondaryAuthentication();
                     break;
             }
-            if ((Parameters.Security.SecondaryAuthentication?.Mode
-                is null
-                or SecondaryAuthentication.SecondaryAuthenticationMode.None)
+            if ((Parameters.Security.SecondaryAuthentication?.PerTenant != true
+                && Parameters.Security.SecondaryAuthentication?.Mode
+                    is null
+                    or SecondaryAuthentication.SecondaryAuthenticationMode.None)
                     || Parameters.Security.SecondaryAuthentication?.NotificationType
                         != SecondaryAuthentication.SecondaryAuthenticationModeNotificationTypes.Totp)
             {
                 SetManageServiceToEnableSecretKey();
             }
+            if (Parameters.Security.SecondaryAuthentication?.PerTenant != true)
+            {
+                SetManageServiceToTenantEnableSecondaryAuthentication();
+            }
+        }
+
+        private static void SetManageServiceToTenantEnableSecondaryAuthentication()
+        {
+            Def.ColumnDefinitionCollection.FirstOrDefault(o =>
+                o.Id == "Tenants_EnableSecondaryAuthentication").CreateAccessControl = "ManageService";
+            Def.ColumnDefinitionCollection.FirstOrDefault(o =>
+                o.Id == "Tenants_EnableSecondaryAuthentication").ReadAccessControl = "ManageService";
+            Def.ColumnDefinitionCollection.FirstOrDefault(o =>
+                o.Id == "Tenants_EnableSecondaryAuthentication").UpdateAccessControl = "ManageService";
         }
 
         private static void SetManageServiceToDisableSecondaryAuthentication()

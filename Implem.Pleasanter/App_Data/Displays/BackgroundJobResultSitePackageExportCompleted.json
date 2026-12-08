@@ -1,0 +1,37 @@
+﻿{
+    "Id": "BackgroundJobResultSitePackageExportCompleted",
+    "Type": 110,
+    "Languages": [
+        {
+            "Body": "{0} has been completed. {1} sites have been exported ({2} of them with data)."
+        },
+        {
+            "Language": "zh",
+            "Body": "{0}已完成。已导出{1}个站点（其中{2}个包含数据）。"
+        },
+        {
+            "Language": "zh_tw",
+            "Body": "{0}已完成。已匯出{1}個站點（其中{2}個包含資料）。"
+        },
+        {
+            "Language": "ja",
+            "Body": "{0}が完了しました。サイト {1} 件（うちデータを含むサイト {2} 件）を出力しました。"
+        },
+        {
+            "Language": "de",
+            "Body": "{0} wurde abgeschlossen. {1} Websites wurden exportiert (davon {2} mit Daten)."
+        },
+        {
+            "Language": "ko",
+            "Body": "{0}가 완료되었습니다. {1}개의 사이트를 내보냈습니다(그중 데이터 포함 {2}개)."
+        },
+        {
+            "Language": "es",
+            "Body": "Se ha completado {0}. Se han exportado {1} sitios ({2} de ellos con datos)."
+        },
+        {
+            "Language": "vn",
+            "Body": "{0} đã hoàn tất. Đã xuất {1} trang web ({2} trang web có dữ liệu)."
+        }
+    ]
+}

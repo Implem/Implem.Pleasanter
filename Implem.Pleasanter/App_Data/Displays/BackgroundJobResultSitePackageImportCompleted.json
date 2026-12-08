@@ -1,0 +1,37 @@
+﻿{
+    "Id": "BackgroundJobResultSitePackageImportCompleted",
+    "Type": 110,
+    "Languages": [
+        {
+            "Body": "{0} has been completed. {1} sites were imported and {2} records were inserted."
+        },
+        {
+            "Language": "zh",
+            "Body": "{0}已完成。导入了 {1} 个站点，并插入了 {2} 条记录。"
+        },
+        {
+            "Language": "zh_tw",
+            "Body": "{0}已完成。匯入了 {1} 個站點，並新增了 {2} 筆記錄。"
+        },
+        {
+            "Language": "ja",
+            "Body": "{0}が完了しました。サイト {1} 件、データ {2} 件をインポートしました。"
+        },
+        {
+            "Language": "de",
+            "Body": "{0} wurde abgeschlossen. {1} Websites und {2} Datensätze wurden importiert."
+        },
+        {
+            "Language": "ko",
+            "Body": "{0}가 완료되었습니다. {1}개의 사이트를 가져오고 {2}개의 레코드를 삽입했습니다."
+        },
+        {
+            "Language": "es",
+            "Body": "Se ha completado {0}. Se importaron {1} sitios y se insertaron {2} registros."
+        },
+        {
+            "Language": "vn",
+            "Body": "{0} đã hoàn tất. {1} trang web và {2} bản ghi đã được nhập."
+        }
+    ]
+}

@@ -1,0 +1,37 @@
+﻿{
+    "Id": "ProcessNotificationModeProduction",
+    "Type": 110,
+    "Languages": [
+        {
+            "Body": "Production"
+        },
+        {
+            "Language": "zh",
+            "Body": "正式"
+        },
+        {
+            "Language": "zh_tw",
+            "Body": "正式"
+        },
+        {
+            "Language": "ja",
+            "Body": "本番"
+        },
+        {
+            "Language": "de",
+            "Body": "Produktiv"
+        },
+        {
+            "Language": "ko",
+            "Body": "운영"
+        },
+        {
+            "Language": "es",
+            "Body": "Producción"
+        },
+        {
+            "Language": "vn",
+            "Body": "Chính thức"
+        }
+    ]
+}
