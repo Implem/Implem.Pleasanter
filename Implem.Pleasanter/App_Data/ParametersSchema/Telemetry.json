@@ -2,69 +2,189 @@
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "title": "Telemetry.json",
     "type": "object",
-    "description": "OpenTelemetryを使用したテレメトリの設定です。",
     "additionalProperties": false,
+    "description": "Telemetry settings using OpenTelemetry.",
+    "x-description-i18n": {
+        "en": "Telemetry settings using OpenTelemetry.",
+        "ja": "OpenTelemetryを使用したテレメトリの設定です。",
+        "zh": "使用 OpenTelemetry 的遥测配置。",
+        "zh_tw": "使用 OpenTelemetry 的遙測設定。",
+        "de": "Einstellungen für die Telemetrie mit OpenTelemetry.",
+        "ko": "OpenTelemetry를 사용하는 텔레메트리 설정입니다.",
+        "es": "Configuración de la telemetría con OpenTelemetry.",
+        "vn": "Cấu hình đo lường từ xa bằng OpenTelemetry."
+    },
     "properties": {
         "Enabled": {
             "type": "boolean",
-            "description": "テレメトリを有効化します。",
-            "default": false
+            "default": false,
+            "description": "Enables telemetry.",
+            "x-description-i18n": {
+                "en": "Enables telemetry.",
+                "ja": "テレメトリを有効化します。",
+                "zh": "启用遥测。",
+                "zh_tw": "啟用遙測。",
+                "de": "Aktiviert die Telemetrie.",
+                "ko": "텔레메트리를 활성화합니다.",
+                "es": "Habilita la telemetría.",
+                "vn": "Bật tính năng đo lường từ xa."
+            }
         },
         "MetricsEnabled": {
             "type": "boolean",
-            "description": "メトリクスを有効化します。",
-            "default": false
+            "default": false,
+            "description": "Enables metrics.",
+            "x-description-i18n": {
+                "en": "Enables metrics.",
+                "ja": "メトリクスを有効化します。",
+                "zh": "启用指标。",
+                "zh_tw": "啟用指標。",
+                "de": "Aktiviert die Metriken.",
+                "ko": "메트릭을 활성화합니다.",
+                "es": "Habilita las métricas.",
+                "vn": "Bật tính năng thu thập số liệu."
+            }
         },
         "LogsEnabled": {
             "type": "boolean",
-            "description": "ログを有効化します。",
-            "default": false
+            "default": false,
+            "description": "Enables logging.",
+            "x-description-i18n": {
+                "en": "Enables logging.",
+                "ja": "ログを有効化します。",
+                "zh": "启用日志记录。",
+                "zh_tw": "啟用日誌記錄。",
+                "de": "Aktiviert die Protokollierung.",
+                "ko": "로그 기록을 활성화합니다.",
+                "es": "Habilita el registro de eventos.",
+                "vn": "Bật tính năng ghi nhật ký."
+            }
         },
         "TracesEnabled": {
             "type": "boolean",
-            "description": "トレースを有効化します。",
-            "default": false
+            "default": false,
+            "description": "Enables tracing.",
+            "x-description-i18n": {
+                "en": "Enables tracing.",
+                "ja": "トレースを有効化します。",
+                "zh": "启用链路追踪。",
+                "zh_tw": "啟用追蹤。",
+                "de": "Aktiviert das Tracing.",
+                "ko": "트레이싱을 활성화합니다.",
+                "es": "Habilita el trazado.",
+                "vn": "Bật tính năng truy vết."
+            }
         },
         "ServiceName": {
             "type": ["string", "null"],
-            "description": "サービス名です。リソース属性の `service.name` に適用されます。",
             "default": null,
-            "examples": ["my-service"]
+            "examples": ["my-service"],
+            "description": "The service name. Sets the `service.name` resource attribute.",
+            "x-description-i18n": {
+                "en": "The service name. Sets the `service.name` resource attribute.",
+                "ja": "サービス名です。リソース属性の `service.name` に適用されます。",
+                "zh": "服务名称。用于设置资源属性 `service.name`。",
+                "zh_tw": "服務名稱。用於設定資源屬性 `service.name`。",
+                "de": "Name des Dienstes. Legt das Ressourcenattribut `service.name` fest.",
+                "ko": "서비스 이름입니다. 리소스 속성 `service.name` 에 적용됩니다.",
+                "es": "Nombre del servicio. Establece el atributo de recurso `service.name`.",
+                "vn": "Tên dịch vụ. Dùng để đặt thuộc tính tài nguyên `service.name`."
+            }
         },
         "ResourceAttributes": {
             "type": ["string", "null"],
-            "description": "リソース属性です。記述は `key=value` 形式で、カンマ区切で列挙可能です。",
             "default": null,
-            "examples": ["service.namespace=my-project,environment.target=production"]
+            "examples": ["service.namespace=my-project,environment.target=production"],
+            "description": "Resource attributes. Use `key=value` format and separate multiple entries with commas.",
+            "x-description-i18n": {
+                "en": "Resource attributes. Use `key=value` format and separate multiple entries with commas.",
+                "ja": "リソース属性です。記述は `key=value` 形式で、カンマ区切で列挙可能です。",
+                "zh": "资源属性。使用 `key=value` 格式，多项之间用逗号分隔。",
+                "zh_tw": "資源屬性。請使用 `key=value` 格式，多個項目以逗號分隔。",
+                "de": "Ressourcenattribute. Geben Sie sie im Format `key=value` an und trennen Sie mehrere Einträge durch Kommas.",
+                "ko": "리소스 속성입니다. `key=value` 형식으로 작성하며, 여러 항목은 쉼표로 구분합니다.",
+                "es": "Atributos de recurso. Use el formato `key=value` y separe las entradas con comas.",
+                "vn": "Thuộc tính tài nguyên. Sử dụng định dạng `key=value` và phân tách các mục bằng dấu phẩy."
+            }
         },
         "UseGrpc": {
             "type": "boolean",
-            "description": "テレメトリをHTTP/ProtobufではなくgRPCで送信します。",
-            "default": false
+            "default": false,
+            "description": "Sends telemetry over gRPC instead of HTTP/Protobuf.",
+            "x-description-i18n": {
+                "en": "Sends telemetry over gRPC instead of HTTP/Protobuf.",
+                "ja": "テレメトリをHTTP/ProtobufではなくgRPCで送信します。",
+                "zh": "使用 gRPC 而非 HTTP/Protobuf 发送遥测数据。",
+                "zh_tw": "使用 gRPC 而非 HTTP/Protobuf 傳送遙測資料。",
+                "de": "Sendet Telemetriedaten über gRPC statt über HTTP/Protobuf.",
+                "ko": "HTTP/Protobuf 대신 gRPC로 텔레메트리 데이터를 전송합니다.",
+                "es": "Envía datos de telemetría mediante gRPC en lugar de HTTP/Protobuf.",
+                "vn": "Gửi dữ liệu đo lường từ xa qua gRPC thay vì HTTP/Protobuf."
+            }
         },
         "Endpoint": {
             "type": "string",
-            "description": "テレメトリの送信先です。HTTP/Protobuf使用時は `(MEtrics|Logs|Traces)Path` が末尾に結合されます。gRPC使用時は結合されません。",
             "default": "",
-            "examples": ["http://127.0.0.1:9000", "https://example.com:4317", "https://my-username:my-password@example.com:4318/otlp"]
+            "examples": ["http://127.0.0.1:9000", "https://example.com:4317", "https://my-username:my-password@example.com:4318/otlp"],
+            "description": "The telemetry endpoint. With HTTP/Protobuf, `(Metrics|Logs|Traces)Path` is appended to the endpoint. With gRPC, it is not appended.",
+            "x-description-i18n": {
+                "en": "The telemetry endpoint. With HTTP/Protobuf, `(Metrics|Logs|Traces)Path` is appended to the endpoint. With gRPC, it is not appended.",
+                "ja": "テレメトリの送信先です。HTTP/Protobuf使用時は `(Metrics|Logs|Traces)Path` が末尾に結合されます。gRPC使用時は結合されません。",
+                "zh": "遥测数据的发送端点。使用 HTTP/Protobuf 时，会将 `(Metrics|Logs|Traces)Path` 追加到端点末尾；使用 gRPC 时则不会追加。",
+                "zh_tw": "遙測資料的傳送端點。使用 HTTP/Protobuf 時，會在端點末尾加上 `(Metrics|Logs|Traces)Path`；使用 gRPC 時則不會加上。",
+                "de": "Endpunkt für Telemetriedaten. Bei HTTP/Protobuf wird `(Metrics|Logs|Traces)Path` an den Endpunkt angehängt, bei gRPC nicht.",
+                "ko": "텔레메트리 데이터를 전송할 엔드포인트입니다. HTTP/Protobuf를 사용하면 엔드포인트 끝에 `(Metrics|Logs|Traces)Path` 가 추가되지만, gRPC를 사용하면 추가되지 않습니다.",
+                "es": "Punto de conexión al que se envían los datos de telemetría. Con HTTP/Protobuf, se añade `(Metrics|Logs|Traces)Path` al final del punto de conexión. Con gRPC, no se añade.",
+                "vn": "Điểm cuối nhận dữ liệu đo lường từ xa. Khi dùng HTTP/Protobuf, `(Metrics|Logs|Traces)Path` được nối vào cuối địa chỉ điểm cuối. Khi dùng gRPC, phần này không được nối thêm."
+            }
         },
         "MetricsPath": {
             "type": ["string", "null"],
-            "description": "HTTP/Protobuf使用時にメトリクスを送信するパスです。gRPC使用時は無視されます。パスは `Endpoint` の末尾に結合されます。デフォルトは `/v1/metrics` に送信します。",
             "default": null,
-            "examples": ["/custom/metrics"]
+            "examples": ["/custom/metrics"],
+            "description": "The path used to send metrics over HTTP/Protobuf. It is ignored when using gRPC. The path is appended to `Endpoint`. The default path is `/v1/metrics`.",
+            "x-description-i18n": {
+                "en": "The path used to send metrics over HTTP/Protobuf. It is ignored when using gRPC. The path is appended to `Endpoint`. The default path is `/v1/metrics`.",
+                "ja": "HTTP/Protobuf使用時にメトリクスを送信するパスです。gRPC使用時は無視されます。パスは `Endpoint` の末尾に結合されます。デフォルトは `/v1/metrics` に送信します。",
+                "zh": "使用 HTTP/Protobuf 发送指标的路径。使用 gRPC 时忽略此设置。此路径会追加到 `Endpoint` 末尾。默认路径为 `/v1/metrics`。",
+                "zh_tw": "使用 HTTP/Protobuf 傳送指標的路徑。使用 gRPC 時會忽略此設定。此路徑會加到 `Endpoint` 的末尾。預設路徑為 `/v1/metrics`。",
+                "de": "Pfad zum Senden von Metriken über HTTP/Protobuf. Bei gRPC wird diese Einstellung ignoriert. Der Pfad wird an `Endpoint` angehängt. Der Standardpfad ist `/v1/metrics`.",
+                "ko": "HTTP/Protobuf로 메트릭을 전송할 때 사용하는 경로입니다. gRPC를 사용하면 이 설정은 무시됩니다. 경로는 `Endpoint` 끝에 추가됩니다. 기본 경로는 `/v1/metrics` 입니다.",
+                "es": "Ruta para enviar métricas mediante HTTP/Protobuf. Este ajuste se ignora cuando se usa gRPC. La ruta se añade al final de `Endpoint`. La ruta predeterminada es `/v1/metrics`.",
+                "vn": "Đường dẫn dùng để gửi số liệu qua HTTP/Protobuf. Thiết lập này bị bỏ qua khi dùng gRPC. Đường dẫn được nối vào cuối `Endpoint`. Đường dẫn mặc định là `/v1/metrics`."
+            }
         },
         "LogsPath": {
             "type": ["string", "null"],
-            "description": "HTTP/Protobuf使用時にログを送信するパスです。gRPC使用時は無視されます。パスは `Endpoint` の末尾に結合されます。デフォルトは `/v1/logs` に送信します。",
             "default": null,
-            "examples": ["/custom/logs"]
+            "examples": ["/custom/logs"],
+            "description": "The path used to send logs over HTTP/Protobuf. It is ignored when using gRPC. The path is appended to `Endpoint`. The default path is `/v1/logs`.",
+            "x-description-i18n": {
+                "en": "The path used to send logs over HTTP/Protobuf. It is ignored when using gRPC. The path is appended to `Endpoint`. The default path is `/v1/logs`.",
+                "ja": "HTTP/Protobuf使用時にログを送信するパスです。gRPC使用時は無視されます。パスは `Endpoint` の末尾に結合されます。デフォルトは `/v1/logs` に送信します。",
+                "zh": "使用 HTTP/Protobuf 发送日志的路径。使用 gRPC 时忽略此设置。此路径会追加到 `Endpoint` 末尾。默认路径为 `/v1/logs`。",
+                "zh_tw": "使用 HTTP/Protobuf 傳送日誌的路徑。使用 gRPC 時會忽略此設定。此路徑會加到 `Endpoint` 的末尾。預設路徑為 `/v1/logs`。",
+                "de": "Pfad zum Senden von Protokolldaten über HTTP/Protobuf. Bei gRPC wird diese Einstellung ignoriert. Der Pfad wird an `Endpoint` angehängt. Der Standardpfad ist `/v1/logs`.",
+                "ko": "HTTP/Protobuf로 로그를 전송할 때 사용하는 경로입니다. gRPC를 사용하면 이 설정은 무시됩니다. 경로는 `Endpoint` 끝에 추가됩니다. 기본 경로는 `/v1/logs` 입니다.",
+                "es": "Ruta para enviar registros mediante HTTP/Protobuf. Este ajuste se ignora cuando se usa gRPC. La ruta se añade al final de `Endpoint`. La ruta predeterminada es `/v1/logs`.",
+                "vn": "Đường dẫn dùng để gửi nhật ký qua HTTP/Protobuf. Thiết lập này bị bỏ qua khi dùng gRPC. Đường dẫn được nối vào cuối `Endpoint`. Đường dẫn mặc định là `/v1/logs`."
+            }
         },
         "TracesPath": {
             "type": ["string", "null"],
-            "description": "HTTP/Protobuf使用時にトレースを送信するパスです。gRPC使用時は無視されます。パスは `Endpoint` の末尾に結合されます。デフォルトは `/v1/traces` に送信します。",
             "default": null,
-            "examples": ["/custom/traces"]
+            "examples": ["/custom/traces"],
+            "description": "The path used to send traces over HTTP/Protobuf. It is ignored when using gRPC. The path is appended to `Endpoint`. The default path is `/v1/traces`.",
+            "x-description-i18n": {
+                "en": "The path used to send traces over HTTP/Protobuf. It is ignored when using gRPC. The path is appended to `Endpoint`. The default path is `/v1/traces`.",
+                "ja": "HTTP/Protobuf使用時にトレースを送信するパスです。gRPC使用時は無視されます。パスは `Endpoint` の末尾に結合されます。デフォルトは `/v1/traces` に送信します。",
+                "zh": "使用 HTTP/Protobuf 发送链路追踪数据的路径。使用 gRPC 时忽略此设置。此路径会追加到 `Endpoint` 末尾。默认路径为 `/v1/traces`。",
+                "zh_tw": "使用 HTTP/Protobuf 傳送追蹤資料的路徑。使用 gRPC 時會忽略此設定。此路徑會加到 `Endpoint` 的末尾。預設路徑為 `/v1/traces`。",
+                "de": "Pfad zum Senden von Traces über HTTP/Protobuf. Bei gRPC wird diese Einstellung ignoriert. Der Pfad wird an `Endpoint` angehängt. Der Standardpfad ist `/v1/traces`.",
+                "ko": "HTTP/Protobuf로 트레이스를 전송할 때 사용하는 경로입니다. gRPC를 사용하면 이 설정은 무시됩니다. 경로는 `Endpoint` 끝에 추가됩니다. 기본 경로는 `/v1/traces` 입니다.",
+                "es": "Ruta para enviar trazas mediante HTTP/Protobuf. Este ajuste se ignora cuando se usa gRPC. La ruta se añade al final de `Endpoint`. La ruta predeterminada es `/v1/traces`.",
+                "vn": "Đường dẫn dùng để gửi dữ liệu truy vết qua HTTP/Protobuf. Thiết lập này bị bỏ qua khi dùng gRPC. Đường dẫn được nối vào cuối `Endpoint`. Đường dẫn mặc định là `/v1/traces`."
+            }
         }
     },
     "required": [
