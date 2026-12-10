@@ -36,7 +36,16 @@ namespace Implem.Pleasanter.Libraries.HtmlParts
                     context: context,
                     ss: ss);
             }
-            return hb.Div(id: "MainCommandsContainer", action: () => hb
+            var skystar = context.Theme() == "skystar";
+            return hb.Div(
+                id: "MainCommandsContainer",
+                attributes: new HtmlAttributes()
+                    .Add("data-unsaved", skystar ? Displays.SkystarUnsavedChanges(context: context) : null, _using: skystar)
+                    .Add("data-discard", skystar ? Displays.SkystarDiscard(context: context) : null, _using: skystar)
+                    .Add("data-more", skystar ? Displays.SkystarMoreActions(context: context) : null, _using: skystar)
+                    .Add("data-selected", skystar ? Displays.SkystarSelectedItems(context: context) : null, _using: skystar)
+                    .Add("data-clear", skystar ? Displays.Clear(context: context) : null, _using: skystar),
+                action: () => hb
                 .Div(id: "MainCommands", action: () =>
                 {
                     if (!context.IsForm && context.Authenticated) { 

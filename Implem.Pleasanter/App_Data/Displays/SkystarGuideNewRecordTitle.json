@@ -1,0 +1,33 @@
+{
+    "Id": "SkystarGuideNewRecordTitle",
+    "Type": 110,
+    "Languages": [
+        {
+            "Body": "Add a record"
+        },
+        {
+            "Language": "zh",
+            "Body": "添加记录"
+        },
+        {
+            "Language": "ja",
+            "Body": "レコードを追加"
+        },
+        {
+            "Language": "de",
+            "Body": "Datensatz hinzufügen"
+        },
+        {
+            "Language": "ko",
+            "Body": "레코드 추가"
+        },
+        {
+            "Language": "es",
+            "Body": "Añadir un registro"
+        },
+        {
+            "Language": "vn",
+            "Body": "Thêm bản ghi"
+        }
+    ]
+}

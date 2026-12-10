@@ -1,0 +1,33 @@
+{
+    "Id": "SkystarDarkMode",
+    "Type": 110,
+    "Languages": [
+        {
+            "Body": "Dark mode"
+        },
+        {
+            "Language": "zh",
+            "Body": "深色模式"
+        },
+        {
+            "Language": "ja",
+            "Body": "ダークモード"
+        },
+        {
+            "Language": "de",
+            "Body": "Dunkelmodus"
+        },
+        {
+            "Language": "ko",
+            "Body": "다크 모드"
+        },
+        {
+            "Language": "es",
+            "Body": "Modo oscuro"
+        },
+        {
+            "Language": "vn",
+            "Body": "Chế độ tối"
+        }
+    ]
+}

@@ -1,0 +1,33 @@
+{
+    "Id": "SkystarHelp",
+    "Type": 110,
+    "Languages": [
+        {
+            "Body": "Help"
+        },
+        {
+            "Language": "zh",
+            "Body": "帮助"
+        },
+        {
+            "Language": "ja",
+            "Body": "ヘルプ"
+        },
+        {
+            "Language": "de",
+            "Body": "Hilfe"
+        },
+        {
+            "Language": "ko",
+            "Body": "도움말"
+        },
+        {
+            "Language": "es",
+            "Body": "Ayuda"
+        },
+        {
+            "Language": "vn",
+            "Body": "Trợ giúp"
+        }
+    ]
+}

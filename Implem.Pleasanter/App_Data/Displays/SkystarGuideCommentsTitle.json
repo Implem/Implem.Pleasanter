@@ -1,0 +1,33 @@
+{
+    "Id": "SkystarGuideCommentsTitle",
+    "Type": 110,
+    "Languages": [
+        {
+            "Body": "Comments"
+        },
+        {
+            "Language": "zh",
+            "Body": "评论"
+        },
+        {
+            "Language": "ja",
+            "Body": "コメント"
+        },
+        {
+            "Language": "de",
+            "Body": "Kommentare"
+        },
+        {
+            "Language": "ko",
+            "Body": "댓글"
+        },
+        {
+            "Language": "es",
+            "Body": "Comentarios"
+        },
+        {
+            "Language": "vn",
+            "Body": "Bình luận"
+        }
+    ]
+}

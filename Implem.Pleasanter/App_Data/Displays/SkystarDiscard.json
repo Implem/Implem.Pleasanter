@@ -1,0 +1,33 @@
+{
+    "Id": "SkystarDiscard",
+    "Type": 110,
+    "Languages": [
+        {
+            "Body": "Discard"
+        },
+        {
+            "Language": "zh",
+            "Body": "放弃"
+        },
+        {
+            "Language": "ja",
+            "Body": "破棄"
+        },
+        {
+            "Language": "de",
+            "Body": "Verwerfen"
+        },
+        {
+            "Language": "ko",
+            "Body": "취소"
+        },
+        {
+            "Language": "es",
+            "Body": "Descartar"
+        },
+        {
+            "Language": "vn",
+            "Body": "Hủy bỏ"
+        }
+    ]
+}
