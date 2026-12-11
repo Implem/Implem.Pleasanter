@@ -79,6 +79,10 @@
     <PackageReference Include="Novell.Directory.Ldap.NETStandard" Version="3.6.0" />
     <PackageReference Include="Npgsql" Version="10.0.3" />
     <PackageReference Include="Quartz.AspNetCore" Version="3.19.1" />
+    <PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.21.0" />
+    <PackageReference Include="OpenTelemetry.Extensions.Hosting" Version="1.21.0" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.21.0" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.Http" Version="1.21.0" />
     <PackageReference Include="Otp.NET" Version="1.4.1" />
     <PackageReference Include="Quartz.Serialization.Json" Version="3.19.1" />
     <PackageReference Include="SkiaSharp" Version="4.153.1" />

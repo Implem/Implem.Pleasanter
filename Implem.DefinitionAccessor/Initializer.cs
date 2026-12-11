@@ -156,6 +156,7 @@ namespace Implem.DefinitionAccessor
             Parameters.SitePackage = Read<SitePackage>();
             Parameters.SummarySync = Read<SummarySync>();
             Parameters.SysLog = Read<SysLog>();
+            Parameters.Telemetry = Read<Telemetry>();
             Parameters.TextEditorUI = Read<TextEditorUI>();
             Parameters.User = Read<User>();
             Parameters.UserTemplate = Read<CustomApps>();
@@ -433,6 +434,7 @@ namespace Implem.DefinitionAccessor
                         case "Site": Parameters.Site = value.Deserialize<Site>(); break;
                         case "SitePackage": Parameters.SitePackage = value.Deserialize<SitePackage>(); break;
                         case "SysLog": Parameters.SysLog = value.Deserialize<SysLog>(); break;
+                        case "Telemetry": Parameters.Telemetry = value.Deserialize<Telemetry>(); break;
                         case "User": Parameters.User = value.Deserialize<User>(); break;
                         case "TextEditorUI": Parameters.TextEditorUI = value.Deserialize<TextEditorUI>(); break;
                         case "UserTemplate": Parameters.UserTemplate = value.Deserialize<CustomApps>(); break;
