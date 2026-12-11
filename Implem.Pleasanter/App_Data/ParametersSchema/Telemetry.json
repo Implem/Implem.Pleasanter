@@ -1,8 +1,6 @@
 {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "title": "Telemetry.json",
-    "type": "object",
-    "additionalProperties": false,
     "description": "Telemetry settings using OpenTelemetry.",
     "x-description-i18n": {
         "en": "Telemetry settings using OpenTelemetry.",
@@ -14,6 +12,8 @@
         "es": "Configuración de la telemetría con OpenTelemetry.",
         "vn": "Cấu hình đo lường từ xa bằng OpenTelemetry."
     },
+    "type": "object",
+    "additionalProperties": false,
     "properties": {
         "Enabled": {
             "type": "boolean",
