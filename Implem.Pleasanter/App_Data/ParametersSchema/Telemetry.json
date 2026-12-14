@@ -1,19 +1,21 @@
 {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "title": "Telemetry.json",
-    "description": "Telemetry settings using OpenTelemetry.",
-    "x-description-i18n": {
-        "en": "Telemetry settings using OpenTelemetry.",
-        "ja": "OpenTelemetryを使用したテレメトリの設定です。",
-        "zh": "使用 OpenTelemetry 的遥测配置。",
-        "zh_tw": "使用 OpenTelemetry 的遙測設定。",
-        "de": "Einstellungen für die Telemetrie mit OpenTelemetry.",
-        "ko": "OpenTelemetry를 사용하는 텔레메트리 설정입니다.",
-        "es": "Configuración de la telemetría con OpenTelemetry.",
-        "vn": "Cấu hình đo lường từ xa bằng OpenTelemetry."
-    },
     "type": "object",
     "additionalProperties": false,
+    "required": [
+        "Enabled",
+        "MetricsEnabled",
+        "LogsEnabled",
+        "TracesEnabled",
+        "ServiceName",
+        "ResourceAttributes",
+        "UseGrpc",
+        "Endpoint",
+        "MetricsPath",
+        "LogsPath",
+        "TracesPath"
+    ],
     "properties": {
         "Enabled": {
             "type": "boolean",
@@ -187,17 +189,15 @@
             }
         }
     },
-    "required": [
-        "Enabled",
-        "MetricsEnabled",
-        "LogsEnabled",
-        "TracesEnabled",
-        "ServiceName",
-        "ResourceAttributes",
-        "UseGrpc",
-        "Endpoint",
-        "MetricsPath",
-        "LogsPath",
-        "TracesPath"
-    ]
+    "description": "Telemetry settings using OpenTelemetry.",
+    "x-description-i18n": {
+        "en": "Telemetry settings using OpenTelemetry.",
+        "ja": "OpenTelemetryを使用したテレメトリの設定です。",
+        "zh": "使用 OpenTelemetry 的遥测配置。",
+        "zh_tw": "使用 OpenTelemetry 的遙測設定。",
+        "de": "Einstellungen für die Telemetrie mit OpenTelemetry.",
+        "ko": "OpenTelemetry를 사용하는 텔레메트리 설정입니다.",
+        "es": "Configuración de la telemetría con OpenTelemetry.",
+        "vn": "Cấu hình đo lường từ xa bằng OpenTelemetry."
+    }
 }
