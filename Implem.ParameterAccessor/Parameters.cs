@@ -65,6 +65,7 @@ namespace Implem.DefinitionAccessor
         public static SitePackage SitePackage;
         public static SummarySync SummarySync;
         public static SysLog SysLog;
+        public static Telemetry Telemetry;
         public static User User;
         public static TextEditorUI TextEditorUI;
         public static CustomApps UserTemplate;
@@ -234,7 +235,7 @@ namespace Implem.DefinitionAccessor
         {
             return GetLicenseOptions().HasFlag(LicenseOptions.BlockSiteTaskWhileRunning);
         }
-        
+
         public static bool HasSamlExtendedAttributes()
         {
             return GetLicenseOptions().HasFlag(LicenseOptions.SamlExtendedAttributes);
