@@ -475,7 +475,8 @@ namespace Implem.Pleasanter.Libraries.Settings
         {
             var sb = new StringBuilder();
             var timeGroups = dataRows
-                .GroupBy(dataRow => dataRow.DateTime(Column).Date)
+                .GroupBy(dataRow => dataRow.DateTime(Column)
+                    .ToLocal(context: context).Date)
                 .ToList();
             var body = ReplacedLine(
                 context: context,
