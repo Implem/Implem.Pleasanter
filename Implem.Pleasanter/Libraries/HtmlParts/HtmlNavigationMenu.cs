@@ -9,6 +9,7 @@ using Implem.Pleasanter.Libraries.Security;
 using Implem.Pleasanter.Libraries.Server;
 using Implem.Pleasanter.Libraries.Settings;
 using Implem.Pleasanter.Models;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using static Implem.Pleasanter.Libraries.ServerScripts.ServerScriptModel;
@@ -48,7 +49,90 @@ namespace Implem.Pleasanter.Libraries.HtmlParts
                     serverScriptModelRow: serverScriptModelRow);
             }
 
-            if (context.ThemeVersionOver2_0() && context.Action != "login")
+
+            if (context.Theme() == "skystar" && context.Action != "login")
+            {
+                return hb
+                    .Div(
+                        id: "MenuBar",
+                        attributes: new HtmlAttributes()
+                            .Add("data-menu-label", Displays.Menu(context: context)),
+                        action: () => hb
+                            .SkystarMenuBar(
+                                context: context,
+                                ss: ss,
+                                siteId: siteId,
+                                referenceType: referenceType,
+                                menuBarId: "NavigationMenu",
+                                menus: ExtendedAssembleNavigationMenu(
+                                    navigationMenus: Parameters.NavigationMenus
+                                        .Where(m => m.ContainerId != "AccountMenuContainer")
+                                        .ToList(),
+                                    extendedNavigationMenus: ExtendedNavigationMenu(context)),
+                                serverScriptModelRow: serverScriptModelRow))
+                    .Search(
+                        context: context,
+                        _using: useSearch && !Parameters.Search.DisableCrossSearch)
+                    .Div(
+                        id: "AccountMenuActions",
+                        action: () => hb
+                            .SkystarMenuBar(
+                                context: context,
+                                ss: ss,
+                                siteId: siteId,
+                                referenceType: referenceType,
+                                menuBarId: "AccountNavigationMenu",
+                                css: "uk-menubar-end",
+                                menus: ExtendedAssembleNavigationMenu(
+                                    navigationMenus: Parameters.NavigationMenus
+                                        .FindAll(m => m.ContainerId == "AccountMenuContainer"),
+                                    extendedNavigationMenus: null),
+                                serverScriptModelRow: serverScriptModelRow));
+            }
+
+            if (context.ThemeVersionOver3_0() && context.Action != "login")
+            {
+                List<NavigationMenu> filteredMenus = Parameters.NavigationMenus
+                    .Where(m => m.ContainerId != "AccountMenuContainer")
+                    .ToList();
+
+                return hb
+                    .Div(
+                        id: "MenuBar",
+                        action: () => hb
+                            .Menus(
+                                context: context,
+                                ss: ss,
+                                siteId: siteId,
+                                referenceType: referenceType,
+                                menuId: "NavigationMenu",
+                                menus: ExtendedAssembleNavigationMenu(
+                                    navigationMenus: filteredMenus,
+                                    extendedNavigationMenus: ExtendedNavigationMenu(context)),
+                                serverScriptModelRow: serverScriptModelRow)
+
+                    )
+                    .Search(
+                        context: context,
+                        _using: useSearch && !Parameters.Search.DisableCrossSearch
+                    )
+                    .Div(
+                        id: "AccountMenuActions",
+                        action: () => hb
+                            .Menus(
+                                context: context,
+                                ss: ss,
+                                siteId: siteId,
+                                referenceType: referenceType,
+                                menuId: "NavigationMenu",
+                                menus: ExtendedAssembleNavigationMenu(
+                                    navigationMenus: Parameters.NavigationMenus.FindAll((m) => m.ContainerId == "AccountMenuContainer"), null),
+                                serverScriptModelRow: serverScriptModelRow
+                            ));
+
+            }
+
+            if (context.ThemeVersion2_0() && context.Action != "login")
             {
                 return hb
                     .Label(
@@ -129,7 +213,7 @@ namespace Implem.Pleasanter.Libraries.HtmlParts
                         ss: ss,
                         siteId: siteId,
                         referenceType: referenceType,
-                        muenuId: "NavigationMenu",
+                        menuId: "NavigationMenu",
                         menus: ExtendedAssembleNavigationMenu(
                             context: context,
                             navigationMenus: Parameters.NavigationMenus,
@@ -149,7 +233,7 @@ namespace Implem.Pleasanter.Libraries.HtmlParts
             SiteSettings ss,
             long siteId,
             string referenceType,
-            string muenuId,
+            string menuId,
             string css = null,
             string cssUiWidget = null,
             List<NavigationMenu> menus = null,
@@ -161,7 +245,7 @@ namespace Implem.Pleasanter.Libraries.HtmlParts
                 return hb;
             }
             return hb.Ul(
-                id: muenuId,
+                id: menuId,
                 css: $"{css} {cssUiWidget}".Trim(),
                 action: () => menus
                     .ExtensionWhere<NavigationMenu>(context)
@@ -180,7 +264,7 @@ namespace Implem.Pleasanter.Libraries.HtmlParts
                                     siteId: siteId,
                                     menu: menu)))
                         {
-                            if (context.ThemeVersion1_0())
+                            if (context.ThemeVersion1_0() || context.ThemeVersion3_0())
                             {
                                 SubMenu(
                                     hb: hb,
@@ -304,7 +388,7 @@ namespace Implem.Pleasanter.Libraries.HtmlParts
                                                                                 ss: ss,
                                                                                 siteId: siteId,
                                                                                 referenceType: referenceType,
-                                                                                muenuId: menu.MenuId,
+                                                                                menuId: menu.MenuId,
                                                                                 childMenu: true,
                                                                                 menus: menu.ChildMenus,
                                                                                 serverScriptModelRow: serverScriptModelRow))))
@@ -357,6 +441,196 @@ namespace Implem.Pleasanter.Libraries.HtmlParts
                     }));
         }
 
+        private static bool Visible(
+            Context context,
+            SiteSettings ss,
+            long siteId,
+            string referenceType,
+            NavigationMenu menu,
+            ServerScriptModelRow serverScriptModelRow)
+        {
+            var id = menu.ContainerId ?? menu.MenuId;
+            return Check(
+                context: context,
+                ss: ss,
+                menus: menu,
+                _using: serverScriptModelRow?.Elements?.None(id) != true
+                    && Using(
+                        context: context,
+                        ss: ss,
+                        referenceType: referenceType,
+                        siteId: siteId,
+                        menu: menu));
+        }
+
+        private static HtmlBuilder SkystarMenuBar(
+            this HtmlBuilder hb,
+            Context context,
+            SiteSettings ss,
+            long siteId,
+            string referenceType,
+            string menuBarId,
+            List<NavigationMenu> menus,
+            ServerScriptModelRow serverScriptModelRow,
+            string css = null)
+        {
+            if (menus?.Any() != true)
+            {
+                return hb;
+            }
+            return hb.UiMenuBar(
+                id: menuBarId,
+                css: css,
+                action: () => menus
+                    .ExtensionWhere<NavigationMenu>(context)
+                    .Where(menu => Visible(
+                        context: context,
+                        ss: ss,
+                        siteId: siteId,
+                        referenceType: referenceType,
+                        menu: menu,
+                        serverScriptModelRow: serverScriptModelRow))
+                    .ForEach(menu =>
+                    {
+                        var id = menu.ContainerId ?? menu.MenuId;
+                        var childMenus = VisibleChildMenus(
+                            context: context,
+                            ss: ss,
+                            siteId: siteId,
+                            referenceType: referenceType,
+                            menus: menu.ChildMenus,
+                            serverScriptModelRow: serverScriptModelRow);
+                        if (menu.ChildMenus?.Any() == true
+                            && !childMenus.Any()
+                            && menu.Url == null
+                            && menu.LinkParams == null)
+                        {
+                            return;
+                        }
+                        hb.UiMenu(
+                            id: id,
+                            attributes: new HtmlAttributes()
+                                .Style(
+                                    value: "display:none;",
+                                    _using: serverScriptModelRow?.Elements?.Hidden(id) == true),
+                            hasList: childMenus.Any(),
+                            title: () => hb.Content(
+                                context: context,
+                                ss: ss,
+                                siteId: siteId,
+                                childMenu: false,
+                                menu: menu,
+                                serverScriptLabelText: serverScriptModelRow?.Elements?.LabelText(id)
+                                    ?? (menu.ContainerId == "HelpMenuContainer"
+                                        ? Displays.SkystarHelp(context: context)
+                                        : null)),
+                            list: () => hb.SkystarMenuList(
+                                context: context,
+                                ss: ss,
+                                siteId: siteId,
+                                referenceType: referenceType,
+                                listId: menu.MenuId,
+                                menus: childMenus,
+                                serverScriptModelRow: serverScriptModelRow,
+                                append: menu.ContainerId == "AccountMenuContainer"
+                                    ? () => hb.SkystarColorSchemeToggle(context: context)
+                                    : null));
+                    }));
+        }
+
+        private static HtmlBuilder SkystarColorSchemeToggle(this HtmlBuilder hb, Context context)
+        {
+            var darkLabel = Displays.SkystarDarkMode(context: context);
+            var lightLabel = Displays.SkystarLightMode(context: context);
+            return hb
+                .UiMenuSeparator()
+                .UiMenuItem(
+                    id: "AccountMenu_ColorScheme",
+                    action: () => hb.A(
+                        href: "#",
+                        css: "uk-color-scheme-toggle",
+                        attributes: new HtmlAttributes()
+                            .Add("data-cookie", Context.SkystarColorSchemeCookieName)
+                            .Add("data-dark-label", darkLabel)
+                            .Add("data-light-label", lightLabel),
+                        text: context.SkystarColorScheme() == "dark"
+                            ? lightLabel
+                            : darkLabel));
+        }
+
+        private static List<NavigationMenu> VisibleChildMenus(
+            Context context,
+            SiteSettings ss,
+            long siteId,
+            string referenceType,
+            List<NavigationMenu> menus,
+            ServerScriptModelRow serverScriptModelRow)
+        {
+            return menus?
+                .ExtensionWhere<NavigationMenu>(context)
+                .Where(menu => Visible(
+                    context: context,
+                    ss: ss,
+                    siteId: siteId,
+                    referenceType: referenceType,
+                    menu: menu,
+                    serverScriptModelRow: serverScriptModelRow))
+                .ToList()
+                    ?? new List<NavigationMenu>();
+        }
+
+        private static HtmlBuilder SkystarMenuList(
+            this HtmlBuilder hb,
+            Context context,
+            SiteSettings ss,
+            long siteId,
+            string referenceType,
+            string listId,
+            List<NavigationMenu> menus,
+            ServerScriptModelRow serverScriptModelRow,
+            Action append = null)
+        {
+            return hb.UiMenuList(
+                id: listId,
+                action: () =>
+                {
+                    menus.ForEach(menu =>
+                    {
+                        var id = menu.ContainerId ?? menu.MenuId;
+                        var childMenus = VisibleChildMenus(
+                            context: context,
+                            ss: ss,
+                            siteId: siteId,
+                            referenceType: referenceType,
+                            menus: menu.ChildMenus,
+                            serverScriptModelRow: serverScriptModelRow);
+                        hb.UiMenuItem(
+                            id: id,
+                            style: serverScriptModelRow?.Elements?.Hidden(id) == true
+                                ? "display:none;"
+                                : null,
+                            action: () => hb.ContentBody(
+                                context: context,
+                                ss: ss,
+                                siteId: siteId,
+                                childMenu: true,
+                                menu: menu,
+                                serverScriptLabelText: serverScriptModelRow?.Elements?.LabelText(id)),
+                            subList: childMenus.Any()
+                                ? () => hb.SkystarMenuList(
+                                    context: context,
+                                    ss: ss,
+                                    siteId: siteId,
+                                    referenceType: referenceType,
+                                    listId: menu.MenuId,
+                                    menus: childMenus,
+                                    serverScriptModelRow: serverScriptModelRow)
+                                : null);
+                    });
+                    append?.Invoke();
+                });
+        }
+
         private static HtmlBuilder SubMenu(
             this HtmlBuilder hb,
             Context context,
@@ -375,7 +649,7 @@ namespace Implem.Pleasanter.Libraries.HtmlParts
                     : "sub-menu",
                 attributes: new HtmlAttributes()
                     .Style(
-                        value: context.ThemeVersion1_0()
+                        value: context.ThemeVersion1_0() || context.ThemeVersion3_0()
                             ? "display:none;"
                             : string.Empty,
                         _using: serverScriptModelRow?.Elements?.Hidden(id) == true),
@@ -392,11 +666,11 @@ namespace Implem.Pleasanter.Libraries.HtmlParts
                         ss: ss,
                         siteId: siteId,
                         referenceType: referenceType,
-                        muenuId: menu.MenuId,
-                        css: context.ThemeVersion1_0()
+                        menuId: menu.MenuId,
+                        css: context.ThemeVersion1_0() ||  context.ThemeVersion3_0()
                             ? "menu"
                             : null,
-                        cssUiWidget: context.ThemeVersion1_0()
+                        cssUiWidget: context.ThemeVersion1_0()  ||  context.ThemeVersion3_0()
                             ? "ui-widget-content"
                             : null,
                         childMenu: true,
@@ -986,7 +1260,7 @@ namespace Implem.Pleasanter.Libraries.HtmlParts
                 && Permissions.CanManageUser(context: context)
                 && !ss.Locked();
         }
-        
+
         private static HtmlBuilder ResponsiveMenu(this HtmlBuilder hb, Context context)
         {
             return Parameters.Mobile.Responsive

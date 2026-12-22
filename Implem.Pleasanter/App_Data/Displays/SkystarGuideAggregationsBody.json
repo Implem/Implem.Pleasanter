@@ -1,0 +1,33 @@
+{
+    "Id": "SkystarGuideAggregationsBody",
+    "Type": 110,
+    "Languages": [
+        {
+            "Body": "See how many records match. Click a total to filter by it."
+        },
+        {
+            "Language": "zh",
+            "Body": "查看匹配的记录数量。点击汇总值即可按其筛选。"
+        },
+        {
+            "Language": "ja",
+            "Body": "該当するレコード数を確認できます。集計値をクリックすると絞り込めます。"
+        },
+        {
+            "Language": "de",
+            "Body": "Sehen Sie, wie viele Datensätze passen. Klicken Sie auf eine Summe, um danach zu filtern."
+        },
+        {
+            "Language": "ko",
+            "Body": "일치하는 레코드 수를 확인합니다. 집계 값을 클릭하면 해당 조건으로 필터링됩니다."
+        },
+        {
+            "Language": "es",
+            "Body": "Vea cuántos registros coinciden. Haga clic en un total para filtrar por él."
+        },
+        {
+            "Language": "vn",
+            "Body": "Xem số bản ghi phù hợp. Nhấp vào một giá trị tổng để lọc theo nó."
+        }
+    ]
+}

@@ -1,0 +1,33 @@
+{
+    "Id": "SkystarGuideViewSelectorBody",
+    "Type": 110,
+    "Languages": [
+        {
+            "Body": "Pick a saved combination of filters, sorting and columns."
+        },
+        {
+            "Language": "zh",
+            "Body": "选择已保存的筛选、排序和列的组合。"
+        },
+        {
+            "Language": "ja",
+            "Body": "保存済みのフィルタ・並び順・列の組み合わせを選べます。"
+        },
+        {
+            "Language": "de",
+            "Body": "Wählen Sie eine gespeicherte Kombination aus Filtern, Sortierung und Spalten."
+        },
+        {
+            "Language": "ko",
+            "Body": "저장된 필터, 정렬, 열 조합을 선택할 수 있습니다."
+        },
+        {
+            "Language": "es",
+            "Body": "Elija una combinación guardada de filtros, orden y columnas."
+        },
+        {
+            "Language": "vn",
+            "Body": "Chọn một tổ hợp bộ lọc, sắp xếp và cột đã lưu."
+        }
+    ]
+}

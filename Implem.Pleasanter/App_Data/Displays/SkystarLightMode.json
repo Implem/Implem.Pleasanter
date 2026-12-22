@@ -1,0 +1,33 @@
+{
+    "Id": "SkystarLightMode",
+    "Type": 110,
+    "Languages": [
+        {
+            "Body": "Light mode"
+        },
+        {
+            "Language": "zh",
+            "Body": "浅色模式"
+        },
+        {
+            "Language": "ja",
+            "Body": "ライトモード"
+        },
+        {
+            "Language": "de",
+            "Body": "Hellmodus"
+        },
+        {
+            "Language": "ko",
+            "Body": "라이트 모드"
+        },
+        {
+            "Language": "es",
+            "Body": "Modo claro"
+        },
+        {
+            "Language": "vn",
+            "Body": "Chế độ sáng"
+        }
+    ]
+}

@@ -6,6 +6,7 @@ using Implem.Pleasanter.Libraries.Requests;
 using Implem.Pleasanter.Libraries.Settings;
 using Implem.Pleasanter.Models;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Net;
 namespace Implem.Pleasanter.Libraries.HtmlParts
@@ -149,8 +150,26 @@ namespace Implem.Pleasanter.Libraries.HtmlParts
                 .Link(
                     href: Responses.Locations.Get(
                         context: context,
-                        parts: $"assets/themes/{context.Theme()}/custom.css?v={cacheBustingCode}"),
+                        parts: $"assets/themes/{context.Theme()}/custom.css?v={cacheBustingCode}{ThemeFileStamp(context: context)}"),
                     rel: "stylesheet");
+        }
+
+        private static string ThemeFileStamp(Context context)
+        {
+            if (context.Theme() != "skystar")
+            {
+                return string.Empty;
+            }
+            var path = Path.Combine(
+                Environments.CurrentDirectoryPath,
+                "wwwroot",
+                "assets",
+                "themes",
+                "skystar",
+                "custom.css");
+            return File.Exists(path)
+                ? File.GetLastWriteTimeUtc(path).Ticks.ToString()
+                : string.Empty;
         }
     }
 }

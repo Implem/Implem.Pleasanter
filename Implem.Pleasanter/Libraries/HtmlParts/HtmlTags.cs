@@ -9,13 +9,14 @@ namespace Implem.Pleasanter.Libraries.HtmlParts
         public static HtmlBuilder Html(
             this HtmlBuilder hb,
             string lang,
+            HtmlAttributes attributes = null,
             bool _using = true,
             Action action = null)
         {
             return _using
                 ? hb.Append(
                     tag: "html",
-                    attributes: new HtmlAttributes().Add("lang", lang),
+                    attributes: (attributes ?? new HtmlAttributes()).Add("lang", lang),
                     action: action)
                 : hb;
         }

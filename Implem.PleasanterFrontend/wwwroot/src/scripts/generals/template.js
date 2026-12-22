@@ -7,13 +7,22 @@
 
 $p.setTemplate = function () {
     var selector = '.template-selectable .control-selectable';
-    $('#TemplateTabsContainer:not(.applied)')
+    var $container = $('#TemplateTabsContainer:not(.applied)');
+    $container
         .tabs({
             beforeActivate: function (event, ui) {
-                $p.setTemplateData(ui.newPanel.find(selector));
+                var $list = ui.newPanel.find(selector);
+                $p.selectFirstTemplate($list);
+                $p.setTemplateData($list);
             }
         })
         .addClass('applied');
+    if ($container.length) {
+        var $first = $container.find('.ui-tabs-panel:visible ' + selector);
+        if ($p.selectFirstTemplate($first)) {
+            $p.setTemplateData($first);
+        }
+    }
     $(selector).selectable({
         selected: function (event, ui) {
             $(ui.selected)
@@ -29,6 +38,26 @@ $p.setTemplate = function () {
         }
     });
 };
+
+$p.selectFirstTemplate = function ($control) {
+    if (!$control.length || $control.find('li.ui-selected').length) return false;
+    var $first = $control.find('li').first();
+    if (!$first.length) return false;
+    $first.addClass('ui-selected');
+    return true;
+};
+
+$(document).on('dblclick', '.template-selectable .control-selectable li', function () {
+    var $control = $(this).closest('.control-selectable');
+    if (!$(this).hasClass('ui-selected')) {
+        $(this).addClass('ui-selected').siblings().removeClass('ui-selected');
+        $p.setTemplateData($control);
+    }
+    var $button = $('#OpenSiteTitleDialog');
+    if ($button.length && $button.is(':visible')) {
+        $p.openSiteTitleDialog($button);
+    }
+});
 
 $p.setTemplateData = function ($control) {
     var selected = $control.find('li.ui-selected');
@@ -60,7 +89,10 @@ $p.openSiteTitleDialog = function ($control) {
             modal: true,
             width: '370px',
             appendTo: '#Application',
-            resizable: false
+            resizable: false,
+            open: function () {
+                $('#SiteTitle').trigger('focus').trigger('select');
+            }
         });
     }
 };

@@ -1,0 +1,33 @@
+{
+    "Id": "SkystarGuideTabsBody",
+    "Type": 110,
+    "Languages": [
+        {
+            "Body": "Fields, history and links are grouped into tabs."
+        },
+        {
+            "Language": "zh",
+            "Body": "字段、历史记录和链接按选项卡分组。"
+        },
+        {
+            "Language": "ja",
+            "Body": "項目、変更履歴、リンクはタブにまとめられています。"
+        },
+        {
+            "Language": "de",
+            "Body": "Felder, Verlauf und Verknüpfungen sind in Registerkarten gruppiert."
+        },
+        {
+            "Language": "ko",
+            "Body": "필드, 변경 이력, 링크가 탭으로 묶여 있습니다."
+        },
+        {
+            "Language": "es",
+            "Body": "Los campos, el historial y los vínculos se agrupan en pestañas."
+        },
+        {
+            "Language": "vn",
+            "Body": "Các trường, lịch sử và liên kết được nhóm thành các thẻ."
+        }
+    ]
+}

@@ -1,0 +1,33 @@
+{
+    "Id": "SkystarGuideActionsTitle",
+    "Type": 110,
+    "Languages": [
+        {
+            "Body": "Actions"
+        },
+        {
+            "Language": "zh",
+            "Body": "操作"
+        },
+        {
+            "Language": "ja",
+            "Body": "操作"
+        },
+        {
+            "Language": "de",
+            "Body": "Aktionen"
+        },
+        {
+            "Language": "ko",
+            "Body": "작업"
+        },
+        {
+            "Language": "es",
+            "Body": "Acciones"
+        },
+        {
+            "Language": "vn",
+            "Body": "Thao tác"
+        }
+    ]
+}

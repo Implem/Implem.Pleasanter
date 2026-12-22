@@ -1,0 +1,33 @@
+{
+    "Id": "SkystarGuideAggregationsTitle",
+    "Type": 110,
+    "Languages": [
+        {
+            "Body": "Totals"
+        },
+        {
+            "Language": "zh",
+            "Body": "汇总"
+        },
+        {
+            "Language": "ja",
+            "Body": "集計"
+        },
+        {
+            "Language": "de",
+            "Body": "Summen"
+        },
+        {
+            "Language": "ko",
+            "Body": "집계"
+        },
+        {
+            "Language": "es",
+            "Body": "Totales"
+        },
+        {
+            "Language": "vn",
+            "Body": "Tổng hợp"
+        }
+    ]
+}

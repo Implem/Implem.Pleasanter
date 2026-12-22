@@ -1,0 +1,33 @@
+{
+    "Id": "SkystarGuideViewSelectorTitle",
+    "Type": 110,
+    "Languages": [
+        {
+            "Body": "Saved views"
+        },
+        {
+            "Language": "zh",
+            "Body": "已保存的视图"
+        },
+        {
+            "Language": "ja",
+            "Body": "保存済みビュー"
+        },
+        {
+            "Language": "de",
+            "Body": "Gespeicherte Ansichten"
+        },
+        {
+            "Language": "ko",
+            "Body": "저장된 보기"
+        },
+        {
+            "Language": "es",
+            "Body": "Vistas guardadas"
+        },
+        {
+            "Language": "vn",
+            "Body": "Chế độ xem đã lưu"
+        }
+    ]
+}

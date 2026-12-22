@@ -6259,6 +6259,366 @@ namespace Implem.Pleasanter.Libraries.Responses
                 data: data);
         }
 
+        public static string HelloSiteMenuAllResults(
+            Context context,
+            params string[] data)
+        {
+            return Get(
+                context: context,
+                id: "HelloSiteMenuAllResults",
+                data: data);
+        }
+
+        public static string HelloSiteMenuTitle(
+            Context context,
+            params string[] data)
+        {
+            return Get(
+                context: context,
+                id: "HelloSiteMenuTitle",
+                data: data);
+        }
+
+        public static string SkystarGuideMenuBarTitle(
+            Context context,
+            params string[] data)
+        {
+            return Get(
+                context: context,
+                id: "SkystarGuideMenuBarTitle",
+                data: data);
+        }
+
+        public static string SkystarGuideMenuBarBody(
+            Context context,
+            params string[] data)
+        {
+            return Get(
+                context: context,
+                id: "SkystarGuideMenuBarBody",
+                data: data);
+        }
+
+        public static string SkystarGuideSearchTitle(
+            Context context,
+            params string[] data)
+        {
+            return Get(
+                context: context,
+                id: "SkystarGuideSearchTitle",
+                data: data);
+        }
+
+        public static string SkystarGuideSearchBody(
+            Context context,
+            params string[] data)
+        {
+            return Get(
+                context: context,
+                id: "SkystarGuideSearchBody",
+                data: data);
+        }
+
+        public static string SkystarGuideSiteMenuTitle(
+            Context context,
+            params string[] data)
+        {
+            return Get(
+                context: context,
+                id: "SkystarGuideSiteMenuTitle",
+                data: data);
+        }
+
+        public static string SkystarGuideSiteMenuBody(
+            Context context,
+            params string[] data)
+        {
+            return Get(
+                context: context,
+                id: "SkystarGuideSiteMenuBody",
+                data: data);
+        }
+
+        public static string SkystarGuideAccountTitle(
+            Context context,
+            params string[] data)
+        {
+            return Get(
+                context: context,
+                id: "SkystarGuideAccountTitle",
+                data: data);
+        }
+
+        public static string SkystarGuideAccountBody(
+            Context context,
+            params string[] data)
+        {
+            return Get(
+                context: context,
+                id: "SkystarGuideAccountBody",
+                data: data);
+        }
+
+        public static string SkystarUnsavedChanges(
+            Context context,
+            params string[] data)
+        {
+            return Get(
+                context: context,
+                id: "SkystarUnsavedChanges",
+                data: data);
+        }
+
+        public static string SkystarDiscard(
+            Context context,
+            params string[] data)
+        {
+            return Get(
+                context: context,
+                id: "SkystarDiscard",
+                data: data);
+        }
+
+        public static string SkystarMoreActions(
+            Context context,
+            params string[] data)
+        {
+            return Get(
+                context: context,
+                id: "SkystarMoreActions",
+                data: data);
+        }
+
+        public static string SkystarSelectedItems(
+            Context context,
+            params string[] data)
+        {
+            return Get(
+                context: context,
+                id: "SkystarSelectedItems",
+                data: data);
+        }
+
+        public static string SkystarHelp(
+            Context context,
+            params string[] data)
+        {
+            return Get(
+                context: context,
+                id: "SkystarHelp",
+                data: data);
+        }
+
+        public static string SkystarDarkMode(
+            Context context,
+            params string[] data)
+        {
+            return Get(
+                context: context,
+                id: "SkystarDarkMode",
+                data: data);
+        }
+
+        public static string SkystarLightMode(
+            Context context,
+            params string[] data)
+        {
+            return Get(
+                context: context,
+                id: "SkystarLightMode",
+                data: data);
+        }
+
+        public static string SkystarGuideNext(
+            Context context,
+            params string[] data)
+        {
+            return Get(
+                context: context,
+                id: "SkystarGuideNext",
+                data: data);
+        }
+
+        public static string SkystarGuideDone(
+            Context context,
+            params string[] data)
+        {
+            return Get(
+                context: context,
+                id: "SkystarGuideDone",
+                data: data);
+        }
+
+        public static string SkystarGuideSkip(
+            Context context,
+            params string[] data)
+        {
+            return Get(
+                context: context,
+                id: "SkystarGuideSkip",
+                data: data);
+        }
+
+        public static string SkystarGuideViewModesTitle(
+            Context context,
+            params string[] data)
+        {
+            return Get(
+                context: context,
+                id: "SkystarGuideViewModesTitle",
+                data: data);
+        }
+
+        public static string SkystarGuideViewModesBody(
+            Context context,
+            params string[] data)
+        {
+            return Get(
+                context: context,
+                id: "SkystarGuideViewModesBody",
+                data: data);
+        }
+
+        public static string SkystarGuideViewSelectorTitle(
+            Context context,
+            params string[] data)
+        {
+            return Get(
+                context: context,
+                id: "SkystarGuideViewSelectorTitle",
+                data: data);
+        }
+
+        public static string SkystarGuideViewSelectorBody(
+            Context context,
+            params string[] data)
+        {
+            return Get(
+                context: context,
+                id: "SkystarGuideViewSelectorBody",
+                data: data);
+        }
+
+        public static string SkystarGuideFiltersTitle(
+            Context context,
+            params string[] data)
+        {
+            return Get(
+                context: context,
+                id: "SkystarGuideFiltersTitle",
+                data: data);
+        }
+
+        public static string SkystarGuideFiltersBody(
+            Context context,
+            params string[] data)
+        {
+            return Get(
+                context: context,
+                id: "SkystarGuideFiltersBody",
+                data: data);
+        }
+
+        public static string SkystarGuideAggregationsTitle(
+            Context context,
+            params string[] data)
+        {
+            return Get(
+                context: context,
+                id: "SkystarGuideAggregationsTitle",
+                data: data);
+        }
+
+        public static string SkystarGuideAggregationsBody(
+            Context context,
+            params string[] data)
+        {
+            return Get(
+                context: context,
+                id: "SkystarGuideAggregationsBody",
+                data: data);
+        }
+
+        public static string SkystarGuideNewRecordTitle(
+            Context context,
+            params string[] data)
+        {
+            return Get(
+                context: context,
+                id: "SkystarGuideNewRecordTitle",
+                data: data);
+        }
+
+        public static string SkystarGuideNewRecordBody(
+            Context context,
+            params string[] data)
+        {
+            return Get(
+                context: context,
+                id: "SkystarGuideNewRecordBody",
+                data: data);
+        }
+
+        public static string SkystarGuideTabsTitle(
+            Context context,
+            params string[] data)
+        {
+            return Get(
+                context: context,
+                id: "SkystarGuideTabsTitle",
+                data: data);
+        }
+
+        public static string SkystarGuideTabsBody(
+            Context context,
+            params string[] data)
+        {
+            return Get(
+                context: context,
+                id: "SkystarGuideTabsBody",
+                data: data);
+        }
+
+        public static string SkystarGuideCommentsTitle(
+            Context context,
+            params string[] data)
+        {
+            return Get(
+                context: context,
+                id: "SkystarGuideCommentsTitle",
+                data: data);
+        }
+
+        public static string SkystarGuideCommentsBody(
+            Context context,
+            params string[] data)
+        {
+            return Get(
+                context: context,
+                id: "SkystarGuideCommentsBody",
+                data: data);
+        }
+
+        public static string SkystarGuideActionsTitle(
+            Context context,
+            params string[] data)
+        {
+            return Get(
+                context: context,
+                id: "SkystarGuideActionsTitle",
+                data: data);
+        }
+
+        public static string SkystarGuideActionsBody(
+            Context context,
+            params string[] data)
+        {
+            return Get(
+                context: context,
+                id: "SkystarGuideActionsBody",
+                data: data);
+        }
+
         public static string HelpMenu(
             Context context,
             params string[] data)

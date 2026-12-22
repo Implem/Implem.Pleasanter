@@ -1,0 +1,33 @@
+{
+    "Id": "SkystarGuideFiltersBody",
+    "Type": 110,
+    "Languages": [
+        {
+            "Body": "Narrow the list by keyword, status, date or any column."
+        },
+        {
+            "Language": "zh",
+            "Body": "按关键字、状态、日期或任意列缩小列表范围。"
+        },
+        {
+            "Language": "ja",
+            "Body": "キーワード、状況、日付、任意の列で一覧を絞り込めます。"
+        },
+        {
+            "Language": "de",
+            "Body": "Grenzen Sie die Liste nach Stichwort, Status, Datum oder einer beliebigen Spalte ein."
+        },
+        {
+            "Language": "ko",
+            "Body": "키워드, 상태, 날짜 또는 원하는 열로 목록을 좁힐 수 있습니다."
+        },
+        {
+            "Language": "es",
+            "Body": "Acote la lista por palabra clave, estado, fecha o cualquier columna."
+        },
+        {
+            "Language": "vn",
+            "Body": "Thu hẹp danh sách theo từ khóa, trạng thái, ngày hoặc bất kỳ cột nào."
+        }
+    ]
+}

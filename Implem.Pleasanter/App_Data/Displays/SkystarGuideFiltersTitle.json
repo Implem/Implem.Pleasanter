@@ -1,0 +1,33 @@
+{
+    "Id": "SkystarGuideFiltersTitle",
+    "Type": 110,
+    "Languages": [
+        {
+            "Body": "Filters"
+        },
+        {
+            "Language": "zh",
+            "Body": "筛选"
+        },
+        {
+            "Language": "ja",
+            "Body": "フィルタ"
+        },
+        {
+            "Language": "de",
+            "Body": "Filter"
+        },
+        {
+            "Language": "ko",
+            "Body": "필터"
+        },
+        {
+            "Language": "es",
+            "Body": "Filtros"
+        },
+        {
+            "Language": "vn",
+            "Body": "Bộ lọc"
+        }
+    ]
+}

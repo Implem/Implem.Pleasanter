@@ -1,0 +1,33 @@
+{
+    "Id": "SkystarGuideViewModesBody",
+    "Type": 110,
+    "Languages": [
+        {
+            "Body": "Show the same records as a table, calendar, Kanban board, Gantt chart and more."
+        },
+        {
+            "Language": "zh",
+            "Body": "以表格、日历、看板、甘特图等方式显示相同的记录。"
+        },
+        {
+            "Language": "ja",
+            "Body": "同じレコードを一覧、カレンダー、カンバン、ガントチャートなどで表示できます。"
+        },
+        {
+            "Language": "de",
+            "Body": "Zeigen Sie dieselben Datensätze als Tabelle, Kalender, Kanban-Board, Gantt-Diagramm und mehr an."
+        },
+        {
+            "Language": "ko",
+            "Body": "같은 레코드를 표, 캘린더, 칸반, 간트 차트 등으로 볼 수 있습니다."
+        },
+        {
+            "Language": "es",
+            "Body": "Muestre los mismos registros como tabla, calendario, tablero Kanban, diagrama de Gantt y más."
+        },
+        {
+            "Language": "vn",
+            "Body": "Hiển thị cùng các bản ghi dưới dạng bảng, lịch, bảng Kanban, biểu đồ Gantt và hơn thế nữa."
+        }
+    ]
+}

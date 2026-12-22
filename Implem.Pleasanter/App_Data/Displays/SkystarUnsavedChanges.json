@@ -1,0 +1,33 @@
+{
+    "Id": "SkystarUnsavedChanges",
+    "Type": 110,
+    "Languages": [
+        {
+            "Body": "Unsaved changes"
+        },
+        {
+            "Language": "zh",
+            "Body": "有未保存的更改"
+        },
+        {
+            "Language": "ja",
+            "Body": "未保存の変更があります"
+        },
+        {
+            "Language": "de",
+            "Body": "Ungespeicherte Änderungen"
+        },
+        {
+            "Language": "ko",
+            "Body": "저장되지 않은 변경 사항"
+        },
+        {
+            "Language": "es",
+            "Body": "Cambios sin guardar"
+        },
+        {
+            "Language": "vn",
+            "Body": "Thay đổi chưa lưu"
+        }
+    ]
+}
