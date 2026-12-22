@@ -7,6 +7,7 @@
         <!--Model_SiteSettingsWithParameterNameLower-->
 
         where: Rds.#TableName#Where()
+<!--Model_Utilities_HistoryDiffTenantIdWhere ( Indent = 5 ) -->
             .#ModelName#Id(#modelName#Model.#ModelName#Id)
             .Ver(context.Forms.Int("Ver")),
         tableType: Sqls.TableTypes.NormalAndHistory);

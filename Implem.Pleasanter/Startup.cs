@@ -144,6 +144,7 @@ namespace Implem.Pleasanter.NetCore
                     options.Filters.Add(new HandleErrorExAttribute());
                     options.Filters.Add(new AuthorizeFilter(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build()));
                     options.Filters.Add(new CheckContextAttributes());
+                    options.Filters.Add(new CheckRouteArgumentsAttributes());
                     if (Parameters.Service.RequireHttps)
                     {
                         options.Filters.Add(new Microsoft.AspNetCore.Mvc.RequireHttpsAttribute());

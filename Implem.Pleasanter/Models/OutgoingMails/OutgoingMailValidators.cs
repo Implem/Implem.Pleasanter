@@ -35,6 +35,12 @@ namespace Implem.Pleasanter.Models
             {
                 return new ErrorData(type: Error.Types.HasNotPermission);
             }
+            if (!OutgoingMailUtilities.ManagementTargetExists(
+                context: context,
+                outgoingMailModel: outgoingMailModel))
+            {
+                return new ErrorData(type: Error.Types.NotFound);
+            }
             if (Parameters.Mail.Provider == MailProvider.SendGrid
                 && string.IsNullOrWhiteSpace(outgoingMailModel.To)
                 && string.IsNullOrWhiteSpace(Parameters.Mail.FixedFrom)

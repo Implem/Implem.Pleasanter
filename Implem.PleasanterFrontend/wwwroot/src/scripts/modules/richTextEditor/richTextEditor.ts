@@ -1,10 +1,16 @@
 import suneditor, { interfaces, plugins, langs } from 'suneditor';
-import DOMPurify from 'dompurify';
 import $ from 'jquery';
 
 import type { _Lang } from 'suneditor/langs/_Lang';
 
 import { ImageViewerModal } from '../../generals/modal/imageViewerModal';
+import {
+    acquireViewerScope,
+    findInPageLinkTarget,
+    isViewerInPageLink,
+    releaseViewerScope,
+    sanitizeViewerHtml
+} from './richTextEditor.sanitize';
 
 import suneditorEditorCss from 'suneditor/css/editor?inline';
 import suneditorContentsCss from 'suneditor/css/contents?inline';
@@ -37,29 +43,6 @@ const CUSTOM_STYLE_ID = 'rteCustomCss';
 const TOGGLE_BUTTON_CLASS = 'btn-editable-cmd';
 /** 空の 1 行 (ビューア表示のフォールバック用) */
 const EMPTY_LINE = '<p><br></p>';
-
-/**
- * ビューア(読み取り専用 / smartdesign)表示用に HTML をサニタイズする。
- * DOMPurify は既定で `target` を除去するため、別タブ表示(target=_blank)を維持できるよう
- * `target`/`rel` を許可する。target=_blank には reverse-tabnabbing 対策で rel を補完する。
- * (編集モードは SunEditor の attributeWhitelist:{ a:'target|href|rel' } で保持されるため対象外)
- *
- * ※ ビューア出力の期待値をテストで再現できるよう、モジュール関数として公開している。
- */
-export function sanitizeViewerHtml(html: string): string {
-    // form はスクリプト実行ベクターではないが、閲覧表示にフォームは不要でフィッシングの
-    // 余地になるため除去する (iframe/object/embed 等は DOMPurify 既定で除去される)
-    const clean = DOMPurify.sanitize(html, { ADD_ATTR: ['target', 'rel'], FORBID_TAGS: ['form'] });
-    const doc = new DOMParser().parseFromString(clean, 'text/html');
-    // 既存 rel(nofollow 等)を保持しつつ、reverse-tabnabbing 対策の noopener/noreferrer を補完する
-    doc.querySelectorAll('a[target="_blank"]').forEach(a => {
-        const rel = new Set((a.getAttribute('rel') ?? '').split(/\s+/).filter(Boolean));
-        rel.add('noopener');
-        rel.add('noreferrer');
-        a.setAttribute('rel', [...rel].join(' '));
-    });
-    return doc.body.innerHTML;
-}
 
 /** アップロード可能な画像の MIME タイプ / 拡張子 */
 const VALID_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/gif'];
@@ -177,6 +160,8 @@ class RichTextEditorElement extends HTMLElement {
     private sunEditor?: SunEditor.Instance;
     private editorContainer: HTMLElement = document.createElement('div');
     private viewerContainer?: HTMLElement;
+    /** 閲覧表示の本文の印 (本文の id・name の前置きに使う。画面から外れるまで同じ値) */
+    private viewerScope?: string;
     private safariObserver?: MutationObserver;
     private smartDesignObserver?: MutationObserver;
     private controller?: HTMLTextAreaElement | null;
@@ -205,6 +190,7 @@ class RichTextEditorElement extends HTMLElement {
         if (this.isReadOnly) {
             this.viewerInit();
             this.editorContainer.addEventListener('click', this.imageViewerHandle);
+            this.editorContainer.addEventListener('click', this.inPageLinkHandle);
         } else {
             this.editorInit();
             this.setInitContent();
@@ -227,6 +213,11 @@ class RichTextEditorElement extends HTMLElement {
         }
         this.safariObserver?.disconnect();
         this.smartDesignObserver?.disconnect();
+        this.editorContainer.removeEventListener('click', this.inPageLinkHandle);
+        if (this.viewerScope) {
+            releaseViewerScope(this.viewerScope);
+            this.viewerScope = undefined;
+        }
     }
 
     // --- 編集モードの初期化 -----------------------------------------------
@@ -403,10 +394,14 @@ class RichTextEditorElement extends HTMLElement {
 
     private viewerInit() {
         if (!this.controller) return;
+        // 画面に付け直したとき (要素を移す操作で、切り離しと接続が続けて走る) は、前の表示を捨てる。
+        // 前の表示の印は切り離したときに返していて、ほかの閲覧表示が使っていることがある
+        this.viewerContainer?.remove();
         this.viewerContainer = this.htmlParser('<div class="sun-editor-editable"></div>');
         this.viewerContainer.style.fontFamily = (document.querySelector('#RteDefaultFont') as HTMLInputElement)?.value;
         // ビューア(プレーン div)表示用フォールバック: 空だと div が高さ0で潰れるため空段落を出す
-        this.viewerContainer.innerHTML = sanitizeViewerHtml(this.controller.value || EMPTY_LINE);
+        this.viewerScope ??= acquireViewerScope(this, this.controller);
+        this.viewerContainer.innerHTML = sanitizeViewerHtml(this.controller.value || EMPTY_LINE, this.viewerScope);
         this.editorContainer.classList.add(this.controller.disabled ? 'app-disabled' : 'app-readonly');
         this.editorContainer.append(this.viewerContainer);
     }
@@ -590,6 +585,37 @@ class RichTextEditorElement extends HTMLElement {
         }
     };
 
+    /**
+     * 閲覧表示の中で、本文の前置きの付いた値を指すページ内リンクを押したとき、URL を変えずに飛び先へ移る。
+     * 履歴を積まず、hashchange・popstate も起こさない。飛び先を上に合わせてスクロールし (スクロールする
+     * 入れ物の中でも見える所へ来る)、フォーカスも移す。フォーカスできない要素には tabindex="-1" を付ける
+     * (閲覧表示は読むだけなので、保存の本文には入らない)。
+     * 飛び先が閲覧表示の中に無くなっていたときも、URL は変えず、何もしない。
+     * 修飾キー付き・左ボタン以外のクリック、別の窓で開くリンク (target が _self 以外)、
+     * 本文の外を指すリンク (#top など) は、ブラウザに任せる。
+     * リンクにフォーカスして Enter を押したときも、ブラウザが click を送るので、同じ動きになる。
+     * 聞く所は editorContainer で、関数は同じものなので、描き直し・付け直しで 2 重にならない。
+     */
+    private inPageLinkHandle = (event: MouseEvent) => {
+        if (event.defaultPrevented || event.button !== 0) return;
+        if (event.ctrlKey || event.shiftKey || event.altKey || event.metaKey) return;
+        if (!this.viewerContainer || !this.viewerScope) return;
+        const link = (event.target as Element | null)?.closest('a[href]');
+        if (!link || !this.viewerContainer.contains(link)) return;
+        const linkTarget = link.getAttribute('target');
+        if (linkTarget && linkTarget.toLowerCase() !== '_self') return;
+        if (!isViewerInPageLink(link, this.viewerScope)) return;
+        event.preventDefault();
+        const target = findInPageLinkTarget(this.viewerContainer, link, this.viewerScope) as HTMLElement | null;
+        if (!target) return;
+        target.scrollIntoView({ block: 'start' });
+        target.focus({ preventScroll: true });
+        if (document.activeElement !== target) {
+            target.setAttribute('tabindex', '-1');
+            target.focus({ preventScroll: true });
+        }
+    };
+
     // --- スマートデザイン連携 ---------------------------------------------
 
     private smartDesignSetting() {
@@ -673,9 +699,10 @@ class RichTextEditorElement extends HTMLElement {
         if (this.sunEditor) {
             // エディタは空文字でも suneditor 自身が空段落を払い出すためフォールバック不要
             this.sunEditor.$.html.set(val);
-        } else if (this.viewerContainer && this.isSmartdesign) {
+        } else if (this.viewerContainer && this.controller && this.isSmartdesign) {
+            this.viewerScope ??= acquireViewerScope(this, this.controller);
             // ビューア(プレーン div)表示用フォールバック: 空だと div が高さ0で潰れるため空段落を出す
-            this.viewerContainer.innerHTML = sanitizeViewerHtml(val || EMPTY_LINE);
+            this.viewerContainer.innerHTML = sanitizeViewerHtml(val || EMPTY_LINE, this.viewerScope);
         }
     }
 }

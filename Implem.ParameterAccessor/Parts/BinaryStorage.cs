@@ -78,14 +78,21 @@ namespace Implem.ParameterAccessor.Parts
 
         public bool IsContentPreviewable(string contentType)
         {
-            if (string.IsNullOrEmpty(contentType)
-                || BrowserAllowMimeTypes == null
-                || BrowserAllowMimeTypes.Count == 0)
+            var mediaType = MediaType(contentType: contentType);
+            if (mediaType.Length == 0
+                || BrowserAllowMimeTypes == null)
             {
                 return false;
             }
-            var lowerContentType = contentType.ToLower();
-            return BrowserAllowMimeTypes.Any(allowMimeTypes => allowMimeTypes.ToLower() == lowerContentType);
+            return BrowserAllowMimeTypes.Any(allowMimeType => MediaType(contentType: allowMimeType) == mediaType);
+        }
+
+        public static string MediaType(string contentType)
+        {
+            return (contentType ?? string.Empty)
+                .Split(';')[0]
+                .Trim()
+                .ToLowerInvariant();
         }
 
         public bool IsStoreExternal()

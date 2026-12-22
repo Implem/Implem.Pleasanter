@@ -87,6 +87,13 @@ namespace Implem.Pleasanter.Libraries.Security
 
         public static Dictionary<long, Types> Get(Context context)
         {
+            return GetPermissionHash(
+                context: context,
+                id: context.Id);
+        }
+
+        public static Dictionary<long, Types> GetPermissionHash(Context context, long id)
+        {
             if (context.Authenticated)
             {
                 var statements = new List<SqlStatement>()
@@ -95,10 +102,10 @@ namespace Implem.Pleasanter.Libraries.Security
                         context.Sqls.GetPermissions,
                         new SqlParamCollection())
                 };
-                if (context.Id > 0 && context.Id != context.SiteId)
+                if (id > 0 && id != context.SiteId)
                 {
                     statements.Add(new SqlStatement(
-                        context.Sqls.GetPermissionsById.Replace("@ReferenceId", context.Id.ToStr()),
+                        context.Sqls.GetPermissionsById.Replace("@ReferenceId", id.ToStr()),
                         new SqlParamCollection()));
                 }
                 return Hash(
@@ -703,9 +710,7 @@ namespace Implem.Pleasanter.Libraries.Security
         public static bool CanSendMail(this Context context, SiteSettings ss, bool site = false)
         {
             if (context.ContractSettings.Mail == false) return false;
-            switch (Strings.CoalesceEmpty(
-                context.Forms.Get("Controller"),
-                context.Controller))
+            switch (SendMailTarget(context: context))
             {
                 case "parameters":
                 case "tenants":
@@ -731,6 +736,17 @@ namespace Implem.Pleasanter.Libraries.Security
                         return context.ItemsCan(ss: ss, type: Types.SendMail, site: site);
                     }
             }
+        }
+
+        private static string SendMailTarget(Context context)
+        {
+            if (context.Api)
+            {
+                return string.Empty;
+            }
+            return context.Controller == "outgoingmails"
+                ? context.RouteData.Get(key: "reference")?.ToLower() ?? string.Empty
+                : context.Controller;
         }
 
         public static bool CanImport(this Context context, SiteSettings ss, bool site = false)

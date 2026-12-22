@@ -21,7 +21,7 @@ public string ReloadRow(Context context)
         context: context,
         initSiteSettings: true,
         setSiteIntegration: true);
-    var id = context.Forms.Long("Id");
+    var id = context.Forms.Long(key: "ReloadRowId");
     switch (Site.ReferenceType)
     {
 

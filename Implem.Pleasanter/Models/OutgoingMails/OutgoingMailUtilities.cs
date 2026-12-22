@@ -40,6 +40,10 @@ namespace Implem.Pleasanter.Models
             int referenceVer)
         {
             if (context.IsForm) return hb;
+            if (referenceType is "Users" or "Depts" or "Groups")
+            {
+                referenceType = referenceType.ToLowerInvariant();
+            }
             return hb.Form(
                 attributes: new HtmlAttributes()
                     .Id("OutgoingMailsForm")
@@ -49,19 +53,24 @@ namespace Implem.Pleasanter.Models
                         id: referenceId,
                         controller: "OutgoingMails")),
                 action: () =>
-                    new OutgoingMailCollection(
+                {
+                    if (referenceId <= 0 && referenceType is "users" or "depts" or "groups") return;
+                    var outgoingMails = new OutgoingMailCollection(
                         context: context,
                         where: Rds.OutgoingMailsWhere()
                             .ReferenceType(referenceType)
                             .ReferenceId(referenceId)
                             .ReferenceVer(referenceVer, _operator: "<="),
                         orderBy: Rds.OutgoingMailsOrderBy()
-                            .OutgoingMailId(SqlOrderBy.Types.desc))
-                                .ForEach(outgoingMailModel => hb
-                                    .OutgoingMailListItem(
-                                        context: context,
-                                        ss: ss,
-                                        outgoingMailModel: outgoingMailModel)));
+                            .OutgoingMailId(SqlOrderBy.Types.desc));
+                    if (outgoingMails.Count == 0) return;
+                    var canSendMail = context.CanSendMail(ss: ss);
+                    outgoingMails.ForEach(outgoingMailModel => hb.OutgoingMailListItem(
+                        context: context,
+                        ss: ss,
+                        outgoingMailModel: outgoingMailModel,
+                        canSendMail: canSendMail));
+                });
         }
 
         /// <summary>
@@ -72,6 +81,23 @@ namespace Implem.Pleasanter.Models
             Context context,
             SiteSettings ss,
             OutgoingMailModel outgoingMailModel)
+        {
+            return hb.OutgoingMailListItem(
+                context: context,
+                ss: ss,
+                outgoingMailModel: outgoingMailModel,
+                canSendMail: context.CanSendMail(ss: ss));
+        }
+
+        /// <summary>
+        /// Fixed:
+        /// </summary>
+        private static HtmlBuilder OutgoingMailListItem(
+            this HtmlBuilder hb,
+            Context context,
+            SiteSettings ss,
+            OutgoingMailModel outgoingMailModel,
+            bool canSendMail)
         {
             return hb.Div(
                 css: "item",
@@ -124,7 +150,7 @@ namespace Implem.Pleasanter.Models
                                     icon: "ui-icon-mail-closed",
                                     action: "Reply",
                                     method: "put"),
-                            _using: context.CanSendMail(ss: ss))));
+                            _using: canSendMail)));
         }
 
         /// <summary>
@@ -183,10 +209,22 @@ namespace Implem.Pleasanter.Models
                 case Error.Types.None: break;
                 default: return invalid.MessageJson(context: context);
             }
-            var outgoingMailModel = new OutgoingMailModel().Get(
-                context: context,
-                where: Rds.OutgoingMailsWhere().OutgoingMailId(
-                    context.Forms.Long("OutgoingMails_OutgoingMailId")));
+            var outgoingMailId = context.Forms.Long(key: "OutgoingMails_OutgoingMailId");
+            var referenceMailModel = outgoingMailId > 0
+                ? new OutgoingMailModel(
+                    context: context,
+                    reference: reference,
+                    referenceId: id)
+                : new OutgoingMailModel();
+            var outgoingMailModel = referenceMailModel.ReferenceType.IsNullOrEmpty() == false
+                && referenceMailModel.ReferenceId > 0
+                    ? new OutgoingMailModel().Get(
+                        context: context,
+                        where: ReplySourceWhere(
+                            context: context,
+                            referenceMailModel: referenceMailModel,
+                            outgoingMailId: outgoingMailId))
+                    : new OutgoingMailModel();
             var hb = new HtmlBuilder();
             return new ResponseCollection(context: context)
                 .Html("#OutgoingMailDialog", hb
@@ -233,6 +271,74 @@ namespace Implem.Pleasanter.Models
                 .Invoke("initOutgoingMailDialog")
                 .Focus("#OutgoingMails_Body")
                 .ToJson();
+        }
+
+        /// <summary>
+        /// Fixed:
+        /// </summary>
+        internal static SqlWhereCollection ReplySourceWhere(
+            Context context, OutgoingMailModel referenceMailModel, long outgoingMailId)
+        {
+            var where = Rds.OutgoingMailsWhere()
+                .ReferenceType(value: referenceMailModel.ReferenceType)
+                .ReferenceId(value: referenceMailModel.ReferenceId)
+                .OutgoingMailId(value: outgoingMailId);
+            var target = ManagementTargetSelect(
+                context: context,
+                referenceType: referenceMailModel.ReferenceType,
+                referenceId: referenceMailModel.ReferenceId);
+            return target != null
+                ? where.ReferenceId_In(sub: target)
+                : where.ReferenceType(
+                    value: new[] { "users", "depts", "groups" },
+                    _operator: "<>");
+        }
+
+        /// <summary>
+        /// Fixed:
+        /// </summary>
+        internal static bool ManagementTargetExists(
+            Context context, OutgoingMailModel outgoingMailModel)
+        {
+            var target = ManagementTargetSelect(
+                context: context,
+                referenceType: outgoingMailModel.ReferenceType,
+                referenceId: outgoingMailModel.ReferenceId);
+            return target == null
+                || Repository.ExecuteTable(
+                    context: context,
+                    statements: target).Rows.Count > 0;
+        }
+
+        /// <summary>
+        /// Fixed:
+        /// </summary>
+        private static SqlSelect ManagementTargetSelect(
+            Context context, string referenceType, long referenceId)
+        {
+            switch (referenceType)
+            {
+                case "users":
+                    return Rds.SelectUsers(
+                        column: Rds.UsersColumn().UserId(),
+                        where: Rds.UsersWhere()
+                            .TenantId(value: context.TenantId)
+                            .UserId(value: referenceId));
+                case "depts":
+                    return Rds.SelectDepts(
+                        column: Rds.DeptsColumn().DeptId(),
+                        where: Rds.DeptsWhere()
+                            .TenantId(value: context.TenantId)
+                            .DeptId(value: referenceId));
+                case "groups":
+                    return Rds.SelectGroups(
+                        column: Rds.GroupsColumn().GroupId(),
+                        where: Rds.GroupsWhere()
+                            .TenantId(value: context.TenantId)
+                            .GroupId(value: referenceId));
+                default:
+                    return null;
+            }
         }
 
         /// <summary>

@@ -1,4 +1,10 @@
-﻿ss.Columns
+﻿AttachmentsReferenceFilter.RemoveOnUpdate(
+    context: context,
+    ss: ss,
+    attachmentsHash: AttachmentsHash,
+    savedAttachmentsHash: SavedAttachmentsHash,
+    referenceId: #ModelName#Id);
+ss.Columns
     .Where(column => column.ColumnName.StartsWith("Attachments"))
     .ForEach(column => GetAttachments(column.ColumnName).SetData(
         context: context,

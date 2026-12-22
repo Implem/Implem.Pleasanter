@@ -63,7 +63,8 @@ namespace Implem.Pleasanter.Libraries.HtmlParts
                                 .DataFormat(anchorFormat),
                             action: () => hb.A(
                                 text: text,
-                                href: anchorFormat?.Replace("{Value}", text),
+                                href: HtmlAnchors.Href(
+                                    href: anchorFormat?.Replace("{Value}", text)),
                                 target: openAnchorNewTab
                                     ? "_blank"
                                     : string.Empty),

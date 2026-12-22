@@ -9151,12 +9151,13 @@ namespace Implem.Pleasanter.Models
 
         public static string UpdateByCalendar(Context context, SiteSettings ss)
         {
+            var eventId = context.Forms.Long(key: "EventId");
             var resultModel = new ResultModel(
                 context: context,
                 ss: ss,
-                resultId: ss.DashboardParts?.Any() == true
-                    ? context.Forms.Long("EventId")
-                    : context.Forms.Long("Id"),
+                resultId: context.Id == context.SiteId || eventId == context.Id
+                    ? eventId
+                    : 0,
                 formData: context.Forms);
             var invalid = ResultValidators.OnUpdating(
                 context: context,
@@ -10647,10 +10648,13 @@ namespace Implem.Pleasanter.Models
 
         public static string UpdateByKamban(Context context, SiteSettings ss)
         {
+            var kambanId = context.Forms.Long(key: "KambanId");
             var resultModel = new ResultModel(
                 context: context,
                 ss: ss,
-                resultId: context.Forms.Long("KambanId"),
+                resultId: context.Id == context.SiteId || kambanId == context.Id
+                    ? kambanId
+                    : 0,
                 formData: context.Forms);
             var invalid = ResultValidators.OnUpdating(
                 context: context,

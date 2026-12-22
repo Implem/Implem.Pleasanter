@@ -2138,6 +2138,10 @@ namespace Implem.Pleasanter.Models
             {
                 return Error.Types.HasNotPermission.MessageJson(context: context);
             }
+            if (groupModel.AccessStatus != Databases.AccessStatuses.Selected)
+            {
+                return Error.Types.NotFound.MessageJson(context: context);
+            }
             var hb = new HtmlBuilder();
             hb.Div(
                 css: "tabs-panel-inner",
@@ -2184,7 +2188,9 @@ namespace Implem.Pleasanter.Models
                 context: context,
                 ss: ss,
                 column: HistoryColumn(columns),
-                where: Rds.GroupsWhere().GroupId(groupModel.GroupId),
+                where: Rds.GroupsWhere()
+                    .TenantId(context.TenantId)
+                    .GroupId(groupModel.GroupId),
                 orderBy: Rds.GroupsOrderBy().Ver(SqlOrderBy.Types.desc),
                 tableType: Sqls.TableTypes.NormalAndHistory)
                     .ForEach(groupModelHistory => hb
@@ -2233,6 +2239,7 @@ namespace Implem.Pleasanter.Models
                 context: context,
                 ss: ss,
                 where: Rds.GroupsWhere()
+                    .TenantId(context.TenantId)
                     .GroupId(groupModel.GroupId)
                     .Ver(context.Forms.Int("Ver")),
                 tableType: Sqls.TableTypes.NormalAndHistory);

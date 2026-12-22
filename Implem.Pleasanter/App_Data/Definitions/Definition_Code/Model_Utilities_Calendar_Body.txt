@@ -122,12 +122,13 @@
 
 public static string UpdateByCalendar(Context context, SiteSettings ss)
 {
+    var eventId = context.Forms.Long(key: "EventId");
     var #modelName#Model = new #ModelName#Model(
         context: context,
         ss: ss,
-        #modelName#Id: ss.DashboardParts?.Any() == true
-            ? context.Forms.Long("EventId")
-            : context.Forms.Long("Id"),
+        #modelName#Id: context.Id == context.SiteId || eventId == context.Id
+            ? eventId
+            : 0,
         formData: context.Forms);
     var invalid = #ModelName#Validators.OnUpdating(
         context: context,

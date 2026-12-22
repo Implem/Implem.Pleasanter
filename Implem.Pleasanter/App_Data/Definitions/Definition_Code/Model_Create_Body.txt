@@ -73,6 +73,9 @@ public List<SqlStatement> CreateStatements(
 
     bool otherInitValue = false)
 {
+
+<!--Model_RemoveAttachmentsReferences_Create-->
+
     var statements = new List<SqlStatement>();
 
 <!--Model_IfDuplicated-->

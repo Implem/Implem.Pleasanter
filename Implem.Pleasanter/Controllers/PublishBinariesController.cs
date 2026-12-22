@@ -35,7 +35,7 @@ namespace Implem.Pleasanter.Controllers
             var log = new SysLogModel(context: context);
             var file = BinaryUtilities.Download(context: context, guid: guid);
             log.Finish(context: context, responseSize: file?.FileContents?.Length ?? 0);
-            var result = FileContentResults.FileStreamResult(file: file);
+            var result = FileContentResults.DownloadResult(file: file);
             if (result == null)
             {
                 return RedirectToAction("notfound", "errors");
@@ -52,17 +52,12 @@ namespace Implem.Pleasanter.Controllers
                 context: context,
                 guid: guid,
                 readMode: BinaryReadMode.BufferIfPreviewable);
-            log.Finish(context: context, responseSize: file?.FileContents?.Length ?? 0);
+            log.Finish(context: context, responseSize: FileContentResults.ResponseSize(file: file));
             if (file == null)
             {
                 return RedirectToAction("notfound", "errors");
             }
-            if (Implem.DefinitionAccessor.Parameters.BinaryStorage.IsContentPreviewable(file.ContentType))
-            {
-                var result = file.FileStream();
-                return File(result.FileContents, result.ContentType);
-            }
-            return FileContentResults.FileStreamResult(file: file);
+            return FileContentResults.ShowResult(file: file);
         }
     }
 }

@@ -173,16 +173,16 @@ namespace Implem.Pleasanter.Controllers
             }
             var ss = SiteSettingsUtilities.BackgroundJobsSiteSettings(
                 context: context);
-            var controlId = context.Forms.ControlId();
-            var columnName = controlId
-                .Substring(controlId.IndexOf("__") + 2)
-                .Replace("_DateRange", string.Empty);
-            var column = ss.GetColumn(
+            var column = ResponseFilterDialogs.GetRangeFilterColumn(
                 context: context,
-                columnName: columnName)
-                    ?? ss.GetColumn(
-                        context: context,
-                        columnName: "JobFinishedTime");
+                ss: ss,
+                controlId: context.Forms.ControlId(),
+                suffix: "_DateRange");
+            if (column == null)
+            {
+                log.Finish(context: context, responseSize: 0);
+                return Messages.ResponseNotFound(context: context).ToJson();
+            }
             var json = new ResponseCollection(context: context)
                 .Html(
                     "#SetDateRangeDialog",

@@ -20,6 +20,7 @@ namespace Implem.Pleasanter.Libraries.Responses
         public long FileLength;
         public int ErrorStatusCode;
         public string ErrorMessage;
+        public ResponseFileOrigin Origin;
 
         public ResponseFile(
             string fileContent,

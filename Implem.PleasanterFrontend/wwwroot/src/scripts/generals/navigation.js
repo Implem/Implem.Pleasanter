@@ -1,4 +1,6 @@
-﻿$p.currentIndex = function (array) {
+﻿import { isBlockedAnchorHref } from './anchor.js';
+
+$p.currentIndex = function (array) {
     return array.indexOf($('#Id').val());
 };
 
@@ -34,7 +36,9 @@ $p.back = function () {
     }
 };
 
+// リンクとして出さないスキームの URL には、移らない(判定は anchor.js の isBlockedAnchorHref)。
 $p.transition = function (url) {
+    if (isBlockedAnchorHref(url)) return;
     try {
         location.href = url;
     } catch (e) {

@@ -62,13 +62,25 @@ namespace Implem.Pleasanter.Libraries.DataTypes
             }
             var tempRoot = Path.GetFullPath(Path.Combine(Directories.Temp(), guid))
                 + Path.DirectorySeparatorChar;
-            var fullPath = Path.GetFullPath(Path.Combine(tempRoot, name));
-            if (!fullPath.StartsWith(tempRoot, StringComparison.Ordinal))
+            try
+            {
+                var fullPath = Path.GetFullPath(
+                    Path.Combine(
+                        tempRoot,
+                        name));
+                if (!fullPath.StartsWith(
+                    tempRoot,
+                    StringComparison.Ordinal))
+                {
+                    return false;
+                }
+                path = fullPath;
+                return true;
+            }
+            catch (PathTooLongException)
             {
                 return false;
             }
-            path = fullPath;
-            return true;
         }
 
         [OnDeserialized]
@@ -164,6 +176,10 @@ namespace Implem.Pleasanter.Libraries.DataTypes
             long referenceId,
             bool verUp)
         {
+            if (!Validators.IsValidGuid(Guid))
+            {
+                return;
+            }
             if (column?.NotDeleteExistHistory != true
                 || (verUp == false
                     && !ExistsHistory(
@@ -218,7 +234,11 @@ namespace Implem.Pleasanter.Libraries.DataTypes
                             .Extension(Extension)
                             .Size(Size)
                             .ContentType(ContentType),
-                        where: Rds.BinariesWhere().Guid(Guid)));
+                        where: Rds.BinariesWhere()
+                            .TenantId(context.TenantId)
+                            .Guid(Guid)
+                            .BinaryType("Temporary")
+                            .Creator(context.UserId)));
                 }
                 else
                 {
@@ -237,7 +257,11 @@ namespace Implem.Pleasanter.Libraries.DataTypes
                             .Extension(Extension)
                             .Size(Size)
                             .ContentType(ContentType),
-                        where: Rds.BinariesWhere().Guid(Guid)));
+                        where: Rds.BinariesWhere()
+                            .TenantId(context.TenantId)
+                            .ReferenceId(referenceId, _using: referenceId != 0)
+                            .Guid(Guid)
+                            .BinaryType("Attachments")));
                 }
             }
             else if (Deleted == true && !Overwritten.HasValue)
@@ -252,7 +276,11 @@ namespace Implem.Pleasanter.Libraries.DataTypes
                 {
                     statements.Add(Rds.DeleteBinaries(
                         factory: context,
-                        where: Rds.BinariesWhere().Guid(Guid)));
+                        where: Rds.BinariesWhere()
+                            .TenantId(context.TenantId)
+                            .ReferenceId(referenceId)
+                            .Guid(Guid)
+                            .BinaryType("Attachments")));
                 }
             }
             else
@@ -262,13 +290,40 @@ namespace Implem.Pleasanter.Libraries.DataTypes
                     case "Linked":
                         statements.Add(Rds.UpdateBinaries(
                             param: Rds.BinariesParam()
-                                .ReferenceId(referenceId),
-                            where: Rds.BinariesWhere().Guid(Guid)));
+                                .ReferenceId(referenceId, _using: referenceId != 0)
+                                .ReferenceId(raw: Def.Sql.Identity, _using: referenceId == 0),
+                            where: Rds.BinariesWhere()
+                                .TenantId(context.TenantId)
+                                .ReferenceId(
+                                    value: LinkableReferenceIds(
+                                        ss: ss,
+                                        referenceId: referenceId),
+                                    multiParamOperator: " or ")
+                                .Guid(Guid)
+                                .BinaryType("Attachments")
+                                .Creator(context.UserId)
+                                .Add(raw: "(\"CreatedTime\"=\"UpdatedTime\")")));
                         break;
                     default:
                         break;
                 }
             }
+        }
+
+        internal static long[] LinkableReferenceIds(SiteSettings ss, long referenceId)
+        {
+            var referenceIds = new List<long>();
+            if (referenceId != 0)
+            {
+                referenceIds.Add(referenceId);
+            }
+            if (ss != null && ss.SiteId != referenceId)
+            {
+                referenceIds.Add(ss.SiteId);
+            }
+            return referenceIds.Count > 0
+                ? referenceIds.ToArray()
+                : new long[] { 0 };
         }
 
         private void MoveBinFromRdsToExternal(
@@ -282,7 +337,8 @@ namespace Implem.Pleasanter.Libraries.DataTypes
                     where: Rds.BinariesWhere()
                         .TenantId(context.TenantId)
                         .Guid(Guid)
-                        .BinaryType("Temporary")))
+                        .BinaryType("Temporary")
+                        .Creator(context.UserId)))
                 .AsEnumerable()
                 .FirstOrDefault();
             if (dataRow == null) return;
@@ -492,29 +548,76 @@ namespace Implem.Pleasanter.Libraries.DataTypes
 
         public bool Exists(Context context)
         {
-            var localPath = Path.Combine(Directories.BinaryStorage(), "Attachments", Guid);
-            var providerName = BinaryUtilities.BinaryStorageProvider(
-                column: null,
-                size: Size.GetValueOrDefault());
-            var provider = BinaryStorageProviderFactory.Create(providerName);
-            if ((provider != null && provider.Exists($"Attachments/{Guid}"))
-                || Files.Exists(localPath)
-                || (TryGetTempFilePath(Guid, Name, out var temp) && Files.Exists(temp)))
+            if (Guid.IsNullOrEmpty())
+            {
+                return false;
+            }
+            if (TryGetStoredFilePath(
+                guid: Guid,
+                path: out var localPath))
+            {
+                var providerName = BinaryUtilities.BinaryStorageProvider(
+                    column: null,
+                    size: Size.GetValueOrDefault());
+                var provider = BinaryStorageProviderFactory.Create(providerName);
+                if ((provider != null && provider.Exists($"Attachments/{Guid}"))
+                    || Files.Exists(localPath))
+                {
+                    return true;
+                }
+            }
+            if (TryGetTempFilePath(
+                guid: Guid,
+                name: Name,
+                path: out var temp)
+                && Files.Exists(temp))
             {
                 return true;
             }
-            else
+            return Repository.ExecuteScalar_int(
+                context: context,
+                transactional: false,
+                statements: Rds.SelectCount(
+                    tableName: "Binaries",
+                    where: Rds.BinariesWhere()
+                        .TenantId(context.TenantId)
+                        .Guid(Guid)
+                        .Add(raw: $"(\"Bin\" is not null)"))) == 1;
+        }
+
+        private static bool TryGetStoredFilePath(string guid, out string path)
+        {
+            path = null;
+            if (!Files.ValidateFileName(fileName: guid)
+                || Path.GetFileName(guid) != guid
+                || guid.Contains(".."))
             {
-                if (Guid.IsNullOrEmpty()) return false;
-                return Repository.ExecuteScalar_int(
-                    context: context,
-                    transactional: false,
-                    statements: Rds.SelectCount(
-                        tableName: "Binaries",
-                        where: Rds.BinariesWhere()
-                            .TenantId(context.TenantId)
-                            .Guid(Guid)
-                            .Add(raw: $"(\"Bin\" is not null)"))) == 1;
+                return false;
+            }
+            var attachmentsRoot = Path.GetFullPath(
+                Path.Combine(
+                    Directories.BinaryStorage(),
+                    "Attachments"))
+                + Path.DirectorySeparatorChar;
+            try
+            {
+                var fullPath = Path.GetFullPath(
+                    Path.Combine(
+                        attachmentsRoot,
+                        guid));
+                if (!fullPath.StartsWith(
+                    attachmentsRoot,
+                    StringComparison.Ordinal)
+                    || fullPath.Length <= attachmentsRoot.Length)
+                {
+                    return false;
+                }
+                path = fullPath;
+                return true;
+            }
+            catch (PathTooLongException)
+            {
+                return false;
             }
         }
 

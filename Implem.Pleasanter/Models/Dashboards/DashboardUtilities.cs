@@ -1743,61 +1743,73 @@ namespace Implem.Pleasanter.Models
                                     css: dashboardPart.QuickAccessLayout == Libraries.Settings.QuickAccessLayout.Vertical
                                         ? "dashboard-part-nav-menu-vertical" : "dashboard-part-nav-menu",
                                     action: () => QuickAccessSites(context: context, sites: sites)
-                                        .ForEach(quickAccess =>
-                                        {
-                                            var href = string.Empty;
-                                            var text = string.Empty;
-                                            var iconName = string.Empty;
-                                            var itemTypeCss = string.Empty;
-                                            if (!quickAccess.Settings.Url.IsNullOrEmpty())
-                                            {
-                                                href = quickAccess.Settings.Url;
-                                                text = Strings.CoalesceEmpty(quickAccess.Settings.Title, quickAccess.Settings.Url);
-                                                iconName = Strings.CoalesceEmpty(quickAccess.Settings.Icon, "language");
-                                                itemTypeCss = " dashboard-part-nav-external " + quickAccess.Settings.Css;
-                                            }
-                                            else
-                                            {
-                                                if (quickAccess.Model.SiteId == 0)
-                                                {
-                                                    quickAccess.Model.Title = new Title() { DisplayValue = Displays.Top(context: context) };
-                                                    quickAccess.Model.ReferenceType = "Sites";
-                                                }
-                                                text = Strings.CoalesceEmpty(quickAccess.Settings.Title, quickAccess.Model.Title.DisplayValue);
-                                                href = GetQuickAccessHref(context, quickAccess);
-                                                switch (quickAccess.Model.ReferenceType)
-                                                {
-                                                    case "Sites":
-                                                        itemTypeCss = " dashboard-part-nav-folder " + quickAccess.Settings.Css;
-                                                        iconName = Strings.CoalesceEmpty(quickAccess.Settings.Icon, "folder");
-                                                        break;
-                                                    case "Dashboards":
-                                                        itemTypeCss = " dashboard-part-nav-dashboard " + quickAccess.Settings.Css;
-                                                        iconName = Strings.CoalesceEmpty(quickAccess.Settings.Icon, "dashboard");
-                                                        break;
-                                                    case "Wikis":
-                                                        itemTypeCss = " dashboard-part-nav-wiki " + quickAccess.Settings.Css;
-                                                        iconName = Strings.CoalesceEmpty(quickAccess.Settings.Icon, "text_snippet");
-                                                        break;
-                                                    default:
-                                                        itemTypeCss = " dashboard-part-nav-table " + quickAccess.Settings.Css;
-                                                        iconName = Strings.CoalesceEmpty(quickAccess.Settings.Icon, "table");
-                                                        break;
-                                                }
-                                            }
-                                            hb.Li(css: "dashboard-part-nav-item" + itemTypeCss.TrimEnd(),
-                                                   action: () => hb
-                                                       .Span(css: "material-symbols-outlined",
-                                                           action: () => hb.Text(iconName))
-                                                       .A(
-                                                           css: "dashboard-part-nav-link",
-                                                           text: text,
-                                                           href: href,
-                                                           target: quickAccess.Settings.OpenInNewTab
-                                                               ? "_blank"
-                                                               : null));
-                                        })));
+                                        .ForEach(quickAccess => hb.QuickAccessItem(
+                                            context: context,
+                                            quickAccess: quickAccess))));
                 });
+        }
+
+        /// <summary>
+        /// Fixed:
+        /// </summary>
+        internal static HtmlBuilder QuickAccessItem(
+            this HtmlBuilder hb,
+            Context context,
+            QuickAccessSiteModel quickAccess)
+        {
+            var href = string.Empty;
+            var text = string.Empty;
+            var iconName = string.Empty;
+            var itemTypeCss = string.Empty;
+            if (!quickAccess.Settings.Url.IsNullOrEmpty())
+            {
+                href = HtmlAnchors.Href(quickAccess.Settings.Url);
+                text = Strings.CoalesceEmpty(quickAccess.Settings.Title, quickAccess.Settings.Url);
+                iconName = Strings.CoalesceEmpty(quickAccess.Settings.Icon, "language");
+                itemTypeCss = " dashboard-part-nav-external " + quickAccess.Settings.Css;
+            }
+            else
+            {
+                if (quickAccess.Model.SiteId == 0)
+                {
+                    quickAccess.Model.Title = new Title() { DisplayValue = Displays.Top(context: context) };
+                    quickAccess.Model.ReferenceType = "Sites";
+                }
+                text = Strings.CoalesceEmpty(quickAccess.Settings.Title, quickAccess.Model.Title.DisplayValue);
+                href = GetQuickAccessHref(context, quickAccess);
+                switch (quickAccess.Model.ReferenceType)
+                {
+                    case "Sites":
+                        itemTypeCss = " dashboard-part-nav-folder " + quickAccess.Settings.Css;
+                        iconName = Strings.CoalesceEmpty(quickAccess.Settings.Icon, "folder");
+                        break;
+                    case "Dashboards":
+                        itemTypeCss = " dashboard-part-nav-dashboard " + quickAccess.Settings.Css;
+                        iconName = Strings.CoalesceEmpty(quickAccess.Settings.Icon, "dashboard");
+                        break;
+                    case "Wikis":
+                        itemTypeCss = " dashboard-part-nav-wiki " + quickAccess.Settings.Css;
+                        iconName = Strings.CoalesceEmpty(quickAccess.Settings.Icon, "text_snippet");
+                        break;
+                    default:
+                        itemTypeCss = " dashboard-part-nav-table " + quickAccess.Settings.Css;
+                        iconName = Strings.CoalesceEmpty(quickAccess.Settings.Icon, "table");
+                        break;
+                }
+            }
+            return hb.Li(
+                css: "dashboard-part-nav-item" + itemTypeCss.TrimEnd(),
+                action: () => hb
+                    .Span(
+                        css: "material-symbols-outlined",
+                        action: () => hb.Text(iconName))
+                    .A(
+                        css: "dashboard-part-nav-link",
+                        text: text,
+                        href: href,
+                        target: quickAccess.Settings.OpenInNewTab
+                            ? "_blank"
+                            : null));
         }
 
         /// <summary>
@@ -2294,6 +2306,18 @@ namespace Implem.Pleasanter.Models
         /// <summary>
         /// Fixed:
         /// </summary>
+        private static bool IsDashboardPartSite(
+            Context context,
+            SiteSettings ss)
+        {
+            var partSiteIds = ss.GetIntegratedSites(context: context).Skip(1);
+            return partSiteIds.Contains(ss.SiteId)
+                && ss.AllowedIntegratedSites?.Contains(ss.SiteId) == true;
+        }
+
+        /// <summary>
+        /// Fixed:
+        /// </summary>
         public static string UpdateByCalendar(
             Context context,
             SiteSettings ss)
@@ -2307,6 +2331,15 @@ namespace Implem.Pleasanter.Models
                 setAllChoices: true);
             currentSs.IntegratedSites = dashboardPart.CalendarSitesData;
             currentSs.SetSiteIntegration(context: context);
+            if (!IsDashboardPartSite(
+                context: context,
+                ss: currentSs))
+            {
+                return Messages.ResponseNotFound(context: context).ToJson();
+            }
+            context.SetPermissions(
+                ss: currentSs,
+                referenceId: context.Forms.Long("EventId"));
             currentSs.SetDashboardParts(dashboardPart: dashboardPart);
             currentSs.SaveViewType = ss.SaveViewType;
             var hb = new HtmlBuilder();
@@ -2517,6 +2550,15 @@ namespace Implem.Pleasanter.Models
                 setAllChoices: true);
             currentSs.IntegratedSites = dashboardPart.KambanSitesData;
             currentSs.SetSiteIntegration(context: context);
+            if (!IsDashboardPartSite(
+                context: context,
+                ss: currentSs))
+            {
+                return Messages.ResponseNotFound(context: context).ToJson();
+            }
+            context.SetPermissions(
+                ss: currentSs,
+                referenceId: context.Forms.Long("KambanId"));
             currentSs.SetDashboardParts(dashboardPart: dashboardPart);
             currentSs.SaveViewType = ss.SaveViewType;
             if ( currentSs.AllowedIntegratedSites?.Count > 1)

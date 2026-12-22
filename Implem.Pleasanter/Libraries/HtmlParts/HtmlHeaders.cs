@@ -133,7 +133,9 @@ namespace Implem.Pleasanter.Libraries.HtmlParts
                                 attributes: new HtmlAttributes()
                                     .Id($"AnnouncementContainer_{issueModel.IssueId}")
                                     .Class("annonymous", _using: !context.Authenticated),
-                                action: () => hb.Raw(text: issueModel.Body));
+                                action: () => hb.Raw(text: AnnouncementBody.RemoveScripts(
+                                    html: issueModel.Body,
+                                    server: context.Server)));
                         }
                     }));
             }

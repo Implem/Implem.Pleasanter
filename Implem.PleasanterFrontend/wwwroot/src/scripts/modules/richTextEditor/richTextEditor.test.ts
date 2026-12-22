@@ -136,7 +136,8 @@ vi.mock('suneditor', () => ({
 }));
 
 // 副作用 (customElements.define) のため読み込む。ToggleReadonlyPlugin は単体検証用に import する
-import { ToggleReadonlyPlugin, sanitizeViewerHtml } from './richTextEditor';
+import { ToggleReadonlyPlugin } from './richTextEditor';
+import { sanitizeViewerHtml } from './richTextEditor.sanitize';
 
 // --- ヘルパ ------------------------------------------------------------------
 
@@ -832,9 +833,10 @@ describe('value の getter / setter', () => {
         expect(viewer.innerHTML).toContain('updated');
 
         asValue(el).value = ''; // 空は空段落フォールバック (val || EMPTY_LINE) が適用される
-        // 実装と同一経路 (sanitizeViewerHtml: DOMPurify → DOMParser 再シリアライズ) の出力と比較する。
-        // 素の DOMPurify.sanitize と比較すると入力次第でシリアライズ差により脆くなるため。
-        expect(viewer.innerHTML).toBe(sanitizeViewerHtml('<p><br></p>'));
+        // 実装と同じ関数 (sanitizeViewerHtml) の出力と比較する。
+        // 素の DOMPurify.sanitize と比較すると、閲覧表示の設定の差で結果が変わるため。
+        // (空段落には id・name が無いので、本文の印は出力に出ない)
+        expect(viewer.innerHTML).toBe(sanitizeViewerHtml('<p><br></p>', 'x'));
         expect(viewer.innerHTML).not.toBe(''); // 空文字にはならない
     });
 

@@ -1,0 +1,1 @@
+﻿where: Rds.#TableName#Where().#ModelName#Id(#modelName#Model.#ModelName#Id),

@@ -2018,6 +2018,9 @@ namespace Implem.Pleasanter.Models
             AiProviderUtilities.ResolveMaskedConnectionSettings(
                 ss: siteApiModel.SiteSettings,
                 storedSs: null);
+            ExtendedHeaderUtilities.KeepStoredExtendedHeader(
+                ss: siteApiModel.SiteSettings,
+                storedSs: null);
             var siteModel = new SiteModel(
                 context: context,
                 parentId: parentId,
@@ -2092,6 +2095,9 @@ namespace Implem.Pleasanter.Models
                 return false;
             }
             AiProviderUtilities.ResolveMaskedConnectionSettings(
+                ss: siteApiModel.SiteSettings,
+                storedSs: null);
+            ExtendedHeaderUtilities.KeepStoredExtendedHeader(
                 ss: siteApiModel.SiteSettings,
                 storedSs: null);
             var siteModel = new SiteModel(
@@ -2171,6 +2177,9 @@ namespace Implem.Pleasanter.Models
             if (siteApiModel?.SiteSettings != null)
             {
                 AiProviderUtilities.ResolveMaskedConnectionSettings(
+                    ss: siteApiModel.SiteSettings,
+                    storedSs: siteModel.SiteSettings);
+                ExtendedHeaderUtilities.KeepStoredExtendedHeader(
                     ss: siteApiModel.SiteSettings,
                     storedSs: siteModel.SiteSettings);
             }
@@ -2266,6 +2275,9 @@ namespace Implem.Pleasanter.Models
             if (siteApiModel?.SiteSettings != null)
             {
                 AiProviderUtilities.ResolveMaskedConnectionSettings(
+                    ss: siteApiModel.SiteSettings,
+                    storedSs: siteModel.SiteSettings);
+                ExtendedHeaderUtilities.KeepStoredExtendedHeader(
                     ss: siteApiModel.SiteSettings,
                     storedSs: siteModel.SiteSettings);
             }
@@ -2836,6 +2848,7 @@ namespace Implem.Pleasanter.Models
                         context: context,
                         errorData: new ErrorData(type: Error.Types.NotFound));
                 }
+                Libraries.SitePackages.Utilities.RemoveExtendedHeader(sitePackage: sitePackage);
                 ss.SiteId = parentId;
                 Libraries.SitePackages.Utilities.ImportSitePackage(
                     context: context,
@@ -3626,6 +3639,7 @@ namespace Implem.Pleasanter.Models
                 {
                     return Error.Types.InternalServerError.MessageJson(context: context);
                 }
+                Libraries.SitePackages.Utilities.RemoveExtendedHeader(sitePackage: sitePackage);
                 ss.SiteId = parentId;
                 return Libraries.SitePackages.Utilities.ImportSitePackage(
                     context: context,

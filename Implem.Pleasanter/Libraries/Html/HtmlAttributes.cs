@@ -39,7 +39,7 @@ namespace Implem.Pleasanter.Libraries.Html
             if (!value.IsNullOrEmpty() && _using)
             {
                 Add("id");
-                Add(value);
+                Add(HttpUtility.HtmlAttributeEncode(value));
             }
             return this;
         }
@@ -49,7 +49,7 @@ namespace Implem.Pleasanter.Libraries.Html
             if (!value.IsNullOrEmpty() && _using)
             {
                 Add("name");
-                Add(value);
+                Add(HttpUtility.HtmlAttributeEncode(value));
             }
             return this;
         }
@@ -371,7 +371,7 @@ namespace Implem.Pleasanter.Libraries.Html
             if (!value.IsNullOrEmpty() && _using)
             {
                 Add("data-id");
-                Add(value);
+                Add(HttpUtility.HtmlAttributeEncode(value));
             }
             return this;
         }

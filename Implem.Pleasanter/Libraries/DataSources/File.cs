@@ -25,6 +25,7 @@ namespace Implem.Pleasanter.Libraries.DataSources
                     statements: Rds.DeleteBinaries(
                         factory: context,
                         where: Rds.BinariesWhere()
+                            .TenantId(context.TenantId)
                             .BinaryType("Temporary")
                             .Guid(guid)));
             }

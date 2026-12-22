@@ -160,7 +160,8 @@ namespace Implem.Pleasanter.Libraries.Extensions
                         {
                             hb.A(
                                 text: value,
-                                href: column.AnchorFormat.Replace("{Value}", value),
+                                href: HtmlAnchors.Href(
+                                    href: column.AnchorFormat.Replace("{Value}", value)),
                                 target: column.OpenAnchorNewTab == true
                                     ? "_blank"
                                     : string.Empty);

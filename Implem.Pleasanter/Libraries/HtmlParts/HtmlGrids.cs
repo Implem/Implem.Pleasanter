@@ -355,7 +355,8 @@ namespace Implem.Pleasanter.Libraries.HtmlParts
                             .Button(
                                 title: Displays.Reload(context: context),
                                 controlCss: "button-icon",
-                                onClick: $"$p.getData($(this)).Id={dataId};$p.send($(this));",
+                                onClick: $"$p.getData($(this)).ReloadRowId={dataId};"
+                                    + "$p.send($(this));",
                                 icon: "ui-icon-refresh",
                                 action: "ReloadRow",
                                 method: "post",

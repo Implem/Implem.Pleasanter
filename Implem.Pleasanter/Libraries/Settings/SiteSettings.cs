@@ -2263,7 +2263,8 @@ namespace Implem.Pleasanter.Libraries.Settings
                 column.ValidateNumber = column.ValidateNumber ?? columnDefinition.ValidateNumber;
                 column.ValidateDate = column.ValidateDate ?? columnDefinition.ValidateDate;
                 column.ValidateEmail = column.ValidateEmail ?? columnDefinition.ValidateEmail;
-                column.ValidateEqualTo = column.ValidateEqualTo ?? columnDefinition.ValidateEqualTo;
+                column.ValidateEqualTo = Validators.ElementIdSelectorOrNull(column.ValidateEqualTo)
+                    ?? columnDefinition.ValidateEqualTo;
                 column.ValidateMaxLength = column.ValidateMaxLength ?? columnDefinition.MaxLength;
                 column.ClientRegexValidation = column.ClientRegexValidation ?? columnDefinition.ClientRegexValidation;
                 column.ServerRegexValidation = column.ServerRegexValidation ?? columnDefinition.ServerRegexValidation;
@@ -4664,6 +4665,20 @@ namespace Implem.Pleasanter.Libraries.Settings
                 });
         }
 
+        private void SetValidateEqualTo(Context context, Column column, string value)
+        {
+            column.ValidateEqualTo = Validators.ElementIdSelectorOrNull(value);
+            if (column.ValidateEqualTo != value)
+            {
+                new SysLogModel(
+                    context: context,
+                    method: nameof(SetValidateEqualTo),
+                    message: $"Ignored ValidateEqualTo of column '{column.ColumnName}' in site {SiteId}"
+                        + " because it is not an element ID selector.",
+                    sysLogType: SysLogModel.SysLogTypes.Warning);
+            }
+        }
+
         public void SetColumnProperty(
             Context context, Column column, string propertyName, string value)
         {
@@ -4708,7 +4723,12 @@ namespace Implem.Pleasanter.Libraries.Settings
                 case "ValidateNumber": column.ValidateNumber = value.ToBool(); break;
                 case "ValidateDate": column.ValidateDate = value.ToBool(); break;
                 case "ValidateEmail": column.ValidateEmail = value.ToBool(); break;
-                case "ValidateEqualTo": column.ValidateEqualTo = value.ToString(); break;
+                case "ValidateEqualTo":
+                    SetValidateEqualTo(
+                        context: context,
+                        column: column,
+                        value: value);
+                    break;
                 case "ValidateMaxLength": column.ValidateMaxLength = value.ToInt(); break;
                 case "MaxLength": column.MaxLength = value.ToDecimal(); break;
                 case "ClientRegexValidation": column.ClientRegexValidation = value; break;

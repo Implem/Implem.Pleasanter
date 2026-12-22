@@ -1,3 +1,7 @@
-﻿WriteAttachments(
+﻿AttachmentsReferenceFilter.KeepStoredFilesOnDelete(
+    context: context,
+    attachmentsHash: AttachmentsHash,
+    referenceId: #ModelName#Id);
+WriteAttachments(
     context: context,
     ss: ss);

@@ -108,12 +108,26 @@ const newRecord = (calendarSuffix: string) => {
 const isMidnight = (date: Date) => {
     return date.getHours() === 0 && date.getMinutes() === 0 && date.getSeconds() === 0;
 };
+// サイトのカレンダーで、統合先のサイトのイベントを更新するときの送信先を返す。
+// フォームの action の末尾の /items/<画面のサイト ID>/_action_ の区間だけをイベントのサイト ID に置き換え、
+// 先頭のアプリケーションのパスは変えない。画面のサイトのイベントは undefined（フォームの action へ送る）。
+const eventSiteAction = ($control: JQuery<HTMLElement>, eventSiteId: string | number | undefined) => {
+    const siteId = String($('#SiteId').val());
+    const eventSite = String(eventSiteId ?? '');
+    const formAction = String($control.closest('form').attr('action'));
+    const siteTail = `/items/${siteId}/_action_`;
+    const isOtherSiteEvent = eventSite !== '' && eventSite !== siteId;
+    return isOtherSiteEvent && formAction.endsWith(siteTail)
+        ? `${formAction.slice(0, formAction.length - siteTail.length)}/items/${eventSite}/_action_`
+        : undefined;
+};
 const updateRecord = (calendarSuffix: string) => {
     return (info: EventChangeArg) => {
         $p.clearData();
         const data = $p.getData($('.main-form'));
         const fromTo = String($(`#CalendarFromTo${calendarSuffix}`).val()).split('-');
         const prefix = `${$(`#CalendarReferenceType${calendarSuffix}`).val()}_`;
+        let formAction: string | undefined;
         if (calendarSuffix !== '') {
             $p.set($(`#CalendarSuffix${calendarSuffix}`), String($(`#CalendarSuffix${calendarSuffix}`).val()));
             data.SiteId = info.event.extendedProps.siteId;
@@ -123,7 +137,8 @@ const updateRecord = (calendarSuffix: string) => {
             $p.set($(`#CalendarEnd${calendarSuffix}`), String($(`#CalendarEnd${calendarSuffix}`).val()));
             $p.set($(`#CalendarViewType${calendarSuffix}`), String($(`#CalendarViewType${calendarSuffix}`).val()));
         } else {
-            data.Id = info.event.id;
+            data['EventId'] = info.event.id;
+            formAction = eventSiteAction($(`#FullCalendarBody${calendarSuffix}`), info.event.extendedProps.siteId);
         }
         data[prefix + fromTo[0]] = dateTimeString(info.event.start!);
         if (info.event.end === null) {
@@ -136,7 +151,7 @@ const updateRecord = (calendarSuffix: string) => {
             data[prefix + fromTo[1]] = dateTimeString(endDate);
         }
         $p.saveScroll();
-        $p.send($(`#FullCalendarBody${calendarSuffix}`));
+        $p.send($(`#FullCalendarBody${calendarSuffix}`), undefined, undefined, undefined, formAction);
     };
 };
 const getEventsData = (calendarSuffix: string) => {
@@ -313,7 +328,7 @@ const setMonthly = (
                 });
             },
             helper: function () {
-                return $('<div />').addClass('dragging').append($(this).text());
+                return $('<div />').addClass('dragging').text($(this).text());
             }
         });
         $(`#Calendar${calendarSuffix} .container`).droppable({
@@ -331,13 +346,15 @@ const setMonthly = (
                     document.querySelector(`#CalendarGroupByColumnName${calendarSuffix}`) as HTMLInputElement | null
                 )?.value;
                 const groupByValue = (e.target as HTMLElement).dataset.value;
+                let formAction: string | undefined;
                 if (calendarSuffix !== '') {
                     $p.set($(`#CalendarSuffix${calendarSuffix}`), String($(`#CalendarSuffix${calendarSuffix}`).val()));
                     data.SiteId = $control.attr('data-siteid');
                     data.Id = $('#Id').val();
                     data['EventId'] = $control.attr('data-id');
                 } else {
-                    data.Id = $control.attr('data-id');
+                    data['EventId'] = $control.attr('data-id');
+                    formAction = eventSiteAction($(`#CalendarBody${calendarSuffix}`), $control.attr('data-siteid'));
                 }
                 data[`${prefix}${fromTo[0]}`] = dateTimeString(target, from);
                 const dataTo = $control.attr('data-to');
@@ -350,7 +367,7 @@ const setMonthly = (
                     data[`${prefix}${groupByName}`] = groupByValue;
                 }
                 $p.saveScroll();
-                $p.send($(`#CalendarBody${calendarSuffix}`));
+                $p.send($(`#CalendarBody${calendarSuffix}`), undefined, undefined, undefined, formAction);
             }
         });
     }
@@ -456,7 +473,7 @@ const addItem = (
             .append(
                 `${element.Time !== undefined ? `${element.Time} ` : ''}${element.StatusHtml ? element.StatusHtml : ''}`
             )
-            .append($('<span />').addClass('title-label').text(htmlEncode(element.Title)))
+            .append($('<span />').addClass('title-label').text(element.Title))
     );
     $cell.append(item);
     hash[id]++;
@@ -469,20 +486,11 @@ const removeTimeZoneSuffix = (datetimeStr: string | undefined) => {
     }
 };
 
-const htmlEncode = (str: string) => {
-    return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-};
-
-// 項目にマウスを重ねたときに表示する文言を組み立てる。
+// 項目にマウスを重ねたときに表示する文言を組み立てる。title 属性に入れるので、題名は生の文字のまま。
 // 期間として表示しない場合は to に undefined を渡す。
 const tooltipTitle = (title: string, from: Date, to: Date | undefined, format: string) => {
     const period = to === undefined ? '' : ` - ${$p.dateTimeFormatString(to, format)}`;
-    return `${htmlEncode(title)} -- ${$p.dateTimeFormatString(from, format)}${period}`;
+    return `${title} -- ${$p.dateTimeFormatString(from, format)}${period}`;
 };
 $p.moveCalendar = (type: string, calendarSuffix: string | number) => {
     $p.clearData();

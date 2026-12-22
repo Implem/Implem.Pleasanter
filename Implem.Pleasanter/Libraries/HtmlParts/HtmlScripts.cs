@@ -90,10 +90,6 @@ namespace Implem.Pleasanter.Libraries.HtmlParts
                         nonce: context.Nonce)
                     .Script(src: Responses.Locations.Get(
                         context: context,
-                        parts: "assets/plugins/lightbox/lightbox.min.js"),
-                        nonce: context.Nonce)
-                    .Script(src: Responses.Locations.Get(
-                        context: context,
                         parts: "assets/plugins/gridstack.js/gridstack-all.min.js"),
                         nonce: context.Nonce)
                     .Script(src: Responses.Locations.Get(

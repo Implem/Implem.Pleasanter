@@ -18,6 +18,10 @@ namespace Implem.Pleasanter.Libraries.Responses
 {
     public static class FileContentResults
     {
+        public const string DefaultDownloadName = "download";
+        public const string OctetStreamContentType = "application/octet-stream";
+        public const string PdfContentType = "application/pdf";
+
         public static ResponseFile Download(
             Context context,
             string guid,
@@ -44,10 +48,10 @@ namespace Implem.Pleasanter.Libraries.Responses
                             context: context,
                             siteId: dataRow.Long("ReferenceId")),
                         site: true)
-                            ? Bytes(
+                            ? Generated(file: Bytes(
                                 context: context,
                                 dataRow: dataRow,
-                                readMode: readMode)
+                                readMode: readMode))
                             : null;
                 default:
                     return Bytes(
@@ -493,6 +497,117 @@ namespace Implem.Pleasanter.Libraries.Responses
                     FileDownloadName = file.FileDownloadName
                 };
             }
+        }
+
+        public static ActionResult ShowResult(ResponseFile file)
+        {
+            return ShowResult(
+                file: file,
+                binaryStorage: Parameters.BinaryStorage);
+        }
+
+        public static ActionResult ShowResult(
+            ResponseFile file,
+            ParameterAccessor.Parts.BinaryStorage binaryStorage)
+        {
+            if (file == null)
+            {
+                return null;
+            }
+            var generated = file.Origin == ResponseFileOrigin.Generated;
+            if (!binaryStorage.IsContentPreviewable(contentType: file.ContentType))
+            {
+                return generated
+                    ? FileStreamResult(file: file)
+                    : AttachmentResult(
+                        file: file,
+                        contentType: OctetStreamContentType);
+            }
+            var content = file.FileStream();
+            return generated
+                || ParameterAccessor.Parts.BinaryStorage.MediaType(contentType: file.ContentType) == PdfContentType
+                    ? new FileContentResult(
+                        content.FileContents,
+                        content.ContentType)
+                    : new SandboxFileContentResult(
+                        fileContents: content.FileContents,
+                        contentType: content.ContentType);
+        }
+
+        public static FileStreamResult DownloadResult(ResponseFile file)
+        {
+            return DownloadResult(
+                file: file,
+                binaryStorage: Parameters.BinaryStorage);
+        }
+
+        public static FileStreamResult DownloadResult(
+            ResponseFile file,
+            ParameterAccessor.Parts.BinaryStorage binaryStorage)
+        {
+            if (file == null)
+            {
+                return null;
+            }
+            if (file.Origin == ResponseFileOrigin.Generated)
+            {
+                return FileStreamResult(file: file);
+            }
+            return AttachmentResult(
+                file: file,
+                contentType: binaryStorage.IsContentPreviewable(contentType: file.ContentType)
+                    ? file.ContentType
+                    : OctetStreamContentType);
+        }
+
+        public static FileStreamResult ApiDownloadResult(ResponseFile file)
+        {
+            if (file == null)
+            {
+                return null;
+            }
+            if (file.Origin == ResponseFileOrigin.Generated)
+            {
+                return FileStreamResult(file: file);
+            }
+            return AttachmentResult(
+                file: file,
+                contentType: file.ContentType);
+        }
+
+        public static string DownloadName(string fileName)
+        {
+            return fileName.IsNullOrEmpty()
+                ? DefaultDownloadName
+                : fileName;
+        }
+
+        public static int ResponseSize(ResponseFile file)
+        {
+            return (int)Math.Min(
+                file?.StreamLength ?? 0,
+                int.MaxValue);
+        }
+
+        private static FileStreamResult AttachmentResult(ResponseFile file, string contentType)
+        {
+            return new FileStreamResult(
+                file.IsFileInfo()
+                    ? System.IO.File.OpenRead(file.FileInfo.FullName)
+                    : file.FileContentsStream,
+                contentType)
+            {
+                FileDownloadName = DownloadName(fileName: file.FileDownloadName)
+            };
+        }
+
+        private static ResponseFile Generated(ResponseFile file)
+        {
+            if (file != null)
+            {
+                file.Origin = ResponseFileOrigin.Generated;
+            }
+            return file;
         }
     }
 }

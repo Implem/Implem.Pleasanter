@@ -890,6 +890,25 @@ namespace Implem.Pleasanter.Models
                     default: return invalid.MessageJson(context);
                 }
             }
+            var fileUuid = context.Forms.Get("uuid")?.Split(',');
+            var fileUuids = context.Forms.Get("Uuids")?.Split(',');
+            if (attachments?.Any(static attachment => attachment == null
+                    || (attachment.Added == true && !Validators.IsValidGuid(value: attachment.Guid))) == true
+                || fileUuid?.Any(static uuid => !Validators.IsValidGuid(value: uuid)) == true
+                || fileUuids?.Any(static uuid => !Validators.IsValidGuid(value: uuid)) == true)
+            {
+                return Error.Types.InvalidRequest.MessageJson(context);
+            }
+            {
+                var invalid = BinaryValidators.OnUploadingTemporaryGuids(
+                    context: context,
+                    guids: fileUuid);
+                switch (invalid)
+                {
+                    case Error.Types.None: break;
+                    default: return invalid.MessageJson(context);
+                }
+            }
             {
                 var invalid = BinaryValidators.OnUploading(context, column, attachments, context.PostedFiles, new[] { contentRange });
                 switch (invalid)
@@ -923,8 +942,6 @@ namespace Implem.Pleasanter.Models
                 }
             }
             var controlId = context.Forms.Get("ControlId");
-            var fileUuid = context.Forms.Get("uuid")?.Split(',');
-            var fileUuids = context.Forms.Get("Uuids")?.Split(',');
             var fileNames = context.Forms.Get("fileNames")
                 ?.Deserialize<string[]>()
                 ?.Select(static fileName => Files.NormalizeFileName(fileName: fileName))
@@ -1362,6 +1379,15 @@ namespace Implem.Pleasanter.Models
             Context context,
             Attachment attachment)
         {
+            var referenceErrorData = BinaryValidators.OnUploadingToReference(
+                context: context,
+                referenceId: attachment.ReferenceId ?? 0);
+            if (referenceErrorData.Type != Error.Types.None)
+            {
+                return ApiResults.Error(
+                    context: context,
+                    errorData: referenceErrorData);
+            }
             var invalid = BinaryValidators.OnUploading(
                 context: context,
                 attachments: new Attachments() { attachment });
@@ -1372,6 +1398,85 @@ namespace Implem.Pleasanter.Models
                     errorData: new ErrorData(type: invalid));
             }
             return attachment.Create(context: context);
+        }
+
+        public static IssueModel GetLatestIssue(
+            Context context,
+            SiteSettings ss,
+            long issueId)
+        {
+            var where = Rds.IssuesWhere()
+                .SiteId(ss.SiteId)
+                .IssueId(issueId);
+            var column = SetRecordView(
+                context: context,
+                ss: ss,
+                where: where,
+                column: Rds.IssuesEditorColumns(ss),
+                id: issueId);
+            return new IssueCollection(
+                context: context,
+                ss: ss,
+                column: column,
+                join: ss.Join(
+                    context: context,
+                    join: new IJoin[]
+                    {
+                        column,
+                        where
+                    }),
+                where: where)
+                    .FirstOrDefault();
+        }
+
+        public static ResultModel GetLatestResult(
+            Context context,
+            SiteSettings ss,
+            long resultId)
+        {
+            var where = Rds.ResultsWhere()
+                .SiteId(ss.SiteId)
+                .ResultId(resultId);
+            var column = SetRecordView(
+                context: context,
+                ss: ss,
+                where: where,
+                column: Rds.ResultsEditorColumns(ss),
+                id: resultId);
+            return new ResultCollection(
+                context: context,
+                ss: ss,
+                column: column,
+                join: ss.Join(
+                    context: context,
+                    join: new IJoin[]
+                    {
+                        column,
+                        where
+                    }),
+                where: where)
+                    .FirstOrDefault();
+        }
+
+        private static SqlColumnCollection SetRecordView(
+            Context context,
+            SiteSettings ss,
+            SqlWhereCollection where,
+            SqlColumnCollection column,
+            long id)
+        {
+            var view = new View();
+            view.SetColumnsWhere(
+                context: context,
+                ss: ss,
+                where: where,
+                siteId: ss.SiteId,
+                id: id,
+                timestamp: string.Empty.ToDateTime());
+            return column.SetExtendedSqlSelectingColumn(
+                context: context,
+                ss: ss,
+                view: view);
         }
 
         /// <summary>

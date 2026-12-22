@@ -1,3 +1,5 @@
+import { outsideUserContentViewers } from './_data.js';
+
 $p.setMessage = function (target, value) {
     var message = JSON.parse(value);
     var $control =
@@ -48,7 +50,8 @@ $p.setErrorMessage = function (error, target) {
 };
 
 $p.clearMessage = function () {
-    $('[class*="message"]').html('');
+    // 本文の閲覧表示の中の要素は、class に message を含んでも、メッセージの欄ではない
+    outsideUserContentViewers($('[class*="message"]')).html('');
 };
 
 $p.setServerErrorMessage = function (responseJSON) {

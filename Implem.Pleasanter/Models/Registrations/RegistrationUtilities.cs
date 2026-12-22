@@ -2054,6 +2054,10 @@ namespace Implem.Pleasanter.Models
             {
                 return Error.Types.HasNotPermission.MessageJson(context: context);
             }
+            if (registrationModel.AccessStatus != Databases.AccessStatuses.Selected)
+            {
+                return Error.Types.NotFound.MessageJson(context: context);
+            }
             var hb = new HtmlBuilder();
             hb.Div(
                 css: "tabs-panel-inner",
@@ -2100,7 +2104,9 @@ namespace Implem.Pleasanter.Models
                 context: context,
                 ss: ss,
                 column: HistoryColumn(columns),
-                where: Rds.RegistrationsWhere().RegistrationId(registrationModel.RegistrationId),
+                where: Rds.RegistrationsWhere()
+                    .TenantId(context.TenantId)
+                    .RegistrationId(registrationModel.RegistrationId),
                 orderBy: Rds.RegistrationsOrderBy().Ver(SqlOrderBy.Types.desc),
                 tableType: Sqls.TableTypes.NormalAndHistory)
                     .ForEach(registrationModelHistory => hb
@@ -2149,6 +2155,7 @@ namespace Implem.Pleasanter.Models
                 context: context,
                 ss: ss,
                 where: Rds.RegistrationsWhere()
+                    .TenantId(context.TenantId)
                     .RegistrationId(registrationModel.RegistrationId)
                     .Ver(context.Forms.Int("Ver")),
                 tableType: Sqls.TableTypes.NormalAndHistory);

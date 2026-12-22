@@ -146,7 +146,29 @@ namespace Implem.Pleasanter.Libraries.General
             {
                 return false;
             }
-            return Regex.IsMatch(value, "^[0-9A-Fa-f]{32}$");
+            return Regex.IsMatch(value, @"^[0-9A-Fa-f]{32}\z");
+        }
+
+        /// <summary>
+        /// Fixed:
+        /// </summary>
+        public static bool IsElementIdSelector(string value)
+        {
+            if (string.IsNullOrEmpty(value))
+            {
+                return false;
+            }
+            return Regex.IsMatch(value, @"^#[A-Za-z0-9_-]+\z");
+        }
+
+        /// <summary>
+        /// Fixed:
+        /// </summary>
+        public static string ElementIdSelectorOrNull(string value)
+        {
+            return string.IsNullOrEmpty(value) || IsElementIdSelector(value)
+                ? value
+                : null;
         }
     }
 }

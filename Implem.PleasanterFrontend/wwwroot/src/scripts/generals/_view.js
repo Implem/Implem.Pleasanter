@@ -24,10 +24,10 @@
                     }
                     break;
                 case 'SPAN':
-                    $control.html(value);
+                    $control.text(value);
                     break;
                 case 'TIME':
-                    $control.html(value);
+                    $control.text(value);
                     $control.attr('datetime', value);
                     break;
                 default:

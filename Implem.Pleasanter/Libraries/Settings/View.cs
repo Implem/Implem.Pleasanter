@@ -13,10 +13,11 @@ using System.Collections.Generic;
 using System.Data;
 using System.Linq;
 using System.Runtime.Serialization;
+using System.Text.RegularExpressions;
 namespace Implem.Pleasanter.Libraries.Settings
 {
     [Serializable]
-    public class View
+    public partial class View
     {
         public enum DisplayTypes
         {
@@ -263,7 +264,7 @@ namespace Implem.Pleasanter.Libraries.Settings
 
         public string GetCalendarSuffix()
         {
-            return CalendarSuffix;
+            return DashboardPartSuffix(suffix: CalendarSuffix);
         }
 
         public bool GetCalendarShowStatus()
@@ -281,7 +282,7 @@ namespace Implem.Pleasanter.Libraries.Settings
 
         public string GetIndexSuffix()
         {
-            return IndexSuffix;
+            return DashboardPartSuffix(suffix: IndexSuffix);
         }
 
         public string GetCrosstabGroupByX(Context context, SiteSettings ss)
@@ -575,8 +576,18 @@ namespace Implem.Pleasanter.Libraries.Settings
 
         public string GetKambanSuffix()
         {
-            return KambanSuffix;
+            return DashboardPartSuffix(suffix: KambanSuffix);
         }
+
+        private static string DashboardPartSuffix(string suffix)
+        {
+            return suffix != null && DashboardPartSuffixPattern().IsMatch(suffix)
+                ? suffix
+                : string.Empty;
+        }
+
+        [GeneratedRegex(@"^_-?[0-9]+\z")]
+        private static partial Regex DashboardPartSuffixPattern();
 
         private static string DefaultOption(
             Dictionary<string, string> options,

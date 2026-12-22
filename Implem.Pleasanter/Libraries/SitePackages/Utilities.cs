@@ -709,13 +709,22 @@ namespace Implem.Pleasanter.Libraries.SitePackages
                 try
                 {
                     var serializer = new JsonSerializer();
-                    return serializer.Deserialize<SitePackage>(reader);
+                    var sitePackage = serializer.Deserialize<SitePackage>(reader);
+                    RemoveExtendedHeader(sitePackage: sitePackage);
+                    return sitePackage;
                 }
                 catch
                 {
                     return null;
                 }
             }
+        }
+
+        public static void RemoveExtendedHeader(SitePackage sitePackage)
+        {
+            sitePackage?.Sites?.ForEach(static site => ExtendedHeaderUtilities.KeepStoredExtendedHeader(
+                ss: site?.SiteSettings,
+                storedSs: null));
         }
 
         private static void ImportItems(Context context,

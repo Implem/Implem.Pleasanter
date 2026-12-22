@@ -1,4 +1,38 @@
-﻿$(function () {
+﻿// リッチテキストの閲覧表示の中身 (richTextEditor.ts の viewerInit が作る .sun-editor-editable の子孫)
+// 保存された本文の一部なので、中の入力欄は検証しない
+// (ライブラリの ignore と、アプリが規則を足す・外す対象 (outsideRichTextViewer) の両方から除く)
+const richTextViewerContents = 'rt-editor .sun-editor-editable *';
+// アプリが規則を足す・外す対象から、リッチテキストの閲覧表示の中身を除く
+// rules('add')・rules('remove') は ignore を見ないため、対象を選ぶときに必ず通す
+const outsideRichTextViewer = function (elements) {
+    return $(elements).not(richTextViewerContents);
+};
+// $p.getControl と同じ項目の欄を、閲覧表示の外から選ぶ
+// $p.getControl は ID で 1 つだけ選ぶため、閲覧表示の中に同じ ID の要素が前にあると、そちらを返す
+// 返した要素の ID で全件を取り直し、閲覧表示の外の先頭を使う (外に無ければ空)
+const getControlOutsideRichTextViewer = function (name) {
+    const id = $($p.getControl(name)).attr('id');
+    return id === undefined
+        ? $()
+        : outsideRichTextViewer(document.querySelectorAll('#' + CSS.escape(id))).first();
+};
+// 比べる相手 (equalTo) は、要素の ID の形 (#ID) に限る
+// サーバ側の Validators.IsElementIdSelector と同じ定義
+const elementIdSelectorPattern = /^#[A-Za-z0-9_-]+$/;
+
+// 検証は、どの入口 (validate() の引数なし・valid() など) で作られても、この既定を引き継ぐ
+// メッセージは文字として表示する
+$.validator.setDefaults({
+    escapeHtml: true,
+    ignore: [$.validator.defaults.ignore, richTextViewerContents].join(', ')
+});
+
+// $p.display の文言は HTML の文字参照を含むため、文字に戻してから検証のメッセージに使う
+const displayText = function (id) {
+    return new DOMParser().parseFromString($p.display(id), 'text/html').documentElement.textContent;
+};
+
+$(function () {
     $.validator.addMethod('c_attachments_required', function (value, element) {
         var $control = $('[id="' + $(element).data('name') + '.items"]');
         return $control.find('.control-attachments-item:not(.preparation-delete)').length > 0;
@@ -69,7 +103,7 @@
     };
 
     $p.formValidate = function ($form, $control) {
-        $form.find('input, select, textarea').each(function () {
+        outsideRichTextViewer($form.find('input, select, textarea')).each(function () {
             // SunEditor 関連要素は即スキップ
             if ($(this).is('[class^="se-"]')) return;
             // type 属性のない input もスキップ
@@ -84,7 +118,7 @@
         }
         if ($control.data('validations')) {
             $.each($control.data('validations'), function (i, validation) {
-                var $target = $p.getControl(validation.ColumnName);
+                var $target = getControlOutsideRichTextViewer(validation.ColumnName);
                 if (validation.Required) {
                     if ($target.hasClass('control-attachments')) {
                         $target.rules('add', {
@@ -242,69 +276,74 @@
 });
 $p.applyValidator = function () {
     $.extend($.validator.messages, {
-        required: $p.display('ValidateRequired'),
-        c_attachments_required: $p.display('ValidateRequired'),
-        c_num: $p.display('ValidateNumber'),
-        c_min_num: $p.display('ValidateMinNumber'),
-        c_max_num: $p.display('ValidateMaxNumber'),
-        date: $p.display('ValidateDate'),
-        email: $p.display('ValidateEmail'),
-        equalTo: $p.display('ValidateEqualTo'),
-        maxlength: $p.display('ValidateMaxLength'),
-        url: $p.display('ValidationFormat'),
-        number: $p.display('ValidationFormat'),
-        digits: $p.display('ValidationFormat'),
-        creditcard: $p.display('ValidationFormat'),
-        minlength: $p.display('ValidationFormat'),
-        rangelength: $p.display('ValidationFormat'),
-        range: $p.display('ValidationFormat'),
-        max: $p.display('ValidationFormat'),
-        min: $p.display('ValidationFormat')
+        required: displayText('ValidateRequired'),
+        c_attachments_required: displayText('ValidateRequired'),
+        c_num: displayText('ValidateNumber'),
+        c_min_num: displayText('ValidateMinNumber'),
+        c_max_num: displayText('ValidateMaxNumber'),
+        c_regex: displayText('ValidationFormat'),
+        date: displayText('ValidateDate'),
+        email: displayText('ValidateEmail'),
+        equalTo: displayText('ValidateEqualTo'),
+        maxlength: displayText('ValidateMaxLength'),
+        url: displayText('ValidationFormat'),
+        number: displayText('ValidationFormat'),
+        digits: displayText('ValidationFormat'),
+        creditcard: displayText('ValidationFormat'),
+        minlength: displayText('ValidationFormat'),
+        rangelength: displayText('ValidationFormat'),
+        range: displayText('ValidationFormat'),
+        max: displayText('ValidationFormat'),
+        min: displayText('ValidationFormat')
     });
     $('form').each(function () {
         $(this).validate({
-            ignore: '[class^="se-"]', // SunEditor 関連要素は除外
+            // SunEditor 関連要素とリッチテキストの閲覧表示の中身は除外
+            ignore: ['[class^="se-"]', richTextViewerContents].join(', '),
             errorPlacement: function (error, element) {
                 // 複数選択の分類項目に対応するためエラー表示の位置をフィールドの最下段に移動する
                 element.closest('.container-normal').append(error);
             }
         });
     });
-    $('[data-validate-required="1"]').each(function () {
+    outsideRichTextViewer('[data-validate-required="1"]').each(function () {
         $(this).rules('add', { required: true });
     });
-    $('[data-validate-attachments-required="1"]').each(function () {
+    outsideRichTextViewer('[data-validate-attachments-required="1"]').each(function () {
         $(this).rules('add', { c_attachments_required: true });
     });
-    $('[data-validate-number="1"]').each(function () {
+    outsideRichTextViewer('[data-validate-number="1"]').each(function () {
         $(this).rules('add', { c_num: true });
     });
-    $('[data-validate-min-number]').each(function () {
+    outsideRichTextViewer('[data-validate-min-number]').each(function () {
         $(this).rules('add', { c_min_num: $(this).attr('data-validate-min-number') });
     });
-    $('[data-validate-max-number]').each(function () {
+    outsideRichTextViewer('[data-validate-max-number]').each(function () {
         $(this).rules('add', { c_max_num: $(this).attr('data-validate-max-number') });
     });
-    $('[data-validate-date="1"]').each(function () {
+    outsideRichTextViewer('[data-validate-date="1"]').each(function () {
         $(this).rules('add', { date: true });
     });
-    $('[data-validate-email="1"]').each(function () {
+    outsideRichTextViewer('[data-validate-email="1"]').each(function () {
         $(this).rules('add', { email: true });
     });
-    $('[data-validate-equal-to]').each(function () {
-        $(this).rules('add', { equalTo: $(this).attr('data-validate-equal-to') });
+    outsideRichTextViewer('[data-validate-equal-to]').each(function () {
+        const target = $(this).attr('data-validate-equal-to');
+        if (!elementIdSelectorPattern.test(target)) return;
+        $(this).rules('add', { equalTo: target });
     });
-    $('[data-validate-maxlength]').each(function () {
+    outsideRichTextViewer('[data-validate-maxlength]').each(function () {
         $(this).rules('add', {
             maxlength: $(this).attr('data-validate-maxlength'),
             messages: {
-                maxlength: $p
-                    .display('ValidateMaxLength')
-                    .replace('{0}', $(this).attr('data-validate-maxlength'))
+                maxlength: displayText('ValidateMaxLength').replace(
+                    '{0}',
+                    $(this).attr('data-validate-maxlength')
+                )
             }
         });
     });
-    $('[data-validate-regex]').each(function () {
+    outsideRichTextViewer('[data-validate-regex]').each(function () {
         $(this).rules('add', {
             c_regex: $(this).attr('data-validate-regex'),
             messages: { c_regex: $(this).attr('data-validate-regex-errormessage') }

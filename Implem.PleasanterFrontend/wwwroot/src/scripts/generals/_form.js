@@ -49,7 +49,8 @@ $p.syncSend = function ($control, formId) {
     return $p.send($control, formId, false);
 };
 
-$p.send = function ($control, formId, _async, clearMessage) {
+// formAction: フォームの action の代わりに使う送信先（_action_ を含む）。省略するとフォームの action へ送る。
+$p.send = function ($control, formId, _async, clearMessage, formAction) {
     if ($p.outsideDialog($control)) return false;
     if ($control.hasClass('no-send')) return false;
     $p.store.$form = formId !== undefined ? $('#' + formId) : $control.closest('form');
@@ -62,10 +63,9 @@ $p.send = function ($control, formId, _async, clearMessage) {
     if ($p.after_setData($p.eventArgs(null, methodType, data, $control, _async)) === false) {
         return false;
     }
+    const actionUrl = formAction !== undefined ? formAction : $p.store.$form.attr('action');
     var url =
-        action !== undefined
-            ? $p.store.$form.attr('action').replace('_action_', action.toLowerCase())
-            : location.href;
+        action !== undefined ? actionUrl.replace('_action_', action.toLowerCase()) : location.href;
     url = $p.addAuthenticationByMailParameter(url);
     var fieldSetTab = $('li[role="tab"][aria-selected=true][aria-controls^=FieldSetTab]');
     var selectedTabIndex = fieldSetTab.parent().children().index(fieldSetTab);

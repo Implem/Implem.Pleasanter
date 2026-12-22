@@ -1610,6 +1610,10 @@ namespace Implem.Pleasanter.Models
             bool migrationMode = false,
             bool otherInitValue = false)
         {
+            AttachmentsReferenceFilter.RemoveOnCreate(
+                context: context,
+                ss: ss,
+                attachmentsHash: AttachmentsHash);
             var statements = new List<SqlStatement>();
             statements.AddRange(IfDuplicatedStatements(ss: ss));
             statements.AddRange(new List<SqlStatement>
@@ -1927,6 +1931,12 @@ namespace Implem.Pleasanter.Models
             bool checkConflict = true,
             bool verUp = false)
         {
+            AttachmentsReferenceFilter.RemoveOnUpdate(
+                context: context,
+                ss: ss,
+                attachmentsHash: AttachmentsHash,
+                savedAttachmentsHash: SavedAttachmentsHash,
+                referenceId: ResultId);
             ss.Columns
                 .Where(column => column.ColumnName.StartsWith("Attachments"))
                 .ForEach(column => GetAttachments(column.ColumnName).SetData(
@@ -2331,6 +2341,10 @@ namespace Implem.Pleasanter.Models
                     siteId: SiteId,
                     referenceId: ResultId);
             }
+            AttachmentsReferenceFilter.KeepStoredFilesOnDelete(
+                context: context,
+                attachmentsHash: AttachmentsHash,
+                referenceId: ResultId);
             WriteAttachments(
                 context: context,
                 ss: ss);

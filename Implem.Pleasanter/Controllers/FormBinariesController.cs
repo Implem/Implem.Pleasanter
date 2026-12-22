@@ -76,7 +76,7 @@ namespace Implem.Pleasanter.Controllers
             var log = new SysLogModel(context: context);
             var file = BinaryUtilities.Download(context: context, guid: guid);
             log.Finish(context: context, responseSize: file?.FileContents?.Length ?? 0);
-            var result = FileContentResults.FileStreamResult(file: file);
+            var result = FileContentResults.DownloadResult(file: file);
             if (result == null)
             {
                 return RedirectToAction("notfound", "errors");
@@ -91,7 +91,7 @@ namespace Implem.Pleasanter.Controllers
             var log = new SysLogModel(context: context);
             var file = BinaryUtilities.DownloadTemp(context: context, guid: guid);
             log.Finish(context: context, responseSize: file?.FileContents?.Length ?? 0);
-            var result = FileContentResults.FileStreamResult(file: file);
+            var result = FileContentResults.DownloadResult(file: file);
             if (result == null)
             {
                 return RedirectToAction("notfound", "errors");
@@ -107,17 +107,13 @@ namespace Implem.Pleasanter.Controllers
             var file = BinaryUtilities.Download(
                 context: context,
                 guid: guid,
-                readMode: BinaryReadMode.Buffer)
-                    ?.FileStream();
-            log.Finish(context: context, responseSize: file?.FileContents?.Length ?? 0);
-            var result = file != null
-                ? new FileContentResult(file.FileContents, file.ContentType)
-                : null;
-            if (result == null)
+                readMode: BinaryReadMode.BufferIfPreviewable);
+            log.Finish(context: context, responseSize: FileContentResults.ResponseSize(file: file));
+            if (file == null)
             {
                 return RedirectToAction("notfound", "errors");
             }
-            return File(result.FileContents, result.ContentType);
+            return FileContentResults.ShowResult(file: file);
         }
 
         [HttpGet]
@@ -128,11 +124,8 @@ namespace Implem.Pleasanter.Controllers
             var file = BinaryUtilities.DownloadTemp(
                 context: context,
                 guid: guid);
-            var result = file?.FileStream();
-            log.Finish(context: context, responseSize: result?.FileContents?.Length ?? 0);
-            return result != null
-                ? File(result.FileContents, result.ContentType)
-                : null;
+            log.Finish(context: context, responseSize: FileContentResults.ResponseSize(file: file));
+            return FileContentResults.ShowResult(file: file);
         }
 
         [HttpPost]

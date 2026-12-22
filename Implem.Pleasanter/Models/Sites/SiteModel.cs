@@ -10043,12 +10043,15 @@ namespace Implem.Pleasanter.Models
                 referenceId: SiteId);
             if (context.CanRead(SiteSettings))
             {
-                var columnName = controlId
-                    .Substring(controlId.IndexOf("__") + 2)
-                    .Replace("_NumericRange", string.Empty);
-                var column = SiteSettings.GetColumn(
+                var column = ResponseFilterDialogs.GetRangeFilterColumn(
                     context: context,
-                    columnName: columnName);
+                    ss: SiteSettings,
+                    controlId: controlId,
+                    suffix: "_NumericRange");
+                if (column == null)
+                {
+                    return res.Message(Messages.NotFound(context: context)).ToJson();
+                }
                 return res.Html(
                     target: "#SetNumericRangeDialog",
                     value: new HtmlBuilder().SetNumericRangeDialog(
@@ -10059,7 +10062,7 @@ namespace Implem.Pleasanter.Models
             }
             else
             {
-                return Messages.ResponseNotFound(context: context).ToJson();
+                return res.Message(Messages.NotFound(context: context)).ToJson();
             }
         }
 
@@ -10074,12 +10077,15 @@ namespace Implem.Pleasanter.Models
                 referenceId: SiteId);
             if (context.CanRead(SiteSettings))
             {
-                var columnName = controlId
-                    .Substring(controlId.IndexOf("__") + 2)
-                    .Replace("_DateRange", string.Empty);
-                var column = SiteSettings.GetColumn(
+                var column = ResponseFilterDialogs.GetRangeFilterColumn(
                     context: context,
-                    columnName: columnName);
+                    ss: SiteSettings,
+                    controlId: controlId,
+                    suffix: "_DateRange");
+                if (column == null)
+                {
+                    return res.Message(Messages.NotFound(context: context)).ToJson();
+                }
                 return res.Html(
                     target: "#SetDateRangeDialog",
                     value: new HtmlBuilder().SetDateRangeDialog(
@@ -10090,7 +10096,7 @@ namespace Implem.Pleasanter.Models
             }
             else
             {
-                return Messages.ResponseNotFound(context: context).ToJson();
+                return res.Message(Messages.NotFound(context: context)).ToJson();
             }
         }
 

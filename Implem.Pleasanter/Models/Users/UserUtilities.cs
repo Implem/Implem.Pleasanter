@@ -3249,6 +3249,10 @@ namespace Implem.Pleasanter.Models
             {
                 return Error.Types.HasNotPermission.MessageJson(context: context);
             }
+            if (userModel.AccessStatus != Databases.AccessStatuses.Selected)
+            {
+                return Error.Types.NotFound.MessageJson(context: context);
+            }
             var hb = new HtmlBuilder();
             hb.Div(
                 css: "tabs-panel-inner",
@@ -3295,7 +3299,9 @@ namespace Implem.Pleasanter.Models
                 context: context,
                 ss: ss,
                 column: HistoryColumn(columns),
-                where: Rds.UsersWhere().UserId(userModel.UserId),
+                where: Rds.UsersWhere()
+                    .TenantId(context.TenantId)
+                    .UserId(userModel.UserId),
                 orderBy: Rds.UsersOrderBy().Ver(SqlOrderBy.Types.desc),
                 tableType: Sqls.TableTypes.NormalAndHistory)
                     .ForEach(userModelHistory => hb
@@ -3344,6 +3350,7 @@ namespace Implem.Pleasanter.Models
                 context: context,
                 ss: ss,
                 where: Rds.UsersWhere()
+                    .TenantId(context.TenantId)
                     .UserId(userModel.UserId)
                     .Ver(context.Forms.Int("Ver")),
                 tableType: Sqls.TableTypes.NormalAndHistory);

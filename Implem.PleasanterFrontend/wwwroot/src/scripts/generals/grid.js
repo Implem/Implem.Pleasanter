@@ -1,9 +1,17 @@
-﻿$p.setGrid = function () {
+﻿import { outsideUserContentViewers } from './_data.js';
+
+$p.setGrid = function () {
     $p.pageObserve('Grid');
 };
 $p.setDashboardGrid = function () {
-    var elementsWithGridId = document.querySelectorAll('[id*="Grid_"]');
-    elementsWithGridId.forEach(function (element) {
+    // ダッシュボードの一覧のパーツの表 (Grid_<パーツの ID>) だけを対象にする。
+    // 表のセルの中の、本文の閲覧表示の要素は除く
+    const $elementsWithGridId = outsideUserContentViewers(
+        $('.dashboard-index-container [id^="Grid_"]')
+    ).filter(function () {
+        return /^Grid_\d+$/.test(this.id);
+    });
+    $elementsWithGridId.each(function (_, element) {
         $(element)
             .closest('.grid-stack-item')
             .on('scroll resize', function () {

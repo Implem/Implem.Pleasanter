@@ -404,6 +404,133 @@ namespace Implem.Pleasanter.Models
             return Error.Types.None;
         }
 
+        public static ErrorData OnUploadingToReference(
+            Context context,
+            long referenceId)
+        {
+            var itemModel = new ItemModel(
+                context: context,
+                referenceId: referenceId);
+            if (itemModel.AccessStatus != Databases.AccessStatuses.Selected)
+            {
+                return new ErrorData(type: Error.Types.NotFound);
+            }
+            var site = itemModel.ReferenceType == "Sites";
+            var siteId = site
+                ? itemModel.ReferenceId
+                : itemModel.SiteId;
+            var permissionHash = site
+                ? context.PermissionHash
+                : Permissions.GetPermissionHash(
+                    context: context,
+                    id: referenceId);
+            var permission = permissionHash.Get(siteId) | permissionHash.Get(referenceId);
+            var canRead = context.HasPrivilege
+                || (permission & Permissions.Types.Read) == Permissions.Types.Read;
+            bool hasPermission;
+            switch (itemModel.ReferenceType)
+            {
+                case "Sites":
+                    hasPermission = context.HasPrivilege
+                        || (permission & Permissions.Types.Create) == Permissions.Types.Create;
+                    break;
+                case "Issues":
+                case "Results":
+                    hasPermission = context.HasPrivilege
+                        || (permission & Permissions.Types.Update) == Permissions.Types.Update;
+                    break;
+                default:
+                    return canRead
+                        ? new ErrorData(type: Error.Types.HasNotPermission)
+                        : new ErrorData(type: Error.Types.NotFound);
+            }
+            if (!hasPermission && !canRead)
+            {
+                return new ErrorData(type: Error.Types.NotFound);
+            }
+            return OnUploadingToVisibleReference(
+                context: context,
+                itemModel: itemModel,
+                siteId: siteId,
+                hasPermission: hasPermission);
+        }
+
+        private static ErrorData OnUploadingToVisibleReference(
+            Context context,
+            ItemModel itemModel,
+            long siteId,
+            bool hasPermission)
+        {
+            var ss = SiteSettingsUtilities.Get(
+                context: context,
+                siteId: siteId,
+                referenceId: itemModel.ReferenceId);
+            if (ss.LockedTable())
+            {
+                return new ErrorData(
+                    type: Error.Types.LockedTable,
+                    data: new string[]
+                    {
+                        ss.LockedTableUser.Name,
+                        ss.LockedTableTime.DisplayValue.ToString(context.CultureInfo())
+                    });
+            }
+            var readOnly = false;
+            switch (itemModel.ReferenceType)
+            {
+                case "Issues":
+                    var issueModel = BinaryUtilities.GetLatestIssue(
+                        context: context,
+                        ss: ss,
+                        issueId: itemModel.ReferenceId);
+                    if (issueModel == null)
+                    {
+                        return new ErrorData(type: Error.Types.NotFound);
+                    }
+                    readOnly = issueModel.ReadOnly;
+                    if (issueModel.SavedLocked)
+                    {
+                        ss.SetLockedRecord(
+                            context: context,
+                            time: issueModel.UpdatedTime,
+                            user: issueModel.Updator);
+                    }
+                    break;
+                case "Results":
+                    var resultModel = BinaryUtilities.GetLatestResult(
+                        context: context,
+                        ss: ss,
+                        resultId: itemModel.ReferenceId);
+                    if (resultModel == null)
+                    {
+                        return new ErrorData(type: Error.Types.NotFound);
+                    }
+                    readOnly = resultModel.ReadOnly;
+                    if (resultModel.SavedLocked)
+                    {
+                        ss.SetLockedRecord(
+                            context: context,
+                            time: resultModel.UpdatedTime,
+                            user: resultModel.Updator);
+                    }
+                    break;
+            }
+            if (ss.LockedRecord())
+            {
+                return new ErrorData(
+                    type: Error.Types.LockedRecord,
+                    data: new string[]
+                    {
+                        itemModel.ReferenceId.ToString(),
+                        ss.LockedRecordUser.Name,
+                        ss.LockedRecordTime.DisplayValue.ToString(context.CultureInfo())
+                    });
+            }
+            return hasPermission && !readOnly
+                ? new ErrorData(type: Error.Types.None)
+                : new ErrorData(type: Error.Types.HasNotPermission);
+        }
+
         /// <summary>
         /// Fixed:
         /// </summary>
@@ -727,6 +854,20 @@ namespace Implem.Pleasanter.Models
                 }
             }
             return Error.Types.None;
+        }
+
+        /// <summary>
+        /// Fixed:
+        /// </summary>
+        public static Error.Types OnUploadingTemporaryGuids(
+            Context context,
+            string[] guids)
+        {
+            return AttachmentsReferenceFilter.ExistsStoredRow(
+                context: context,
+                guids: guids)
+                    ? Error.Types.InvalidRequest
+                    : Error.Types.None;
         }
 
         /// <summary>

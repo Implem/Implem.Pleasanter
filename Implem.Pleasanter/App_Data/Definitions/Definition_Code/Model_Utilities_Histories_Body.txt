@@ -7,6 +7,7 @@
     }
 
 <!--Model_Utilities_Histories_SysLogs-->
+<!--Model_Utilities_Histories_NotFound-->
 
     var hb = new HtmlBuilder();
     hb.Div(
@@ -59,7 +60,8 @@ private static void HistoriesTableBody(
 
         <!--Model_Utilities_Histories_Join-->
 
-        where: Rds.#TableName#Where().#ModelName#Id(#modelName#Model.#ModelName#Id),
+<!--Model_Utilities_Histories_TenantIdWhere-->
+<!--Model_Utilities_Histories_NotTenantIdWhere-->
         orderBy: Rds.#TableName#OrderBy().Ver(SqlOrderBy.Types.desc),
         tableType: Sqls.TableTypes.NormalAndHistory)
             .ForEach(#modelName#ModelHistory => hb

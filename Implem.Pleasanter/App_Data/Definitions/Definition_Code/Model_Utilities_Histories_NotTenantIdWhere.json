@@ -1,0 +1,5 @@
+﻿{
+    "Id": "Model_Utilities_Histories_NotTenantIdWhere",
+    "Indent": "4",
+    "Exclude": "Users,Depts,Groups,Registrations"
+}

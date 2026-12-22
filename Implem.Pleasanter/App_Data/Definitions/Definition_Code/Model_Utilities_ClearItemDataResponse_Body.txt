@@ -4,7 +4,9 @@
     var formDataSet = new FormDataSet(
         context: context,
         ss: ss);
-    var res = new ResponseCollection(context: context).ClearFormData("Id");
+    var res = new ResponseCollection(context: context)
+        .ClearFormData(target: "Id")
+        .ClearFormData(target: "ReloadRowId");
     formDataSet
         .Where(o => !o.Suffix.IsNullOrEmpty())
         .Where(o => o.Id == id)

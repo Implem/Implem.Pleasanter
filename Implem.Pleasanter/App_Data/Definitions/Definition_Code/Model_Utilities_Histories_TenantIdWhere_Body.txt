@@ -1,0 +1,3 @@
+﻿where: Rds.#TableName#Where()
+    .TenantId(context.TenantId)
+    .#ModelName#Id(#modelName#Model.#ModelName#Id),

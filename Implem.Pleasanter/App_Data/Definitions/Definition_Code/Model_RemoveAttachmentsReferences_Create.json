@@ -1,0 +1,5 @@
+﻿{
+    "Id": "Model_RemoveAttachmentsReferences_Create",
+    "Indent": "3",
+    "Include": "Issues,Results"
+}

@@ -36,10 +36,18 @@ class MarkdownFieldElement extends HTMLElement {
         /[.*+?^${}()|[\]\\]/g,
         '\\$&'
     );
-    private static readonly PLACEHOLDER_REGEX = new RegExp(
-        `<a\\s+href="${MarkdownFieldElement.PLACEHOLDER_BASE_ESCAPED}(\\d+)/"([^>]*)>([\\s\\S]*?)</a>`,
-        'gi'
+    private static readonly PLACEHOLDER_HREF_REGEX = new RegExp(
+        `^${MarkdownFieldElement.PLACEHOLDER_BASE_ESCAPED}(\\d+)/$`,
+        'i'
     );
+    // 退避の表に入れる URL の先頭の形(UNC か notes://)
+    private static readonly STORED_URL_PREFIX_REGEX = /^(?:\\\\|notes:\/\/)/i;
+    // 数値文字参照の 128〜159 を、HTML の読み込みと同じく Windows-1252 の文字に読み替える表
+    private static readonly C1_REPLACEMENTS = [
+        0x20ac, 0x81, 0x201a, 0x192, 0x201e, 0x2026, 0x2020, 0x2021, 0x2c6, 0x2030, 0x160, 0x2039, 0x152, 0x8d, 0x17d,
+        0x8f, 0x90, 0x2018, 0x2019, 0x201c, 0x201d, 0x2022, 0x2013, 0x2014, 0x2dc, 0x2122, 0x161, 0x203a, 0x153, 0x9d,
+        0x17e, 0x178
+    ];
     private static readonly URL_REGEX: RegExp = /(?:(?:https?|ftp):\/\/|www\.)(?:[a-zA-Z0-9-]+\.?)+[^\s<]*/gi;
     private static readonly EMAIL_REGEX: RegExp =
         /[A-Za-z0-9._+-]+@[a-zA-Z0-9_-]+(?:\.[a-zA-Z0-9_-]*[a-zA-Z0-9])+(?![_-])/g;
@@ -189,7 +197,7 @@ class MarkdownFieldElement extends HTMLElement {
                 if (href.startsWith('javascript:') || href.startsWith('data:')) {
                     return `<span class="invalid-image" title="Invalid image URL">${this.escapeHtml(imgToken.text)}</span>`;
                 }
-                return `<img src="${this.escapeHtml(encodeURI(imgToken.href))}?thumbnail=1" alt="${this.escapeHtml(imgToken.text)}"${imgToken.title ? ` title="${this.escapeHtml(imgToken.title)}"` : ''}>`;
+                return `<img src="${this.escapeAttribute(encodeURI(imgToken.href))}?thumbnail=1" alt="${this.escapeAttribute(imgToken.text)}"${imgToken.title ? ` title="${this.escapeAttribute(imgToken.title)}"` : ''}>`;
             }
             case 'strong':
                 if ('tokens' in token && token.tokens) {
@@ -225,9 +233,9 @@ class MarkdownFieldElement extends HTMLElement {
     };
 
     private mdRenderLink = (token: Tokens.Link) => {
-        const title = token.title ? ` title="${this.escapeHtml(token.title)}"` : '';
+        const title = token.title ? ` title="${this.escapeAttribute(token.title)}"` : '';
         const linkText = this.renderLinkText(token);
-        return `<a href="${this.escapeHtml(token.href)}"${title}>${linkText}</a>`;
+        return `<a href="${this.escapeAttribute(token.href)}"${title}>${linkText}</a>`;
     };
 
     private mdRenderImage = (token: Tokens.Image) => {
@@ -235,7 +243,7 @@ class MarkdownFieldElement extends HTMLElement {
         if (href.startsWith('javascript:') || href.startsWith('data:')) {
             return `<figure><span class="invalid-image" title="Invalid image URL">${this.escapeHtml(token.text)}</span></figure>`;
         }
-        return /*html */ `<figure><img src="${this.escapeHtml(encodeURI(token.href))}?thumbnail=1" alt="${this.escapeHtml(token.text)}"${token.title ? ` title="${this.escapeHtml(token.title)}"` : ''}></figure>`;
+        return /*html */ `<figure><img src="${this.escapeAttribute(encodeURI(token.href))}?thumbnail=1" alt="${this.escapeAttribute(token.text)}"${token.title ? ` title="${this.escapeAttribute(token.title)}"` : ''}></figure>`;
     };
 
     private mdRenderCode = (token: Tokens.Code) => {
@@ -253,7 +261,7 @@ class MarkdownFieldElement extends HTMLElement {
                         <pre class="md-code-copy-item" name="copy_data">${this.escapeHtml(text)}</pre>
                     </button>
                     <div class="md-code-copied">Copied!</div>
-                    <pre><code class="hljs ${lang ? `language-${lang}` : ''}">${highlighted}</code></pre>
+                    <pre><code class="hljs ${lang ? `language-${this.escapeHtml(lang)}` : ''}">${highlighted}</code></pre>
                 </div>`;
     };
 
@@ -291,14 +299,27 @@ class MarkdownFieldElement extends HTMLElement {
             .replace(/'/g, '&apos;');
     }
 
-    private restorePlaceholdersInText(text: string): string {
+    // 属性の値は、数値文字参照を文字に直してからエスケープする。無害化はこの文字の値で確かめる
+    private escapeAttribute(str: string): string {
+        return this.escapeHtml(this.decodeNumericReferences(str));
+    }
+
+    private restorePlaceholdersInText(text: string, toValue: (url: string) => string = url => url): string {
         return text.replace(
             new RegExp(`${MarkdownFieldElement.PLACEHOLDER_BASE_ESCAPED}(\\d+)/`, 'g'),
             (match, indexStr) => {
                 const entry = this.customSchemeLinks[parseInt(indexStr, 10)];
-                return entry !== undefined ? entry.url : match;
+                return entry !== undefined ? toValue(entry.url) : match;
             }
         );
+    }
+
+    // 退避の表の URL を、属性の値にする形にする。数値文字参照は文字に直す。
+    // 文字のノードに戻す URL は restoreNumericReferencesInText が文字に直すので、ここは属性の値にだけ使う。
+    // 直した値の先頭が退避したときの形でなければ、書いたままの値を使う
+    private storedUrlForAttribute(url: string): string {
+        const decoded = this.decodeNumericReferences(url);
+        return MarkdownFieldElement.STORED_URL_PREFIX_REGEX.test(decoded) ? decoded : url;
     }
 
     private escapeMarkdown(str: string): string {
@@ -368,33 +389,76 @@ class MarkdownFieldElement extends HTMLElement {
         return md.replace(/\uE000\uE000/g, '\uE000');
     }
 
-    private restoreFromPlaceholders(html: string): string {
-        MarkdownFieldElement.PLACEHOLDER_REGEX.lastIndex = 0;
-        html = html.replace(MarkdownFieldElement.PLACEHOLDER_REGEX, (_, indexStr, attrs, linkText) => {
-            const index = parseInt(indexStr, 10);
-            const entry = this.customSchemeLinks[index];
-            // entry が見つからない場合はリンクテキストのみを返し、プレースホルダー URL 露出を防ぐ
-            if (entry === undefined) return linkText;
-            const isUnc = entry.url.startsWith('\\\\');
-            const href = isUnc ? `file://${entry.url}` : entry.url;
-            // linkText がプレースホルダー URL のまま残っている場合は、平文 UNC/notes URL が
-            // GFM autolink 化されたケース。entry.displayText（[text](\\url) 形式で
-            // 保存した元テキスト）があればそれを、なければ元 URL を表示する。
-            // それ以外は marked が正しくレンダリング済みの HTML をそのまま使用する。
-            const displayText = linkText.includes(MarkdownFieldElement.PLACEHOLDER_BASE)
-                ? this.escapeHtml(entry.displayText ?? entry.url)
-                : linkText;
-            return `<a href="${this.escapeHtml(href)}"${attrs}>${displayText}</a>`;
-        });
-        // HTML 内に残ったプレースホルダー URL を元の URL に復元する
-        html = html.replace(
-            new RegExp(`${MarkdownFieldElement.PLACEHOLDER_BASE_ESCAPED}(\\d+)/`, 'g'),
-            (match, indexStr) => {
-                const entry = this.customSchemeLinks[parseInt(indexStr, 10)];
-                return entry !== undefined ? this.escapeHtml(entry.url) : match;
-            }
+    private static textNodesOf(root: Node): Text[] {
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+        const nodes: Text[] = [];
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+            nodes.push(node as Text);
+        }
+        return nodes;
+    }
+
+    private static attributesOf(root: DocumentFragment | Element): Attr[] {
+        return Array.from(root.querySelectorAll('*')).flatMap(elem => Array.from(elem.attributes));
+    }
+
+    private static containsPlaceholder(elem: Element): boolean {
+        const base = MarkdownFieldElement.PLACEHOLDER_BASE;
+        return (
+            MarkdownFieldElement.textNodesOf(elem).some(text => text.data.includes(base)) ||
+            MarkdownFieldElement.attributesOf(elem).some(attr => attr.value.includes(base))
         );
-        return html;
+    }
+
+    private restoreFromPlaceholders(fragment: DocumentFragment) {
+        fragment.querySelectorAll('a[href]').forEach(anchor => {
+            // 退避したときの形(PLACEHOLDER_BASE + 番号 + /)のリンク先だけを、退避の表から戻す
+            const match = MarkdownFieldElement.PLACEHOLDER_HREF_REGEX.exec(anchor.getAttribute('href') ?? '');
+            if (!match) return;
+            const entry = this.customSchemeLinks[parseInt(match[1], 10)];
+            // 表に無い番号は、リンクを外して中身だけを残す
+            if (entry === undefined) {
+                anchor.replaceWith(...Array.from(anchor.childNodes));
+                return;
+            }
+            // 中身にプレースホルダーが残っているのは、平文の UNC/notes の URL が自動リンクになったとき。
+            // [text](\\url) で書いた元の文字があればそれを、なければ元の URL を表示する
+            if (MarkdownFieldElement.containsPlaceholder(anchor)) {
+                anchor.textContent = entry.displayText ?? entry.url;
+            }
+            const url = this.storedUrlForAttribute(entry.url);
+            const isUnc = url.startsWith('\\\\');
+            anchor.setAttribute('href', isUnc ? `file://${url}` : url);
+        });
+        // 文字や属性の値に残ったプレースホルダーを、元の URL に戻す
+        MarkdownFieldElement.textNodesOf(fragment).forEach(text => {
+            const restored = this.restorePlaceholdersInText(text.data);
+            if (restored !== text.data) text.data = restored;
+        });
+        MarkdownFieldElement.attributesOf(fragment).forEach(attr => {
+            const restored = this.restorePlaceholdersInText(attr.value, url => this.storedUrlForAttribute(url));
+            if (restored !== attr.value) attr.value = restored;
+        });
+    }
+
+    private decodeNumericReferences(str: string): string {
+        return str.replace(/&#(\d+);/g, (_, digits: string) => {
+            const code = parseInt(digits, 10);
+            if (code === 0 || code > 0x10ffff || (code >= 0xd800 && code <= 0xdfff)) return '\uFFFD';
+            if (code >= 0x80 && code <= 0x9f)
+                return String.fromCodePoint(MarkdownFieldElement.C1_REPLACEMENTS[code - 0x80]);
+            return String.fromCodePoint(code);
+        });
+    }
+
+    // エスケープされて文字のまま残った数値文字参照(&#NNN;)を、文字のノードの上でだけ文字に戻す。
+    // 属性の値は escapeAttribute(描く前)と storedUrlForAttribute(退避の表から戻すとき)が文字に直すので、ここでは触らない
+    private restoreNumericReferencesInText(fragment: DocumentFragment) {
+        fragment.normalize();
+        MarkdownFieldElement.textNodesOf(fragment).forEach(text => {
+            const decoded = this.decodeNumericReferences(text.data);
+            if (decoded !== text.data) text.data = decoded;
+        });
     }
 
     private finalizeViewerDom() {
@@ -424,12 +488,15 @@ class MarkdownFieldElement extends HTMLElement {
                 md = tokens!.map(token => this.notesRender(token)).join('');
                 md = `<div class="notes">${md}<br></div>`;
             }
-            md = DOMPurify.sanitize(md, {
-                ADD_ATTR: ['title']
-            });
-            md = this.restoreFromPlaceholders(md);
-            md = md.replace(/&amp;#(\d+);/g, '&#$1;');
-            this.viewerElem!.innerHTML = md;
+            // body 要素ができない本文 (frameset だけの本文など) では null が返るので、空の表示にする
+            const fragment =
+                DOMPurify.sanitize(md, {
+                    ADD_ATTR: ['title'],
+                    RETURN_DOM_FRAGMENT: true
+                }) ?? document.createDocumentFragment();
+            this.restoreFromPlaceholders(fragment);
+            this.restoreNumericReferencesInText(fragment);
+            this.viewerElem!.replaceChildren(fragment);
             this.finalizeViewerDom();
             this.removeAttribute('data-editable');
             this.isEditable = false;

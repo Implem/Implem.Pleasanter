@@ -1413,13 +1413,15 @@ namespace Implem.Pleasanter.Models
                 initSiteSettings: true);
             if (context.HasPermission(ss: Site.SiteSettings))
             {
-                var controlId = context.Forms.ControlId();
-                var columnName = controlId
-                    .Substring(controlId.IndexOf("__") + 2)
-                    .Replace("_NumericRange", string.Empty);
-                var column = Site.SiteSettings.GetColumn(
+                var column = ResponseFilterDialogs.GetRangeFilterColumn(
                     context: context,
-                    columnName: columnName);
+                    ss: Site.SiteSettings,
+                    controlId: context.Forms.ControlId(),
+                    suffix: "_NumericRange");
+                if (column == null)
+                {
+                    return Messages.ResponseNotFound(context: context).ToJson();
+                }
                 return new ResponseCollection(context: context)
                     .Html(
                         "#SetNumericRangeDialog",
@@ -1443,19 +1445,15 @@ namespace Implem.Pleasanter.Models
                 initSiteSettings: true);
             if (context.HasPermission(ss: Site.SiteSettings))
             {
-                var controlId = context.Forms.ControlId();
-                var columnName = controlId
-                    .Substring(controlId.IndexOf("__") + 2)
-                    .Replace("_DateRange", string.Empty);
-                var column = Site.SiteSettings.GetColumn(
+                var column = ResponseFilterDialogs.GetRangeFilterColumn(
                     context: context,
-                    columnName: columnName);
+                    ss: Site.SiteSettings,
+                    controlId: context.Forms.ControlId(),
+                    suffix: "_DateRange",
+                    useExtendedFields: true);
                 if (column == null)
                 {
-                    Parameters.ExtendedFields.ForEach(extendedField =>
-                    {
-                        if (extendedField.Name == columnName) column = new Implem.Pleasanter.Libraries.Settings.Column(extendedField.Name);
-                    });
+                    return Messages.ResponseNotFound(context: context).ToJson();
                 }
                 return new ResponseCollection(context: context)
                     .Html(
@@ -1626,7 +1624,7 @@ namespace Implem.Pleasanter.Models
                 context: context,
                 initSiteSettings: true,
                 setSiteIntegration: true);
-            var id = context.Forms.Long("Id");
+            var id = context.Forms.Long(key: "ReloadRowId");
             switch (Site.ReferenceType)
             {
                 case "Issues":

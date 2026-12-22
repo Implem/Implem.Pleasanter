@@ -21,7 +21,7 @@
             helper: function () {
                 return $('<div />')
                     .addClass('dragging')
-                    .append($('<div />').append($(this).text()))
+                    .append($('<div />').text($(this).text()))
                     .width($(this).width() + 10)
                     .height($(this).height() + 10);
             }

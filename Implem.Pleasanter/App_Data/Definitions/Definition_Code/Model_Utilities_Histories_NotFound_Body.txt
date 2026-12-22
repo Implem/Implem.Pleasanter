@@ -1,0 +1,4 @@
+﻿if (#modelName#Model.AccessStatus != Databases.AccessStatuses.Selected)
+{
+    return Error.Types.NotFound.MessageJson(context: context);
+}

@@ -33,11 +33,20 @@ declare global {
                 clearMessage?: boolean
             ) => number | false | void;
             // 変更のあったコントロールと常時送信の指定があるものを送る (_form.js)
-            send: (target: JQuery<HTMLElement>) => void;
+            // formAction を指定すると、フォームの action の代わりにその送信先（_action_ を含む）へ送る
+            send: (
+                target: JQuery<HTMLElement>,
+                formId?: string,
+                _async?: boolean,
+                clearMessage?: boolean,
+                formAction?: string
+            ) => void;
             // send を同期で行う。戻ったときには応答の反映が済んでいる (_form.js)
             syncSend: (target: JQuery<HTMLElement>, value?: string) => void;
             // 画面遷移 (navigation.js)
             transition: (url: string) => void;
+            // 渡した要素の data-id のお知らせを閉じる (announcement.js)
+            closeAnnouncement: ($control: JQuery<HTMLElement>) => void;
 
             // 画面に持たせている値の出し入れ (_data.js)
             getData: (target: JQuery<HTMLElement>) => Record<string, unknown>;

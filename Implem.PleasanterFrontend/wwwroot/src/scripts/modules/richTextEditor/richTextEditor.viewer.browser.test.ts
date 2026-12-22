@@ -1,4 +1,5 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, onTestFinished, vi } from 'vitest';
+import { userEvent } from 'vitest/browser';
 
 import { installPleasanterGlobals } from '../../../test/setup';
 import { ImageViewerModal } from '../../generals/modal/imageViewerModal';
@@ -53,6 +54,13 @@ describe('閲覧モード: 読み取り専用ビューア (実 / ブラウザ)',
         expect(viewer.isContentEditable).toBe(false); // 入力できない
         expect(rt.querySelector('.se-toolbar')).toBeNull(); // ツールバー非表示
         expect(viewer.innerHTML).toContain('readonly content');
+    });
+
+    it('body 要素ができない本文 (frameset だけ) でも、ビューアを描き、中は空になる', () => {
+        const { rt, viewer } = mountViewer('<frameset><frame src="https://example.com/"></frameset>');
+        expect(viewer).not.toBeNull();
+        expect(viewer.innerHTML).toBe('');
+        expect(rt.querySelector('.app-readonly')).not.toBeNull();
     });
 
     it('EnableLightBox:false: 画像クリックで別タブ (window.open)', () => {
@@ -247,5 +255,259 @@ describe('セキュリティ: 読み取り専用ビューアのサニタイズ (
         expect(viewer.querySelector('script')).toBeNull();
         expect(viewer.innerHTML).not.toContain('onerror');
         expect(viewer.textContent).toContain('ok');
+    });
+});
+
+describe('閲覧表示の本文ごとの前置き (実 / ブラウザ)', () => {
+    const BODY = '<p><a href="#h_1">go</a></p><h2 id="h_1">t</h2>';
+
+    it('同じ id の textarea のビューアが 2 つあっても、本文の id が重ならない', () => {
+        addHiddenInput('Id', '12');
+        const first = mountViewer(BODY);
+        const second = mountViewer(BODY);
+
+        expect(first.viewer.querySelector('h2')!.id).toBe('user-content-12-TestRte-h_1');
+        expect(second.viewer.querySelector('h2')!.id).toMatch(/^user-content-12-TestRte_\d+-h_1$/);
+        expect(second.viewer.querySelector('a')!.getAttribute('href')).toBe(
+            `#${second.viewer.querySelector('h2')!.id}`
+        );
+    });
+
+    it('set value(smartdesign ビューア)で描き直しても、前置きは 1 回だけで、最初に描いたときと同じ', () => {
+        installPleasanterGlobals();
+        addHiddenInput('Language', 'en');
+        addHiddenInput('RteDefaultFont', 'Arial');
+        const host = document.createElement('div');
+        host.innerHTML =
+            '<rt-editor data-smartdesign="1"><textarea id="Issues_Body" data-readonly="1"></textarea></rt-editor>';
+        (host.querySelector('textarea') as HTMLTextAreaElement).value = BODY;
+        document.body.appendChild(host);
+        const rt = host.querySelector('rt-editor') as HTMLElement & { value: string };
+        const viewer = rt.querySelector('.sun-editor-editable') as HTMLElement;
+        const firstId = viewer.querySelector('h2')!.id;
+
+        rt.value = BODY;
+        rt.value = BODY;
+
+        expect(firstId).toMatch(/^user-content-n\d+-Body-h_1$/);
+        expect(viewer.querySelector('h2')!.id).toBe(firstId);
+        expect(viewer.querySelector('a')!.getAttribute('href')).toBe(`#${firstId}`);
+    });
+
+    it('Ajax で本文を置き直しても、前置きは 1 回だけで、レコードを切り替えると前置きも変わり、目次は自分の見出しへ移る', () => {
+        installPleasanterGlobals();
+        addHiddenInput('Language', 'en');
+        addHiddenInput('RteDefaultFont', 'Arial');
+        addHiddenInput('Id', '21');
+        const pageId = document.getElementById('Id') as HTMLInputElement;
+        const host = document.createElement('div');
+        document.body.appendChild(host);
+        // サーバから返った HTML で、編集の画面の項目を置き直す (レコードの切り替え・保存の後の描き直し)
+        const replace = () => {
+            host.innerHTML = `<rt-editor><textarea id="Issues_Body" data-readonly="1">${BODY}</textarea></rt-editor>`;
+            return host.querySelector('.sun-editor-editable') as HTMLElement;
+        };
+
+        // 置き直すと、新しい要素の接続が古い要素の切り離しより先に走るので、印に _<番号> が付くことがある
+        replace();
+        const viewer = replace();
+        const id = viewer.querySelector('h2')!.id;
+        expect(id).toMatch(/^user-content-21-Body(_\d+)?-h_1$/);
+        expect(viewer.querySelector('a')!.getAttribute('href')).toBe(`#${id}`);
+
+        pageId.value = '22';
+        const switched = replace();
+        const switchedId = switched.querySelector('h2')!.id;
+        expect(switchedId).toMatch(/^user-content-22-Body(_\d+)?-h_1$/);
+        expect(switched.querySelector('a')!.getAttribute('href')).toBe(`#${switchedId}`);
+        const hash = location.hash;
+        switched.querySelector('a')!.click();
+        expect(document.activeElement).toBe(switched.querySelector('h2'));
+        expect(location.hash).toBe(hash);
+    });
+
+    it('外したビューアを付け直すと、前の表示を捨てて描き直し、その間に描いたビューアと id が重ならない', () => {
+        addHiddenInput('Id', '50');
+        const first = mountViewer(BODY);
+        const parent = first.rt.parentElement!;
+        first.rt.remove();
+        const second = mountViewer(BODY);
+        const secondId = second.viewer.querySelector('h2')!.id;
+
+        // 要素を移す操作 (ダイアログへの移動など) と同じく、外した要素を付け直す
+        parent.appendChild(first.rt);
+
+        const viewers = first.rt.querySelectorAll('.sun-editor-editable');
+        expect(viewers).toHaveLength(1);
+        const firstId = viewers[0].querySelector('h2')!.id;
+        expect(firstId).not.toBe(secondId);
+        expect(document.querySelectorAll(`[id="${secondId}"]`)).toHaveLength(1);
+        expect(viewers[0].querySelector('a')!.getAttribute('href')).toBe(`#${firstId}`);
+    });
+
+    it('画面から外したビューアの前置きは、次に描くビューアで使える', () => {
+        addHiddenInput('Id', '34');
+        const first = mountViewer(BODY);
+        const firstId = first.viewer.querySelector('h2')!.id;
+        first.rt.remove();
+
+        const second = mountViewer(BODY);
+
+        expect(second.viewer.querySelector('h2')!.id).toBe(firstId);
+    });
+});
+
+describe('閲覧表示のページ内リンク (実 / ブラウザ)', () => {
+    // 目次のリンクと見出しの間を、画面の高さより離す。#top・#Comments は本文の外を指すリンク
+    const LONG_BODY =
+        '<p><a href="#h_1">go</a> <a href="#top">top</a> <a href="#Comments">comments</a></p>' +
+        '<p style="height: 3000px;">x</p><h2 id="h_1">t</h2>';
+
+    /** window に届く popstate・hashchange を控える (テストごとに外す) */
+    function recordNavigationEvents() {
+        const events: string[] = [];
+        const record = (event: Event) => events.push(event.type);
+        window.addEventListener('popstate', record);
+        window.addEventListener('hashchange', record);
+        onTestFinished(() => {
+            window.removeEventListener('popstate', record);
+            window.removeEventListener('hashchange', record);
+        });
+        return events;
+    }
+
+    /** 要素の上の端が、画面 (または入れ物) の見える所にあることを確かめる */
+    function expectVisibleTop(element: Element, area: Pick<DOMRect, 'top' | 'bottom'>) {
+        const top = element.getBoundingClientRect().top;
+        expect(top).toBeGreaterThanOrEqual(area.top - 1);
+        expect(top).toBeLessThan(area.bottom);
+    }
+
+    /** 画面の見える所 */
+    function viewport() {
+        return {
+            top: 0,
+            bottom: window.innerHeight
+        };
+    }
+
+    it('前置きの付いたリンクを押すと、URL と履歴を変えずに飛び先へ移り、フォーカスも移る', async () => {
+        const { rt, viewer } = mountViewer(LONG_BODY);
+        const href = location.href;
+        const historyLength = history.length;
+        const events = recordNavigationEvents();
+        const heading = viewer.querySelector('h2')!;
+
+        await userEvent.click(viewer.querySelector('a')!);
+        // hashchange・popstate は、起きるなら後のタスクで届くので、1 つ待つ
+        await new Promise(resolve => setTimeout(resolve, 0));
+
+        expect(location.href).toBe(href);
+        expect(history.length).toBe(historyLength);
+        expect(events).toEqual([]);
+        expect(document.activeElement).toBe(heading);
+        expect(heading.getAttribute('tabindex')).toBe('-1');
+        expectVisibleTop(heading, viewport());
+        // 閲覧表示に付けた tabindex は、保存の本文 (textarea の値) に入らない
+        expect(rt.querySelector('textarea')!.value).toBe(LONG_BODY);
+    });
+
+    it('リンクにフォーカスして Enter を押しても、URL を変えずに飛び先へ移り、フォーカスも移る', async () => {
+        const { viewer } = mountViewer(LONG_BODY);
+        const href = location.href;
+        const heading = viewer.querySelector('h2')!;
+        viewer.querySelector('a')!.focus();
+
+        await userEvent.keyboard('{Enter}');
+
+        expect(location.href).toBe(href);
+        expect(document.activeElement).toBe(heading);
+        expectVisibleTop(heading, viewport());
+    });
+
+    it('Ctrl を押しながらのクリックと、本文の外を指すリンク (#top・#Comments) は止めない', () => {
+        const { viewer } = mountViewer(LONG_BODY);
+        const prevented: boolean[] = [];
+        // 閲覧表示の後で、止められたかを控えてから、本当には移らないように止める
+        const record = (event: Event) => {
+            prevented.push(event.defaultPrevented);
+            event.preventDefault();
+        };
+        window.addEventListener('click', record);
+        onTestFinished(() => window.removeEventListener('click', record));
+        const [toHeading, toTop, toComments] = viewer.querySelectorAll('a');
+
+        toHeading.dispatchEvent(
+            new MouseEvent('click', {
+                bubbles: true,
+                cancelable: true,
+                ctrlKey: true
+            })
+        );
+        toTop.click();
+        toComments.click();
+
+        expect(prevented).toEqual([false, false, false]);
+    });
+
+    it('飛び先が無くなっていたリンクを押しても、URL を変えず、何もしない', async () => {
+        const { viewer } = mountViewer(LONG_BODY);
+        const href = location.href;
+        viewer.querySelector('h2')!.remove();
+
+        await userEvent.click(viewer.querySelector('a')!);
+
+        expect(location.href).toBe(href);
+    });
+
+    it('同じ本文の閲覧表示が 2 つあっても (一覧の行など)、押したリンクの側の飛び先へ移る', async () => {
+        addHiddenInput('Id', '12');
+        mountViewer(LONG_BODY);
+        const second = mountViewer(LONG_BODY);
+
+        await userEvent.click(second.viewer.querySelector('a')!);
+
+        expect(document.activeElement).toBe(second.viewer.querySelector('h2'));
+    });
+
+    it('描き直し (value の入れ直し)・付け直しの後も、押すと 1 回だけ移る', async () => {
+        installPleasanterGlobals();
+        addHiddenInput('Language', 'en');
+        addHiddenInput('RteDefaultFont', 'Arial');
+        const host = document.createElement('div');
+        host.innerHTML =
+            '<rt-editor data-smartdesign="1"><textarea id="Issues_Body" data-readonly="1"></textarea></rt-editor>';
+        (host.querySelector('textarea') as HTMLTextAreaElement).value = LONG_BODY;
+        document.body.appendChild(host);
+        const rt = host.querySelector('rt-editor') as HTMLElement & { value: string };
+        const scrollIntoView = vi.spyOn(Element.prototype, 'scrollIntoView');
+
+        rt.value = LONG_BODY;
+        rt.value = LONG_BODY;
+        await userEvent.click(rt.querySelector('.sun-editor-editable a')!);
+        expect(scrollIntoView).toHaveBeenCalledTimes(1);
+
+        // 要素を移す操作 (ダイアログへの移動など) と同じく、外した要素を付け直す
+        rt.remove();
+        host.appendChild(rt);
+        await userEvent.click(rt.querySelector('.sun-editor-editable a')!);
+        expect(scrollIntoView).toHaveBeenCalledTimes(2);
+        expect(document.activeElement).toBe(rt.querySelector('.sun-editor-editable h2'));
+    });
+
+    it('スクロールする入れ物 (一覧のセル・ダッシュボードのパーツなど) の中でも、飛び先が見える所へ来る', async () => {
+        const { rt } = mountViewer(LONG_BODY);
+        const box = document.createElement('div');
+        box.style.height = '200px';
+        box.style.overflow = 'auto';
+        document.body.appendChild(box);
+        box.appendChild(rt.parentElement!);
+        const viewer = rt.querySelector('.sun-editor-editable') as HTMLElement;
+        const heading = viewer.querySelector('h2')!;
+
+        await userEvent.click(viewer.querySelector('a')!);
+
+        expect(box.scrollTop).toBeGreaterThan(0);
+        expectVisibleTop(heading, box.getBoundingClientRect());
     });
 });

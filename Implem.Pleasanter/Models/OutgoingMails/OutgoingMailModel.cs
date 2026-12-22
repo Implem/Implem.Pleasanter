@@ -915,13 +915,25 @@ namespace Implem.Pleasanter.Models
         /// </summary>
         public string GetDestinations(Context context)
         {
-            var siteModel = new ItemModel(
+            var ss = SiteSettingsUtilities.GetByReference(
                 context: context,
-                referenceId: ReferenceId).GetSite(context: context);
-            var ss = siteModel.SitesSiteSettings(context: context, referenceId: ReferenceId);
+                reference: context.RouteData.Get(key: "reference"),
+                referenceId: ReferenceId);
             if (context.ContractSettings.Mail == false)
             {
                 return Error.Types.Restricted.MessageJson(context: context);
+            }
+            if (ss == null)
+            {
+                return Error.Types.NotFound.MessageJson(context: context);
+            }
+            var invalid = OutgoingMailValidators.OnEditing(
+                context: context,
+                ss: ss);
+            switch (invalid)
+            {
+                case Error.Types.None: break;
+                default: return invalid.MessageJson(context: context);
             }
             return new OutgoingMailsResponseCollection(
                 context: context,
@@ -931,9 +943,11 @@ namespace Implem.Pleasanter.Models
                             listItemCollection: OutgoingMailUtilities.Destinations(
                                 context: context,
                                 ss: ss,
-                                referenceId: siteModel.InheritPermission,
+                                referenceId: ss.InheritPermission,
                                 addressBook: OutgoingMailUtilities.AddressBook(ss),
-                                searchRange: DestinationSearchRange,
+                                searchRange: ss.SiteId != 0
+                                    ? DestinationSearchRange
+                                    : "All",
                                 searchText: DestinationSearchText),
                             selectedValueTextCollection: new List<string>())).ToJson();
         }

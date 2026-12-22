@@ -159,19 +159,34 @@ $p.setAndSend = function (selector, $control) {
     $p.send($control);
 };
 
+// 利用者が書いた本文を描く閲覧表示 (リッチテキスト・Markdown) の中の要素。
+// 本文の要素は、class・id がコントロールと似ていても、コントロールでない
+export const userContentViewerContents =
+    'rt-editor .sun-editor-editable *, markdown-field .md-viewer *';
+
+// $elements から、本文の閲覧表示の中の要素を除く
+export const outsideUserContentViewers = function ($elements) {
+    return $elements.not(userContentViewerContents);
+};
+
 $p.setMustData = function ($form, action) {
     if (action !== undefined && action.toLowerCase() === 'create') {
         // 新規作成時はコントロールの値を全て送信する
         // 読み取り専用(SPAN)でCssClassにalways-sendの設定がないものを除く
-        $form.find('[class*="control-"]:not(span:not(.always-send))').each(function () {
+        outsideUserContentViewers(
+            $form.find('[class*="control-"]:not(span:not(.always-send))')
+        ).each(function () {
             $p.setData($(this));
         });
     } else if (action !== undefined && action.toLowerCase() === 'bulkupdate') {
-        $form.find('[class*="control-"]').each(function () {
+        outsideUserContentViewers($form.find('[class*="control-"]')).each(function () {
             $p.setData($(this));
         });
     } else {
-        $form.find('.always-send,[data-always-send="1"]').each(function () {
+        const $alwaysSendControls = outsideUserContentViewers(
+            $form.find('.always-send,[data-always-send="1"]')
+        );
+        $alwaysSendControls.each(function () {
             var $control = $(this);
             if (
                 !(

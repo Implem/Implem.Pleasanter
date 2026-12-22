@@ -12,7 +12,6 @@ using Microsoft.AspNetCore.RateLimiting;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Net.Http;
 namespace Implem.Pleasanter.Controllers.Api
 {
     [CheckApiContextAttributes]
@@ -80,26 +79,11 @@ namespace Implem.Pleasanter.Controllers.Api
                 log.Finish(context: context);
                 return null;
             }
-            var result = CreateFileSteramResult(file);
+            var result = FileContentResults.ApiDownloadResult(file: file);
             log.Finish(
                 context: context,
                 responseSize: file?.Length ?? 0);
-            return new FileStreamResult(result.FileStream, result.ContentType)
-            {
-                FileDownloadName = result.FileDownloadName
-            };
-        }
-
-        private static FileStreamResult CreateFileSteramResult(ResponseFile file)
-        {
-            var response = new HttpResponseMessage
-            {
-                StatusCode = System.Net.HttpStatusCode.OK
-            };
-            var stream = file.IsFileInfo() == true
-                ? System.IO.File.OpenRead(file?.FileInfo.FullName)
-                : file.FileContentsStream;
-            return new FileStreamResult(stream, file.ContentType) { FileDownloadName = file.FileDownloadName };
+            return result;
         }
 
         [HttpPost("{guid}/upload")]
@@ -224,6 +208,15 @@ namespace Implem.Pleasanter.Controllers.Api
                         || !Mime.ValidateOnApi(contentType: context.ContentType))
                     {
                         return ApiResults.BadRequest(context: context);
+                    }
+                    var referenceErrorData = BinaryValidators.OnUploadingToReference(
+                        context: context,
+                        referenceId: context.QueryStrings.Long("id"));
+                    if (referenceErrorData.Type != Error.Types.None)
+                    {
+                        return ApiResults.Error(
+                            context: context,
+                            errorData: referenceErrorData);
                     }
                     var targetGuid = tempGuid;
                     filePath = BinaryUtilities.GetTempFileInfo(

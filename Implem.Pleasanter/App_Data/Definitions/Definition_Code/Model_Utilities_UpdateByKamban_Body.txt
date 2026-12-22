@@ -1,9 +1,12 @@
 ﻿public static string UpdateByKamban(Context context, SiteSettings ss)
 {
+    var kambanId = context.Forms.Long(key: "KambanId");
     var #modelName#Model = new #ModelName#Model(
         context: context,
         ss: ss,
-        #modelName#Id: context.Forms.Long("KambanId"),
+        #modelName#Id: context.Id == context.SiteId || kambanId == context.Id
+            ? kambanId
+            : 0,
         formData: context.Forms);
     var invalid = #ModelName#Validators.OnUpdating(
         context: context,

@@ -59,8 +59,13 @@ $p.separateSettings = function () {
     }
 
     function getSum($sender, value) {
-        var controls = $('[id*="SeparateWorkValue_"]:visible');
-        return $.map(controls, function (control) {
+        // 分割のダイアログの、作業量の欄 (SeparateWorkValue_<番号>) だけを合計する
+        const $controls = $('#SeparateSettings')
+            .find('[id^="SeparateWorkValue_"]:visible')
+            .filter(function () {
+                return /^SeparateWorkValue_\d+$/.test(this.id);
+            });
+        return $.map($controls, function (control) {
             return $sender.attr('id') !== control.id
                 ? parseFloat($(control).val())
                 : parseFloat(value);
